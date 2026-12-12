@@ -257,6 +257,24 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .dlg input{width:100%;font:500 17px Onest,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#120f22;color:var(--ink)}
 .dlg .b{width:100%;min-height:48px}
 .dlg>.b{margin-top:6px}
+/* Длинные окна: «О приложении» и гайд по музыке — текст прокручивается внутри, кнопка всегда видна */
+.dlg.wide{width:min(640px,100%);text-align:left;display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);box-sizing:border-box}
+.dlg.wide>h2{text-align:center;margin-top:0}
+.guide{overflow-y:auto;flex:1 1 auto;min-height:0;margin:0 -10px 12px 0;padding:0 10px 4px 0;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;outline:none}
+.guide h3{display:flex;align-items:center;gap:8px;font-size:17px;margin:20px 0 6px;color:var(--ink)}
+.guide p,.guide li{color:var(--mute);line-height:1.55}
+.guide p{margin:0 0 10px}
+.guide ul,.guide ol{margin:0 0 10px;padding-left:20px}
+.guide li{margin-bottom:5px}
+.guide b{color:var(--ink);font-weight:600}
+.guide .lead2{font-size:16.5px;color:var(--ink)}
+.guide .tip{background:rgba(232,160,192,.1);border:1px solid rgba(232,160,192,.28);border-radius:12px;padding:10px 12px}
+.guide .b{width:100%;min-height:46px;margin:2px 0 6px}
+.guide .mur-link{margin-top:2px}
+.set-range{display:flex;justify-content:space-between;align-items:center;margin:4px 0 2px;text-align:left}
+.dlg input[type=range]{padding:0;border:0;background:none;accent-color:var(--acc);height:32px;margin:0}
+.set-hint{margin:0 0 10px;text-align:left;font-size:13px}
+.bk-help{font-size:14px}
 .mur-ic{font-size:44px;line-height:1}
 .mur-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;margin:-2px 0 8px;color:var(--mute);font-size:14px}
 .mur-alt span{user-select:all;-webkit-user-select:all}
@@ -487,7 +505,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 </div>
 <details class="bucket" id="bucket">
 <summary class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></summary>
-<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
+<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
 <div id="bk-player"></div>
 <details><summary>Настройки ведра</summary><div class="bk-sl">
 <label>Хаос (насколько трек управляет ведром) <input type="range" id="bk-chaos" min="0" max="1" step=".01" value=".6"></label>
@@ -561,12 +579,133 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <input id="set-name" maxlength="30" autocomplete="given-name" placeholder="Можно оставить пустым">
 <button class="b main" type="submit">Сохранить</button>
 </form>
+<label class="set-range" for="purr-vol"><span><span aria-hidden="true">🐾</span> Громкость мурлыканья</span><b id="purr-val">60%</b></label>
+<input type="range" id="purr-vol" min="0" max="1" step="0.05" value="0.6" aria-describedby="purr-hint">
+<p class="hint set-hint" id="purr-hint">На нуле котик мурлычет беззвучно.</p>
+<button class="b" id="set-about"><span aria-hidden="true">📖</span> О приложении</button>
+<button class="b" id="set-music"><span aria-hidden="true">🪣</span> Как рисовать под музыку</button>
 <button class="b" id="set-tour">Показать обучение снова</button>
 <button class="b" id="set-mur">🌿 Про приложение Mur</button>
 <label class="set-chk"><input type="checkbox" id="mur-off"> Котику не напоминать про Mur</label>
 <button class="linkbtn" id="set-close">Закрыть</button>
 </div>
 </div>
+
+<!-- О приложении: подробное описание, показывается новым пользователям после знакомства и из настроек -->
+<div class="ov" id="about" hidden>
+<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="about-t">
+<h2 id="about-t">Что это за место</h2>
+<div class="guide" tabindex="0">
+<p class="lead2">Это тихий дневник эмоций. Не нужно подбирать слова: можно выбрать цвет чувства, нарисовать его как получится и, если захочется, дописать пару слов. Рядом всегда сидит котик: мурлычет, поддерживает и иногда бегает к миске.</p>
+<p>Аккаунт не нужен. Всё хранится только на этом устройстве, в этом браузере. После первого открытия приложение работает и без интернета.</p>
+
+<h3><span aria-hidden="true">😊</span> 1. Что ты чувствуешь</h3>
+<p>Семь эмоций: радость, грусть, злость, спокойствие, тревога, любовь, усталость. У каждой свой цвет: нажми на эмоцию, и кисть сразу возьмёт её цвет, а котик скажет что-нибудь тёплое. Правильных ответов нет, можно выбрать ту, что ближе всего.</p>
+
+<h3><span aria-hidden="true">✍️</span> 2. Пара слов</h3>
+<p>Поле для заметки: что случилось, о чём думается, что хочется запомнить. Можно оставить пустым и только рисовать.</p>
+
+<h3><span aria-hidden="true">🖼️</span> 3. Холст и палитра</h3>
+<ul>
+<li><b>Палитра</b> стоит рядом с холстом. Первый квадратик открывает выбор любого своего оттенка.</li>
+<li><b>Весь экран:</b> кнопка <b>⤢</b> в углу холста или клавиша <b>F</b>, выход по <b>✕</b> или <b>Esc</b>. Котик и миска остаются поверх холста. На телефоне холст можно повернуть боком.</li>
+<li><b>На телефоне</b> внизу панель: «Отменить», «Повторить», «Рисую / Листаю» и «Сохранить». В режиме «Листаю» палец по холсту прокручивает страницу и ничего не рисует.</li>
+</ul>
+
+<h3><span aria-hidden="true">🖌️</span> Инструменты</h3>
+<ul>
+<li><b>Кисть</b>: ровная мягкая линия.</li>
+<li><b>Гуашь</b>: плотная матовая краска, мешается с тем, что уже на холсте.</li>
+<li><b>Масло</b>: густая краска со щетиной и рельефом мазка. Свежий мазок смешивается с непросохшим.</li>
+<li><b>Акварель</b>: прозрачные слои, цвета просвечивают друг через друга.</li>
+<li><b>Карандаш</b>: тонкая сухая линия. <b>Маркер</b>: яркий полупрозрачный штрих.</li>
+<li><b>Мел</b>: зернистый след, как на асфальте. <b>Спрей</b>: облачко мелких точек.</li>
+<li><b>Ластик</b>: стирает до чистого холста.</li>
+<li><b>Размер</b>, <b>«Отменить»</b>, <b>«Повторить»</b>, <b>«Очистить»</b> (тоже можно отменить).</li>
+<li><b>«Картинка / GIF»</b> кладёт картинку поверх холста: её можно двигать, тянуть за уголок, чтобы изменить размер, и убрать крестиком. Картинки сохраняются в запись.</li>
+</ul>
+<p class="tip">На компьютере есть горячие клавиши: <b>1–9</b> выбирают инструмент, <b>[</b> и <b>]</b> меняют размер, <b>Ctrl+Z</b> отменяет, <b>Ctrl+Y</b> возвращает.</p>
+
+<h3><span aria-hidden="true">🧪</span> Смешивание красок</h3>
+<p>У масла и гуаши под инструментами есть галочка <b>«Смешивать цвета»</b>. Включи её и нажимай цвета в палитре: каждый добавит каплю в смесь, как на настоящей палитре. Жёлтый и синий дадут зелёный, красный и жёлтый оранжевый, белый осветлит. Лишнюю каплю можно убрать нажатием, «Новая смесь» начинает заново.</p>
+<p>Там же «Набрать краску», «Очистить кисть» и «Настройки краски»: нажим, густота, жёсткость щетины, сколько краска смешивается и подхватывает цвет с холста.</p>
+
+<h3><span aria-hidden="true">🪣</span> Ведро под музыку</h3>
+<p>Ведро с краской на верёвке качается над холстом и льёт краску в ритм музыки: на битах раскачивается, на сильных моментах брызгает и меняет цвет. Получаются петли и узоры, которые не нарисуешь рукой.</p>
+<button class="b" type="button" id="about-music">Подробно: как рисовать под музыку</button>
+
+<h3><span aria-hidden="true">💾</span> Записи</h3>
+<p>Нажми <b>«Сохранить запись»</b>, и рисунок вместе с эмоцией и словами попадёт во вкладку <b>«Записи»</b>. Там видно, какие чувства были в разные дни. Записи можно пересматривать и удалять.</p>
+
+<h3><span aria-hidden="true">🐱</span> Котик</h3>
+<ul>
+<li>Нажми на котика, и он замурлычет. Иногда мурлычет сам.</li>
+<li>Время от времени говорит заботливые слова, отзывается на выбранную эмоцию и радуется сохранённой записи. Ночью может напомнить про сон.</li>
+<li>Проголодавшись, идёт к миске. Если миска пустая, нажми на неё, чтобы насыпать корм.</li>
+<li>Под музыку качает головой и прыгает на сильных моментах, в тишине засыпает.</li>
+<li>Пока рисуешь и большой котик за краем экрана, маленький котик сидит в углу и повторяет все его реакции.</li>
+</ul>
+
+<h3><span aria-hidden="true">🌿</span> Если накрывает тревога: Mur</h3>
+<p>У подруги этого приложения есть своё: <b>Mur</b>. Оно помогает справляться с тревогой: там можно записывать мысли и пробовать практики, например дыхательные. Здесь мы выражаем чувства цветом, а в Mur их можно спокойно разобрать. Котик изредка и мягко о нём напомнит, это можно выключить в настройках.</p>
+<a class="b main mur-link" id="about-mur" target="_blank" rel="noopener">Открыть Mur</a>
+
+<h3><span aria-hidden="true">⚙️</span> Настройки</h3>
+<p>Шестерёнка вверху: имя, громкость мурлыканья, это описание, гайд по музыке, короткое обучение и напоминания про Mur.</p>
+<p class="tip">На айфоне приложение можно поставить на экран «Домой»: в Safari нажми «Поделиться» → «На экран „Домой“». Оно будет открываться как обычное приложение и обновляться само.</p>
+</div>
+<button class="b main" id="about-ok">Понятно, к рисованию!</button>
+</div>
+</div>
+
+<!-- Гайд: рисуем под музыку (ведро с краской) -->
+<div class="ov" id="music" hidden>
+<div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="music-t">
+<h2 id="music-t"><span aria-hidden="true">🪣</span> Рисуем под музыку</h2>
+<div class="guide" tabindex="0">
+<p class="lead2">Над холстом висит ведро с краской на верёвке. Оно качается как маятник и льёт краску тонкой струйкой. Музыка его раскачивает: бас толкает, сильные моменты встряхивают, а тихие места успокаивают. Ты просто слушаешь и смотришь, как появляется рисунок.</p>
+
+<h3><span aria-hidden="true">💻</span> На компьютере</h3>
+<ol>
+<li>Открой раздел <b>«Ведро под музыку»</b> под инструментами.</li>
+<li>Включи музыку где угодно: в браузере, в Spotify, в плеере.</li>
+<li>Нажми <b>«Слушать звук компьютера»</b>. Браузер спросит, чем поделиться: выбери <b>«Весь экран»</b> и обязательно включи галочку <b>«Поделиться системным звуком»</b> (или «звуком вкладки»). Экран никуда не отправляется, приложению нужен только звук.</li>
+<li>Полоска громкости рядом с кнопками начнёт прыгать в такт. Нажми <b>«Запустить ведро»</b>.</li>
+<li>Чтобы остановить, нажми <b>«Остановить ведро»</b>. Если результат не понравился, «Отменить» уберёт весь разлив целиком.</li>
+</ol>
+<p class="tip">Если полоска не двигается, скорее всего, не была включена галочка звука. Нажми «Перестать слушать» и попробуй ещё раз.</p>
+
+<h3><span aria-hidden="true">📱</span> На телефоне</h3>
+<ul>
+<li><b>«Свой трек»</b>: выбери аудиофайл на телефоне. Он заиграет прямо в приложении, а ведро будет качаться под него. Работает и в наушниках.</li>
+<li><b>«Слушать микрофоном»</b>: поднеси телефон к колонке, и ведро услышит музыку через микрофон. В наушниках этот способ не сработает: телефон не даёт приложениям слушать чужой звук.</li>
+</ul>
+
+<h3><span aria-hidden="true">🎨</span> Цвета</h3>
+<p>Ведро берёт пять последних выбранных цветов палитры. На сильных долях они сменяют друг друга. Цвет, нажатый в палитре прямо во время работы, сразу льётся из ведра.</p>
+
+<h3><span aria-hidden="true">🎚️</span> Настройки ведра</h3>
+<ul>
+<li><b>Хаос</b>: насколько трек управляет ведром. На нуле ведро плавно рисует ровные петли, на максимуме мечется по холсту.</li>
+<li><b>Раскачка на битах</b>: насколько сильно толкает каждый бит.</li>
+<li><b>Поток краски</b>: тонкая струйка или щедрая лужа.</li>
+<li><b>Чувствительность к битам</b>: если ведро пропускает биты, прибавь; если дёргается от каждого шороха, убавь.</li>
+<li><b>Менять цвет на сильных долях</b>: выключи, чтобы лился один цвет.</li>
+<li><b>Котик мурлычет вслух</b>: пока ведро слушает звук компьютера, котик мурлычет молча, чтобы не сбить ритм.</li>
+</ul>
+
+<h3><span aria-hidden="true">✨</span> Советы</h3>
+<ul>
+<li>Лучше всего ведро чувствует треки с заметным басом и чётким ритмом.</li>
+<li>Без звука ведро тоже работает: качается под ровный ритм, как метроном.</li>
+<li>Попробуй сначала тёмный цвет, а потом светлый: петли лягут красивыми слоями.</li>
+<li>Котик тоже слушает: качает головой на битах и прыгает на самых громких местах.</li>
+</ul>
+</div>
+<button class="b main" id="music-ok">Понятно, попробую</button>
+</div>
+</div>
+
 <script>
 const EMO=[["Радость","#F2B705"],["Грусть","#3B5BA5"],["Злость","#D1342F"],["Спокойствие","#3FA796"],["Тревога","#7A5C9E"],["Любовь","#E86A92"],["Усталость","#8A8F99"]];
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -924,7 +1063,7 @@ var KT=(function(){
  // Звук мурлыканья: низкий шум, пульсирующий ~24 раза в секунду, с «вдохом» и «выдохом».
  // Пока ведро слушает звук компьютера, вслух не мурлычет: иначе мурлыканье попадёт в захват и собьёт биты.
  function sound(ms){
-  if(!$('kt-snd').checked||BK.listening())return;
+  const vol=window.purrVol?purrVol():.6;if(!$('kt-snd').checked||BK.listening()||vol<=0)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}
   const len=ms/1000,sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*len),sr),d=b.getChannelData(0);
@@ -934,7 +1073,7 @@ var KT=(function(){
    br=(br+.02*(Math.random()*2-1))/1.02;d[i]=br*3.2*pulse*breath}
   const t=ac.currentTime,src=ac.createBufferSource(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),g=ac.createGain();
   src.buffer=b;f.type='lowpass';f.frequency.value=200;f.Q.value=.3;f2.type='highpass';f2.frequency.value=35;
-  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.5);g.gain.setValueAtTime(.22,t+Math.max(.6,len-.6));g.gain.linearRampToValueAtTime(0,t+len);
+  const G=.37*vol;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(G,t+.5);g.gain.setValueAtTime(G,t+Math.max(.6,len-.6));g.gain.linearRampToValueAtTime(0,t+len);
   src.connect(f);f.connect(f2);f2.connect(g);g.connect(ac.destination);src.start(t)}
  function purr(ms){ms=ms||2600;el.classList.add('purring');clearTimeout(purrT);purrT=setTimeout(()=>el.classList.remove('purring'),ms);sound(ms)}
  pet.addEventListener('click',()=>purr(2600));
@@ -1042,7 +1181,8 @@ var KT=(function(){
  // 1. Приветствие при первом запуске
  const onb=$('onb');
  function finishOnb(n){name=clean(n);LS.set('emo-name',name);LS.set('emo-onboarded','1');hello();onb.hidden=true;
-  showMur(()=>{say(name?'Приятно познакомиться, '+name+'. Мрр.':'Приятно познакомиться. Мрр.');startTour()})}
+  // Новичку: подробное описание (в нём есть и про Mur), потом короткое обучение
+  showAbout(()=>{LS.set('emo-mur-seen','1');say(name?'Приятно познакомиться, '+name+'. Мрр.':'Приятно познакомиться. Мрр.');startTour()})}
 
  // Заметка о приложении Mur. Ссылку вписать в MUR_URL, когда она будет; без неё кнопки «Открыть» нет.
  const MUR_URL='https://catmur.pages.dev/';
@@ -1101,6 +1241,25 @@ var KT=(function(){
  $('set-close').onclick=()=>closeDlg(set);
  set.addEventListener('click',e=>{if(e.target===set)closeDlg(set)});
  set.addEventListener('keydown',e=>{trap(set,e);if(e.key==='Escape')closeDlg(set)});
+
+ // 4. «О приложении» и гайд «Рисуем под музыку»: новичкам после знакомства, остальным один раз; всегда есть в настройках
+ const about=$('about'),music=$('music');let aboutThen=null;
+ function showAbout(then){aboutThen=then||null;openDlg(about,$('about-ok'));about.querySelector('.guide').scrollTop=0}
+ function closeAbout(){about.hidden=true;LS.set('emo-about-seen','1');const f=aboutThen;aboutThen=null;if(f)f();else if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+ function showMusic(){const back=document.activeElement;openDlg(music,$('music-ok'));music.querySelector('.guide').scrollTop=0;music._back=back}
+ function closeMusic(){music.hidden=true;const b=music._back;if(b&&b.focus&&b.offsetParent)b.focus({preventScroll:true})}
+ $('about-ok').onclick=closeAbout;$('music-ok').onclick=closeMusic;
+ about.addEventListener('keydown',e=>{if(!music.hidden)return;trap(about,e);if(e.key==='Escape')closeAbout()});
+ music.addEventListener('keydown',e=>{trap(music,e);if(e.key==='Escape'){e.stopPropagation();closeMusic()}});
+ $('about-music').onclick=showMusic;$('bk-help').onclick=showMusic;
+ $('about-mur').href=MUR_URL;$('about-mur').addEventListener('click',e=>{e.preventDefault();$('mur-open').click()});
+ $('set-about').onclick=()=>{set.hidden=true;showAbout()};
+ $('set-music').onclick=()=>{set.hidden=true;showMusic()};
+ // Громкость мурлыканья (0..1, по умолчанию 0,6 = прежняя громкость); на нуле котик мурлычет беззвучно
+ const pv=$('purr-vol'),pvl=$('purr-val');window.purrVol=()=>{const v=parseFloat(LS.get('emo-purr-vol'));return isNaN(v)?.6:v};
+ const showPV=()=>{pvl.textContent=Math.round(pv.value*100)+'%'};pv.value=purrVol();showPV();
+ pv.oninput=()=>{LS.set('emo-purr-vol',String(pv.value));showPV()};
+ pv.onchange=()=>{if(+pv.value>0)KT.purr(1600)};
 
  // Всплывающее сообщение (для нижней панели телефона)
  const tst=document.createElement('div');tst.className='toast';tst.setAttribute('role','status');document.body.appendChild(tst);let tt;
@@ -1163,7 +1322,8 @@ var KT=(function(){
 
  // Первый запуск
  if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
- else if(!LS.get('emo-mur-seen'))setTimeout(()=>{if(set.hidden&&tour.hidden)showMur()},2500); // тем, кто прошёл знакомство раньше, заметку показываем один раз
+ else if(!LS.get('emo-about-seen'))setTimeout(()=>{if(set.hidden&&tour.hidden)showAbout(()=>LS.set('emo-mur-seen','1'))},2500); // тем, кто прошёл знакомство раньше, описание показываем один раз
+ else if(!LS.get('emo-mur-seen'))setTimeout(()=>{if(set.hidden&&tour.hidden)showMur()},2500);
 })();
 
 /* ---------- Офлайн: sw.js кэширует страницу, иконку и шрифт; на file:// не нужен и не работает ---------- */
@@ -1173,7 +1333,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-054946';
+const APP_VER='20261212-055539';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
