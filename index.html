@@ -290,6 +290,48 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
  .acts{justify-content:flex-start}
 }
 @media (pointer:coarse){[data-tip]::after{display:none}}
+/* ---------- Холст на весь экран (body.fs) ---------- */
+.stage{position:relative}
+.fs-btn{position:absolute;top:8px;right:8px;z-index:3;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid rgba(0,0,0,.12);background:rgba(255,255,255,.78);color:#2a1630;font-size:22px;line-height:1;cursor:pointer;-webkit-tap-highlight-color:transparent;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.fs-btn:hover{background:#fff}
+.fs-rot{display:none}
+body.fs{overflow:hidden;overscroll-behavior:none}
+body.fs .mbar,body.fs .kitten.mini,body.fs .ground,body.fs .tour{display:none!important}
+body.fs .toolbar{position:fixed;left:0;right:0;top:0;z-index:5;margin:0;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 6px max(8px,env(safe-area-inset-left));background:#14112a;border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
+body.fs .toolbar::-webkit-scrollbar{display:none}
+body.fs .toolbar .seg{display:flex;flex:none;flex-wrap:nowrap;margin:0;padding:0;overflow:visible}
+body.fs .toolbar .seg button,body.fs .acts .b{min-height:40px;padding:7px 10px;font-size:14px}
+body.fs .seg button kbd,body.fs .tool-hint{display:none}
+body.fs .toolbar .size{flex:none;min-width:120px}
+body.fs .acts{flex:none;flex-wrap:nowrap;order:-1}
+body.fs .toolbar .size{order:-1}
+body.fs #clear,body.fs #addimg{display:none}
+body.fs .board{position:fixed;left:0;right:0;bottom:0;top:var(--fs-top,56px);z-index:4;margin:0;padding:8px max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));background:#0d0b1c;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px}
+body.fs .board .stage{flex:0 1 auto;min-width:0;border-radius:10px;width:min(calc(100% - 140px),calc((100vh - var(--fs-top,56px) - 20px) * 2));width:min(calc(100% - 140px),calc((100dvh - var(--fs-top,56px) - 20px) * 2))}
+body.fs .pal{order:0;align-self:stretch;display:grid;grid-template-rows:none;grid-auto-flow:row;grid-template-columns:repeat(3,34px);grid-auto-rows:34px;gap:6px;width:auto;flex:none;overflow-y:auto;overflow-x:hidden;margin:0;padding:4px 4px 70px;-webkit-mask-image:none;mask-image:none;align-content:start}
+body.fs .sw,body.fs #cc{width:34px;height:34px}
+body.fs .fs-btn{background:rgba(255,255,255,.9)}
+/* Котик и миска поверх холста */
+body.fs .kitten:not(.mini){position:fixed;left:max(2px,env(safe-area-inset-left));bottom:max(0px,env(safe-area-inset-bottom));width:84px;z-index:6}
+body.fs .bowl{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:54px;min-height:0;z-index:6}
+body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
+/* Телефон вертикально: холст во всю ширину, палитра снизу, подсказка повернуть */
+@media (orientation:portrait){
+ body.fs .board{flex-direction:column;justify-content:flex-start;align-items:stretch}
+ body.fs .board .stage{width:100%}
+ body.fs .pal{grid-template-columns:repeat(auto-fill,38px);grid-auto-rows:38px;flex:1;min-height:0;padding:4px 4px 110px;justify-content:center}
+ body.fs .sw,body.fs #cc{width:38px;height:38px}
+ body.fs .fs-rot:not([hidden]){display:flex;align-items:center;justify-content:center;gap:8px;order:-1;background:#fff6fb;color:#3a2638;font:600 14px Onest,sans-serif;border-radius:12px;padding:4px 4px 4px 12px}
+ body.fs .fs-rot .linkbtn{color:#a0406e;min-height:40px;padding:6px 10px}
+ body.fs .fs-rot span .linkbtn{padding:6px 2px;text-decoration:underline}
+ body.fs .fs-turn{display:inline-flex;align-items:center;order:-2;flex:none}
+ /* Холст повёрнут на 90°: занимает длинную сторону экрана (для телефона с заблокированным поворотом) */
+ body.fs.rot .board{flex-direction:row;justify-content:center;align-items:flex-start}
+ body.fs.rot .fs-rot{display:none!important}
+ body.fs.rot .board .stage{flex:none;width:var(--L);transform:rotate(90deg);margin:calc(var(--L) / 4) calc(var(--L) / -4)}
+ body.fs.rot .pal{flex:none;align-self:flex-start;height:var(--L);width:auto;grid-template-columns:38px;padding:2px;justify-content:start}
+}
+.fs-turn{display:none}
 /* Плашка обновления */
 .upd{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:max-content;max-width:calc(100vw - 24px);background:#fff6fb;color:#3a2638;font:600 14px Onest,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .upd .b{min-height:40px}.upd .linkbtn{color:#a0406e}
@@ -353,7 +395,8 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
 <div class="emos" id="emos" role="group" aria-label="Эмоция"></div>
 <h2 class="step"><span aria-hidden="true">2</span>Нарисуй это</h2>
 <div class="board">
-<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div></div>
+<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span aria-hidden="true">⤢</span></button></div>
+<div class="fs-rot" id="fs-rot" role="status" hidden><span>Поверни телефон боком или <button class="linkbtn" id="fs-rot-go">поверни холст</button></span><button class="linkbtn" id="fs-rot-x" aria-label="Скрыть подсказку">✕</button></div>
 <div class="pal" id="pal" role="group" aria-label="Цвета"><input type="color" id="cc" aria-label="Свой цвет" value="#f2b705"></div>
 </div>
 <div class="tools toolbar">
@@ -975,6 +1018,38 @@ var KT=(function(){
  setMode(false);
  $('stage').addEventListener('pointerdown',e=>{if(document.body.classList.contains('scrollmode')&&e.pointerType!=='mouse'&&e.target.tagName==='CANVAS')e.stopPropagation()},true);
 
+ // 6. Холст на весь экран. На айфоне Fullscreen API для страниц нет, поэтому режим сделан стилями (body.fs);
+ // где API есть (компьютер, Android, iPad), дополнительно прячем интерфейс браузера.
+ const fsBtn=$('fs-btn'),tb=document.querySelector('.toolbar');let rotOff=false;
+ const isFs=()=>document.body.classList.contains('fs');
+ // Кнопка «Повернуть холст» в полоске инструментов (видна только в полноэкранном режиме при вертикальном экране)
+ const turn=document.createElement('button');turn.className='b fs-turn';turn.id='fs-turn';turn.setAttribute('aria-pressed','false');
+ turn.innerHTML='<span aria-hidden="true">⟳</span>&nbsp;Повернуть холст';tb.insertBefore(turn,tb.firstChild);
+ const portrait=()=>innerHeight>innerWidth;
+ function setRot(on){document.body.classList.toggle('rot',on);turn.setAttribute('aria-pressed',on);turn.lastChild.textContent=' '+(on?'Вернуть холст':'Повернуть холст');fsLayout()}
+ turn.onclick=()=>setRot(!document.body.classList.contains('rot'));
+ $('fs-rot-go').onclick=()=>setRot(true);
+ // Повёрнутый холст: курсор считается с учётом поворота на 90° по часовой
+ {const p0=pos;pos=function(ev){if(!document.body.classList.contains('rot'))return p0(ev);const r=cv.getBoundingClientRect();
+   return[(ev.clientY-r.top)*cv.width/r.height,(r.right-ev.clientX)*cv.height/r.width]}}
+ function fsLayout(){if(!isFs())return;const top=tb.offsetHeight;document.body.style.setProperty('--fs-top',top+'px');
+  if(document.body.classList.contains('rot')&&!portrait()){document.body.classList.remove('rot');turn.setAttribute('aria-pressed','false')}
+  if(document.body.classList.contains('rot')){const vv=window.visualViewport,H=(vv?vv.height:innerHeight)-top-16-110,W=innerWidth-16-56;
+   document.body.style.setProperty('--L',Math.max(200,Math.floor(Math.min(H,2*W)))+'px')}
+  $('fs-rot').hidden=rotOff||!(portrait()&&matchMedia('(pointer:coarse)').matches)}
+ function setFs(on){if(on===isFs())return;document.body.classList.toggle('fs',on);fsBtn.setAttribute('aria-pressed',on);
+  fsBtn.setAttribute('aria-label',on?'Выйти из полноэкранного режима':'Холст на весь экран');fsBtn.dataset.tip=on?'Выйти (Esc или F)':'Холст на весь экран (F)';
+  fsBtn.firstElementChild.textContent=on?'✕':'⤢';
+  if(on){setMode(false);fsLayout();const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+  else{document.body.classList.remove('rot');turn.setAttribute('aria-pressed','false');document.body.style.removeProperty('--fs-top');$('fs-rot').hidden=true;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('stage').scrollIntoView({block:'center'})}}
+ fsBtn.onclick=()=>setFs(!isFs());
+ $('fs-rot-x').onclick=()=>{rotOff=true;$('fs-rot').hidden=true};
+ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&isFs())setFs(false)});
+ addEventListener('resize',fsLayout);
+ document.addEventListener('keydown',e=>{if(typing(e.target)||!onb.hidden||!set.hidden||!mur.hidden)return;
+  if(e.key==='Escape'&&isFs())setFs(false);else if((e.key==='f'||e.key==='а')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('v-draw').hidden)setFs(!isFs())});
+ $('t-gal').addEventListener('click',()=>setFs(false));
+
  // Первый запуск
  if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
  else if(!LS.get('emo-mur-seen'))setTimeout(()=>{if(set.hidden&&tour.hidden)showMur()},2500); // тем, кто прошёл знакомство раньше, заметку показываем один раз
@@ -987,7 +1062,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-043443';
+const APP_VER='20261212-044131';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
