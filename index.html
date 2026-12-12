@@ -69,8 +69,36 @@ h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
 .kitten .kbox{position:relative}
 .kitten.eating .head{animation:chomp .45s ease-in-out infinite}
 @keyframes chomp{0%,100%{transform:translateY(9px) rotate(4deg)}50%{transform:translateY(4px) rotate(2deg)}}
-@keyframes hop{50%{transform:translateY(-7px)}}
-@media (prefers-reduced-motion:no-preference){.kitten.walking .kbox{animation:hop .32s ease-in-out infinite}}
+@keyframes hop{50%{transform:translateY(-2px)}}
+/* Вне облачка (away) котик стоит на лапках: сидячее тело и облачко прячутся, появляется тело с ногами; при ходьбе лапки шагают попеременно */
+.kitten .walk{display:none}
+.kitten.away .walk{display:inline}
+.kitten.away .body,.kitten.away .seat,.kitten.away .tail{display:none}
+/* Голова сидящего котика переезжает на перед тела и чуть уменьшается */
+.kitten .hwrap{transition:transform .25s ease}
+/* Гуляя, котик ступает по верхушкам облаков, а не тонет в них (translate отдельно от transform, чтобы не мешать прыжкам) */
+.kitten .kbox svg{transition:transform .18s ease-out,translate .3s ease}
+.kitten.away .kbox svg{translate:0 calc(clamp(135px,24vw,280px) * -.27)}
+@media (max-height:500px) and (min-width:641px){.kitten.away .kbox svg{translate:0 -18px}}
+body.fs .kitten.away .kbox svg{translate:none}
+.kitten.away .hwrap{transform:translate(76px,30px) scale(.64)}
+/* Назад к облачку котик идёт мордой влево */
+.kitten.left .kbox{scale:-1 1}
+/* Шаг как у настоящей кошки: лапы по очереди (задняя левая → передняя левая → задняя правая → передняя правая),
+   каждая сначала толкает назад (опора), потом поднимается и выносится вперёд */
+.kitten .leg{transform-box:fill-box;transform-origin:50% 4%}
+.kitten .wtail{transform-box:fill-box;transform-origin:100% 100%}
+@keyframes catstep{0%{transform:rotate(-20deg)}58%{transform:rotate(18deg)}72%{transform:translateY(-5px) rotate(6deg)}88%{transform:translateY(-4px) rotate(-14deg)}100%{transform:rotate(-20deg)}}
+@keyframes tailsway{50%{transform:rotate(7deg)}}
+@media (prefers-reduced-motion:no-preference){
+ .kitten.walking .leg{animation:catstep .56s linear infinite}
+ .kitten.walking .leg.lh{animation-delay:0s}
+ .kitten.walking .leg.lf{animation-delay:-.14s}
+ .kitten.walking .leg.rh{animation-delay:-.28s}
+ .kitten.walking .leg.rf{animation-delay:-.42s}
+ .kitten.walking .wtail{animation:tailsway .56s ease-in-out infinite}
+ .kitten.walking .kbox{animation:hop .28s ease-in-out infinite}
+}
 /* Облачко с фразами котика */
 .say{position:absolute;left:46%;bottom:86%;width:max-content;max-width:min(270px,62vw);background:#fff6fb;color:#4a3248;border:2px solid #e8a0c0;border-radius:16px;padding:8px 12px;font:600 14px/1.35 Onest,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:1}
 .say::after{content:"";position:absolute;left:18px;bottom:-9px;border:8px solid transparent;border-top-color:#e8a0c0;border-bottom:0}
@@ -363,10 +391,10 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <text x="60" y="58" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="13" fill="#fff">МУР</text>
 </svg></button>
 <div class="kitten"><div class="say" id="kt-say" role="status" aria-live="polite"></div><div class="kbox" aria-hidden="true"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g class="kc">
-<g fill="#f7c0d6"><rect x="10" y="166" width="180" height="30" rx="15"/><circle cx="30" cy="172" r="22"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="170" r="24"/></g>
+<g class="seat" fill="#f7c0d6"><rect x="10" y="166" width="180" height="30" rx="15"/><circle cx="30" cy="172" r="22"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="170" r="24"/></g>
 <path class="tail" d="M138 150 q44 -4 38 -48" fill="none" stroke="#d9d2de" stroke-width="12" stroke-linecap="round"/>
 <g class="pet"><g class="vib"><g class="body"><ellipse cx="100" cy="128" rx="38" ry="36" fill="#d9d2de"/><ellipse cx="68" cy="142" rx="20" ry="17" fill="#d9d2de"/><ellipse cx="132" cy="142" rx="20" ry="17" fill="#d9d2de"/>
-<ellipse cx="85" cy="154" rx="12" ry="7" fill="#e6e0ea"/><ellipse cx="115" cy="154" rx="12" ry="7" fill="#e6e0ea"/></g><g class="head">
+<ellipse cx="85" cy="154" rx="12" ry="7" fill="#e6e0ea"/><ellipse cx="115" cy="154" rx="12" ry="7" fill="#e6e0ea"/></g><g class="walk"><path class="wtail" d="M44 124 q-22 -4 -22 -34 q0 -14 11 -18" fill="none" stroke="#d9d2de" stroke-width="9" stroke-linecap="round"/><g class="leg lh"><path d="M54 134 v50 q0 5 5 5 h4 q5 0 5 -5 v-50 z" fill="#c4bccb" stroke="none" stroke-width="1.2"/><ellipse cx="61" cy="189" rx="8.5" ry="3.6" fill="#e6e0ea"/></g><g class="leg lf"><path d="M124 134 v50 q0 5 5 5 h4 q5 0 5 -5 v-50 z" fill="#c4bccb" stroke="none" stroke-width="1.2"/><ellipse cx="131" cy="189" rx="8.5" ry="3.6" fill="#e6e0ea"/></g><g fill="#d9d2de" stroke="#b8aec2" stroke-width="1.5"><ellipse cx="96" cy="130" rx="48" ry="21"/></g><g fill="#d9d2de"><circle cx="60" cy="128" r="21"/><circle cx="134" cy="126" r="21"/><ellipse cx="96" cy="130" rx="46" ry="19.5"/></g><path d="M72 112 q5 -4 10 0 M90 110 q5 -4 10 0 M108 111 q5 -4 10 0" stroke="#b3a9bc" stroke-width="2.6" stroke-linecap="round" fill="none"/><ellipse cx="98" cy="144" rx="28" ry="6" fill="#e6e0ea"/><g class="leg rh"><path d="M66 134 v50 q0 5 5 5 h4 q5 0 5 -5 v-50 z" fill="#d9d2de" stroke="#b8aec2" stroke-width="1.2"/><ellipse cx="73" cy="189" rx="8.5" ry="3.6" fill="#e6e0ea"/></g><g class="leg rf"><path d="M136 134 v50 q0 5 5 5 h4 q5 0 5 -5 v-50 z" fill="#d9d2de" stroke="#b8aec2" stroke-width="1.2"/><ellipse cx="143" cy="189" rx="8.5" ry="3.6" fill="#e6e0ea"/></g></g><g class="hwrap"><g class="head">
 <path d="M58 56 L62 14 L96 40 Z M142 56 L138 14 L104 40 Z" fill="#d9d2de" stroke="#c4bacd" stroke-width="1.5" stroke-linejoin="round"/>
 <path d="M65 50 L67 26 L88 40 Z M135 50 L133 26 L112 40 Z" fill="#f0a9c4"/>
 <circle cx="100" cy="72" r="46" fill="#d9d2de" stroke="#c4bacd" stroke-width="1.5"/>
@@ -378,8 +406,8 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <path d="M100 95 q-6 9 -14 4 M100 95 q6 9 14 4" stroke="#7a5c6e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
 <path d="M62 92 l-26 -4 M62 98 l-26 6 M138 92 l26 -4 M138 98 l26 6" stroke="#f0eaf3" stroke-width="1.8" stroke-linecap="round"/>
 <path class="happy" d="M72 77 q8 -9 16 0 M112 77 q8 -9 16 0" stroke="#2a2236" stroke-width="3.2" fill="none" stroke-linecap="round"/>
-</g></g></g>
-<g fill="#fbd3e3"><circle cx="80" cy="160" r="16"/><circle cx="104" cy="165" r="18"/><circle cx="128" cy="160" r="14"/></g>
+</g></g></g></g>
+<g class="seat" fill="#fbd3e3"><circle cx="80" cy="160" r="16"/><circle cx="104" cy="165" r="18"/><circle cx="128" cy="160" r="14"/></g>
 </g>
 <g class="bubble"><rect x="132" y="-6" width="62" height="28" rx="14" fill="#fff6fb" stroke="#e8a0c0" stroke-width="2"/><text x="163" y="13" text-anchor="middle" font-family="Onest,sans-serif" font-weight="600" font-size="14" fill="#7a5c6e">мрр…</text></g>
 <text class="note n1" x="150" y="40" font-size="22" fill="#e8a0c0">♪</text><text class="note n2" x="40" y="30" font-size="18" fill="#c3a6e0">♫</text>
@@ -883,9 +911,10 @@ var KT=(function(){
  // --- Миска и прогулки ---
  // Котик сам ходит к миске раз в 1,5–2,5 минуты. Еды хватает на два раза; клик по миске насыпает корм, и котик сразу идёт есть.
  const bowl=$('bowl'),wait=ms=>new Promise(r=>setTimeout(r,ms));let pos=0,busy=false;
- function walkTo(x){return new Promise(res=>{const d=Math.abs(x-pos);if(d<4){res();return}const dur=d/150;
-  el.style.transition='transform '+dur+'s linear';el.classList.add('walking');requestAnimationFrame(()=>{el.style.transform='translateX('+x+'px)'});pos=x;
-  setTimeout(()=>{el.classList.remove('walking');res()},dur*1000+40)})}
+ // Скорость 105 px/с подобрана под шаг лапок (цикл 0,56 с), чтобы лапы не «проскальзывали»
+ function walkTo(x){return new Promise(res=>{const d=Math.abs(x-pos);if(d<4){res();return}const dur=d/105;
+  el.classList.toggle('left',x<pos);el.style.transition='transform '+dur+'s linear';el.classList.add('walking','away');requestAnimationFrame(()=>{el.style.transform='translateX('+x+'px)'});pos=x;
+  setTimeout(()=>{el.classList.remove('walking');if(x<4)el.classList.remove('away','left');res()},dur*1000+40)})}
  function bowlX(){const b=bowl.getBoundingClientRect(),home=el.getBoundingClientRect().left-pos;return Math.max(0,b.left+b.width*.15-el.offsetWidth/2-home)}
  const hasFood=()=>bowl.classList.contains('full')||bowl.classList.contains('half');
  async function eat(){el.classList.add('eating');say(pk(['Ням-ням…','Хрум-хрум!','Вкусно!']),2500);await wait(3200);
@@ -1062,7 +1091,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-044131';
+const APP_VER='20261212-044939';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -1094,7 +1123,7 @@ const APP_VER='20261212-044131';
  const tail=mini.querySelector('.tail'),bigTail=big.querySelector('.tail');
  document.body.appendChild(mini);
  // Классы реакций копируются с большого котика; ходьба и еда остаются только у большого
- const SKIP=new Set(['walking','eating','mini']);
+ const SKIP=new Set(['walking','eating','away','left','mini']);
  const sync=()=>{mini.className='kitten mini'+(vis?' show':'')+[...big.classList].filter(c=>c!=='kitten'&&!SKIP.has(c)).map(c=>' '+c).join('');if(tail&&bigTail)tail.style.animationDuration=bigTail.style.animationDuration};
  const syncSay=()=>{say.textContent=bigSay.textContent;say.className=bigSay.className.replace(/\bleft\b/,'')};
  new MutationObserver(sync).observe(big,{attributes:true,attributeFilter:['class']});
