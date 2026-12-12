@@ -83,7 +83,8 @@ body{--gh:clamp(135px,24vw,280px)}
 /* Гуляя, котик ступает по верхушкам облаков, а не тонет в них (translate отдельно от transform, чтобы не мешать прыжкам) */
 .kitten .kbox svg{transition:transform .18s ease-out,translate .3s ease,scale .35s ease;transform-origin:50% 98%}
 /* Сидящий котик мельче, чтобы не «раздувался», садясь после прогулки (scale на svg отдельно от transform прыжков) */
-.kitten:not(.away):not(.mini) .kbox svg{scale:.78}
+.kitten:not(.away):not(.mini) .kbox svg{scale:.78;translate:0 calc(var(--gh) * -.14)}
+body.fs .kitten:not(.mini) .kbox svg{translate:none}
 .kitten.away .kbox svg{translate:0 calc(var(--gh) * -.11 + 5%)}
 
 body.fs .kitten.away .kbox svg{translate:none}
@@ -1172,7 +1173,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-054727';
+const APP_VER='20261212-054946';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
