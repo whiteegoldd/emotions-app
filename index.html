@@ -571,6 +571,7 @@ var KT=(function(){
  // Пока ведро слушает звук компьютера, вслух не мурлычет: иначе мурлыканье попадёт в захват и собьёт биты.
  function sound(ms){
   if(!$('kt-snd').checked||BK.listening())return;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}
   const len=ms/1000,sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*len),sr),d=b.getChannelData(0);
   // Мягкий вариант: «бурый» шум (сам по себе низкий и тёплый), плавная пульсация 21 Гц без щелчков, плавное дыхание.
