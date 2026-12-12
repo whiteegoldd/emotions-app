@@ -12,6 +12,9 @@
 <meta name="apple-mobile-web-app-title" content="Эмоции">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#11101e">
+<!-- Сайт уже тёмный: просим браузеры (ночной режим Brave, Dark Reader, авто-тёмная тема Chrome) не перекрашивать его -->
+<meta name="color-scheme" content="only dark">
+<meta name="darkreader-lock">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
 <style>
@@ -74,6 +77,9 @@ h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
 #bk-player audio{display:block;width:100%;margin:0 0 8px}
 /* Телефон: крупнее кнопки и цвета под палец, котик и миска меньше, снизу запас, чтобы облака не закрывали кнопки */
 @media (max-width:640px){
+ /* Котик, миска и облака стоят внизу страницы, а не висят поверх кнопок при прокрутке */
+ body{position:relative;min-height:100vh;min-height:100dvh}
+ .kitten,.bowl,.ground{position:absolute}
  main{padding:12px 12px 190px}
  h1{margin:4px 0 12px}
  .tab{padding:10px 12px}
