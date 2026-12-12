@@ -167,6 +167,16 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .tab:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
 .stage{position:relative}
 .adv summary{cursor:pointer;color:var(--mute);margin:4px 0 8px}
+.mixer{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.mx-on{display:inline-flex;align-items:center;gap:6px;font-weight:600;cursor:pointer}
+.mx-drops{display:flex;flex-wrap:wrap;gap:5px}
+.mx-drops button{width:24px;height:24px;border-radius:50%;border:2px solid rgba(255,255,255,.55);padding:0;cursor:pointer}
+.mx-drops button:hover{transform:scale(1.1)}
+.mx-eq{color:var(--mute);font-weight:700}
+.mx-res{width:36px;height:36px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.25),0 4px 12px rgba(0,0,0,.3)}
+.mixer:not(.on) .mx-drops,.mixer:not(.on) .mx-eq,.mixer:not(.on) .mx-res,.mixer:not(.on) #mx-reset{display:none}
+.mx-hint{flex-basis:100%;margin:0}
+@media (pointer:coarse){.mx-drops button{width:34px;height:34px}.mx-on{min-height:44px}}
 #sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;margin-bottom:12px}
 #sl label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:14px}
 .st{position:absolute;inset:0;pointer-events:none;z-index:3}
@@ -479,7 +489,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <span class="hint">Цвета ведра (последние выбранные): <span id="bk-cols"></span></span>
 </div></details>
 </details>
-<div class="adv" id="adv" hidden><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
+<div class="adv" id="adv" hidden><div class="mixer" id="mixer"><label class="mx-on"><input type="checkbox" id="mx-on"> <span aria-hidden="true">🎨</span> Смешивать цвета</label><span class="mx-drops" id="mx-drops" role="group" aria-label="Капли краски в смеси"></span><span class="mx-eq" aria-hidden="true">=</span><span class="mx-res" id="mx-res" role="img" aria-label="Получившийся цвет"></span><button class="b" id="mx-reset">Новая смесь</button><span class="hint mx-hint" id="mx-hint">Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.</span></div><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
 <h2 class="step"><span aria-hidden="true">3</span>Запиши пару слов</h2>
 <textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
 <div class="row savebar"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg" role="status"></span></div>
@@ -554,15 +564,15 @@ const EMO=[["Радость","#F2B705"],["Грусть","#3B5BA5"],["Злост�
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let cur=EMO[0],drawing=false,last=null,hist=[],entries=[],tool='brush',bristles=[],col='#F2B705';
 const $=id=>document.getElementById(id);
-function setEmo(e){cur=e;setCol(e[1]);document.documentElement.style.setProperty('--c0',e[1]);
+function setEmo(e){cur=e;setCol(e[1]);if(window.MX&&MX.on)MX.reset();document.documentElement.style.setProperty('--c0',e[1]);
  document.querySelectorAll('.emo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===e[0]))}
 EMO.forEach(e=>{const b=document.createElement('button');b.className='emo';b.dataset.n=e[0];b.style.setProperty('--c',e[1]);
  b.innerHTML='<i></i>'+e[0];b.onclick=()=>setEmo(e);$('emos').appendChild(b)});
 setEmo(EMO[0]);
 const PAL=["#FFFFFF","#EDE6DD","#BDB7B0","#6B6B6B","#1F1B1D","#E8A0A8","#E86A92","#D1342F","#8E1F2F","#F4B58B","#EE8A3C","#F2B705","#F7DC6F","#B7D9A0","#6DAE5B","#3FA796","#1F5D50","#9CCDE8","#4F8FD6","#3B5BA5","#1E2F63","#C3A6E0","#7A5C9E","#4B2E6F","#C49A6C","#8A5A3B","#4A2E22"];
 function setCol(c){col=c;loadBrush();pushRecent(c);document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s.dataset.c.toLowerCase()===c.toLowerCase()));const i=$('cc');if(i)i.value=c.toLowerCase()}
-PAL.forEach(c=>{const b=document.createElement('button');b.className='sw';b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Цвет '+c);b.onclick=()=>setCol(c);$('pal').appendChild(b)});
-$('cc').oninput=e=>setCol(e.target.value);
+PAL.forEach(c=>{const b=document.createElement('button');b.className='sw';b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Цвет '+c);b.onclick=()=>{if(window.MX&&MX.on)MX.add(c);else setCol(c)};$('pal').appendChild(b)});
+$('cc').oninput=e=>{setCol(e.target.value);if(window.MX&&MX.on)MX.reset()};
 setCol(col);
 function pos(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]}
 function snap(){hist.push(shot());if(hist.length>16)hist.shift();redo=[]}
@@ -607,8 +617,8 @@ function lg(v){return LN[v>255?255:v<0?0:v|0]}
   v=Math.min(255,Math.max(0,255*(.74+.26*g)*(1+l*.35))),i4=i*4;
   d[i4]=v;d[i4+1]=v*.985;d[i4+2]=v*.96;d[i4+3]=255}
  tx.putImageData(im,0,0)})();
-var PS={oil:[['press','\u041d\u0430\u0436\u0438\u043c',.1,1,.6],['load','\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043a\u0440\u0430\u0441\u043a\u043e\u0439',.2,1,.8],['thick','\u0413\u0443\u0441\u0442\u043e\u0442\u0430',.2,1,.7],['bristle','\u0416\u0451\u0441\u0442\u043a\u043e\u0441\u0442\u044c \u0449\u0435\u0442\u0438\u043d\u044b',.1,1,.55],['mix','\u0421\u043c\u0435\u0448\u0438\u0432\u0430\u043d\u0438\u0435',0,1,.5],['pick','\u041f\u043e\u0434\u0445\u0432\u0430\u0442 \u0446\u0432\u0435\u0442\u0430',0,1,.4],['relief','\u0420\u0435\u043b\u044c\u0435\u0444',0,1,.6],['canvas','\u0424\u0430\u043a\u0442\u0443\u0440\u0430 \u0445\u043e\u043b\u0441\u0442\u0430',0,1,.4]],
- gouache:[['press','\u041d\u0430\u0436\u0438\u043c',.1,1,.6],['load','\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043a\u0440\u0430\u0441\u043a\u043e\u0439',.2,1,.85],['water','\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0434\u044b',0,1,.15],['dry','\u0421\u0443\u0445\u043e\u0441\u0442\u044c \u043a\u0438\u0441\u0442\u0438',0,1,.2],['mix','\u0421\u043c\u0435\u0448\u0438\u0432\u0430\u043d\u0438\u0435',0,1,.3],['react','\u0420\u0435\u0430\u043a\u0442\u0438\u0432\u0430\u0446\u0438\u044f \u043d\u0438\u0436\u043d\u0435\u0433\u043e \u0441\u043b\u043e\u044f',0,1,.3],['paper','\u0424\u0430\u043a\u0442\u0443\u0440\u0430 \u0431\u0443\u043c\u0430\u0433\u0438',0,1,.45]]};
+var PS={oil:[['press','\u041d\u0430\u0436\u0438\u043c',.1,1,.6],['load','\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043a\u0440\u0430\u0441\u043a\u043e\u0439',.2,1,.8],['thick','\u0413\u0443\u0441\u0442\u043e\u0442\u0430',.2,1,.7],['bristle','\u0416\u0451\u0441\u0442\u043a\u043e\u0441\u0442\u044c \u0449\u0435\u0442\u0438\u043d\u044b',.1,1,.55],['mix','\u0421\u043c\u0435\u0448\u0438\u0432\u0430\u043d\u0438\u0435',0,1,.6],['pick','\u041f\u043e\u0434\u0445\u0432\u0430\u0442 \u0446\u0432\u0435\u0442\u0430',0,1,.4],['relief','\u0420\u0435\u043b\u044c\u0435\u0444',0,1,.6],['canvas','\u0424\u0430\u043a\u0442\u0443\u0440\u0430 \u0445\u043e\u043b\u0441\u0442\u0430',0,1,.4]],
+ gouache:[['press','\u041d\u0430\u0436\u0438\u043c',.1,1,.6],['load','\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043a\u0440\u0430\u0441\u043a\u043e\u0439',.2,1,.85],['water','\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0434\u044b',0,1,.15],['dry','\u0421\u0443\u0445\u043e\u0441\u0442\u044c \u043a\u0438\u0441\u0442\u0438',0,1,.2],['mix','\u0421\u043c\u0435\u0448\u0438\u0432\u0430\u043d\u0438\u0435',0,1,.45],['react','\u0420\u0435\u0430\u043a\u0442\u0438\u0432\u0430\u0446\u0438\u044f \u043d\u0438\u0436\u043d\u0435\u0433\u043e \u0441\u043b\u043e\u044f',0,1,.3],['paper','\u0424\u0430\u043a\u0442\u0443\u0440\u0430 \u0431\u0443\u043c\u0430\u0433\u0438',0,1,.45]]};
 var PV={oil:{},gouache:{}};for(const k in PS)PS[k].forEach(a=>{PV[k][a[0]]=a[4]});
 function PT(){return tool==='oil'||tool==='gouache'}
 function buildAdv(){const sl=$('sl');if(!sl||!PS)return;sl.innerHTML='';if(!PT())return;PS[tool].forEach(a=>{const l=document.createElement('label'),i=document.createElement('input');i.type='range';i.min=a[2];i.max=a[3];i.step=.01;i.value=PV[tool][a[0]];i.oninput=()=>{PV[tool][a[0]]=+i.value};l.append(a[1],i);sl.appendChild(l)})}
@@ -663,6 +673,19 @@ var PE={
 $('load').onclick=()=>{loadBrush();$('msg').textContent='\u041a\u0438\u0441\u0442\u044c \u043d\u0430\u0431\u0440\u0430\u043d\u0430.'};
 $('clean').onclick=()=>{B.load=0;B.L=PAPER.map(v=>LN[v]);$('msg').textContent='\u041a\u0438\u0441\u0442\u044c \u0447\u0438\u0441\u0442\u0430\u044f.'};
 loadBrush();
+/* Смешивание на палитре (для масла и гуаши): каждое нажатие на цвет добавляет каплю краски в смесь.
+   Смешиваем как пигменты по модели Кубелки–Мунка (средний коэффициент поглощения K/S по каналам), а не средним RGB:
+   жёлтый + синий дают зелёный, а не серый. Смесь начинается пустой, первая капля задаёт цвет. */
+var MX=(()=>{const box=$('mixer'),dr=$('mx-drops'),res=$('mx-res'),chk=$('mx-on');let drops=[];
+ const toHex=v=>'#'+v.map(x=>Math.round(Math.min(255,Math.max(0,x))).toString(16).padStart(2,'0')).join('');
+ function mixHex(list){const K=[0,0,0];list.forEach(h=>hx(h).forEach((v,j)=>{const R=Math.min(.999,Math.max(.002,v/255));K[j]+=(1-R)*(1-R)/(2*R)/list.length}));
+  return toHex(K.map(k=>(1+k-Math.sqrt(k*k+2*k))*255))}
+ function draw(){dr.innerHTML='';drops.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.style.background=h;b.setAttribute('aria-label','Убрать каплю '+h);b.title='Убрать эту каплю';
+   b.onclick=()=>{drops.splice(i,1);if(drops.length)apply();else draw()};dr.appendChild(b)});res.style.background=col}
+ function apply(){setCol(mixHex(drops));draw()}
+ chk.onchange=()=>{box.classList.toggle('on',chk.checked);drops=[];draw();$('mx-hint').textContent=chk.checked?'Нажимай цвета в палитре, чтобы добавить капли. Нажми на каплю, чтобы убрать её.':'Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.'};
+ $('mx-reset').onclick=()=>{drops=[];draw()};
+ return{get on(){return chk.checked&&PT()},add(c){drops.push(c);if(drops.length>16)drops.shift();apply()},reset(){drops=[];draw()},mixHex}})();
 ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(drawing&&PT())PE.end();drawing=false}));
 function dot(p){if(tool!=='brush'){stroke(p,[p[0]+.1,p[1]],+$('size').value);return}ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(p[0],p[1],+$('size').value/2,0,7);ctx.fill();ctx.globalAlpha=1}
 $('undo').onclick=()=>{const h=hist.pop();if(h){redo.push(shot());restore(h)}};$('redo').onclick=()=>{const r=redo.pop();if(r){hist.push(shot());restore(r)}};
@@ -1142,7 +1165,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-052945';
+const APP_VER='20261212-053332';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
