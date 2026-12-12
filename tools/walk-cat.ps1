@@ -35,12 +35,32 @@ function Hind($dx,$cls,$up,$low){
   "</g></g>"
 }
 
-$sTail = '<g class="stail">'+
- '<path fill="'+$CP+'" d="M57 114 q-5 -5 -10 -4 q-4 -4 -9 -2 q-5 -3 -9 0 q-3 -3 -7 -1 L20 130 q4 4 8 1 q4 4 8 0 q4 3 8 -1 q3 2 6 -1 C50 128 54 126 57 124 Z"/>'+
- '<path d="M50 113 q-8 -3 -16 -1 M48 125 q-8 2 -16 1" stroke="'+$CD+'" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".55"/>'+
- '<g class="t2"><path fill="'+$CD+'" d="M29 103 q-6 -5 -12 -2 q-6 -3 -10 2 q-6 0 -6 6 q-4 3 -1 7 q-5 3 -1 7 q-3 4 2 6 q1 4 7 3 q3 3 8 1 q4 2 8 -1 L30 131 Z"/>'+
- '<path fill="'+$CP+'" opacity=".6" d="M26 108 C18 105 10 107 6 111 C13 110 19 111 26 114 Z"/>'+
- '<path d="M26 110 q-9 -3 -18 1 M26 118 q-11 -1 -22 3 M26 126 q-9 1 -17 4" stroke="#6f6384" stroke-width="1.1" stroke-linecap="round" fill="none" opacity=".5"/></g></g>'
+# Хвост: 4 звена, вложены друг в друга (каждое вращается вокруг стыка с предыдущим, углы складываются — получается волна).
+# Края рваные: клочки шерсти разной длины сверху и снизу (снизу длиннее — шерсть свисает).
+function TSeg($x0,$x1,$c0,$c1,$h0,$h1,$seed,$tip){
+  $ci=[Globalization.CultureInfo]::InvariantCulture
+  $pts=New-Object Collections.Generic.List[string]; $i=0
+  for($x=$x0; $x -ge $x1; $x-=2.6){ $k=($x0-$x)/($x0-$x1); $c=$c0+($c1-$c0)*$k; $h=$h0+($h1-$h0)*$k
+    $sp= if($i%2){ (($i*7+$seed)%4)*0.9+0.6 } else { 0 }
+    $pts.Add(([math]::Round($x+($i%2)*0.8,1)).ToString($ci)+' '+([math]::Round($c-$h-$sp,1)).ToString($ci)); $i++ }
+  if($tip){ # рваный кончик: несколько длинных прядей
+    $cE=$c1; foreach($q in @(@(-4,-5),@(-7,-1.5),@(-5,1.5),@(-8,4.5),@(-4,7))){ $pts.Add(([math]::Round($x1+$q[0],1)).ToString($ci)+' '+([math]::Round($cE+$q[1],1)).ToString($ci)) } }
+  $i=0
+  for($x=$x1; $x -le $x0; $x+=2.6){ $k=($x0-$x)/($x0-$x1); $c=$c0+($c1-$c0)*$k; $h=$h0+($h1-$h0)*$k
+    $sp= if($i%2){ (($i*5+$seed)%5)*1.0+1.0 } else { 0 }
+    $pts.Add(([math]::Round($x-($i%2)*0.9,1)).ToString($ci)+' '+([math]::Round($c+$h+$sp,1)).ToString($ci)); $i++ }
+  'M'+($pts -join ' L')+' Z'
+}
+function TS($cls,$a,$ox,$oy,$i){ "<g class=`"ts $cls`" style=`"--a:$($a)deg;--i:$i;transform-origin:$($ox)px $($oy)px`">" }
+$sTail = (TS 'stail' 3 57 118 0)+
+ '<path fill="'+$CP+'" d="'+(TSeg 59 41 117.5 118 6 9 1 $false)+'"/>'+
+ (TS 't2' 6 44 118 1)+'<path fill="'+$CP+'" d="'+(TSeg 46 28 118 119.5 8.5 11 3 $false)+'"/>'+
+ '<path d="M44 114 q-7 -2 -14 0 M44 122 q-7 2 -14 1" stroke="'+$CD+'" stroke-width="1" stroke-linecap="round" fill="none" opacity=".5"/>'+
+ (TS 't3' 9 31 119.5 2)+'<path fill="'+$CD+'" d="'+(TSeg 33 15 119.5 120.5 10.5 11.5 2 $false)+'"/>'+
+ '<path d="M31 113 q-8 -2 -15 1 M31 120 q-8 0 -16 2 M31 127 q-7 2 -14 3" stroke="#6f6384" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/>'+
+ (TS 't4' 13 18 120.5 3)+'<path fill="'+$CD+'" d="'+(TSeg 20 4 120.5 119.5 11 6 4 $true)+'"/>'+
+ '<path d="M18 116 q-6 -1 -12 1 M18 123 q-7 1 -13 3" stroke="#6f6384" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/>'+
+ '</g></g></g></g>'
 $sBody = '<g class="sbody">'+
  '<path fill="'+$CB+'" d="M56 116 C66 108 84 108 98 110 C114 112 128 106 142 104 C154 102 162 108 164 118 C167 130 163 142 154 149 q-4 4 -9 2 q-4 4 -9 1 q-4 4 -9 1 C118 151 106 148 96 146 q-4 3 -8 1 q-4 3 -8 1 C66 152 50 148 45 136 C42 124 46 117 56 116 Z"/>'+
  '<path fill="'+$CL+'" d="M152 114 C162 117 166 130 162 141 C159 146 154 149 149 150 q-4 4 -9 2 q-4 3 -9 1 q-4 2 -8 -1 C126 143 138 140 144 134 C149 129 151 121 152 114 Z"/>'+
