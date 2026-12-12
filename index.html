@@ -192,6 +192,8 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .dlg .b{width:100%;min-height:48px}
 .dlg>.b{margin-top:6px}
 .mur-ic{font-size:44px;line-height:1}
+.mur-alt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0 8px;margin:-2px 0 8px;color:var(--mute);font-size:14px}
+.mur-alt span{user-select:all;-webkit-user-select:all}
 .set-chk{display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px;margin-top:6px;color:var(--mute);font-size:14px;cursor:pointer}
 .set-chk input{width:20px;height:20px}
 .dlg .mur-link{background:var(--acc);color:#2a1630;border-radius:12px;font:700 16px Onest,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;min-height:48px;margin-bottom:8px;box-sizing:border-box}
@@ -421,6 +423,7 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
 <h2 id="mur-t">Если накрывает тревога</h2>
 <p id="mur-d">Есть приложение <b>Mur</b>. Оно помогает справляться с тревогой: там можно записывать свои мысли и пробовать практики, например дыхательные. Здесь мы рисуем чувства, а в Mur можно их спокойно разобрать.</p>
 <a class="b main mur-link" id="mur-open" target="_blank" rel="noopener" hidden>Открыть Mur</a>
+<div class="mur-alt" id="mur-alt" hidden><span id="mur-addr"></span><button class="linkbtn" type="button" id="mur-copy">Скопировать ссылку</button></div>
 <button class="b main" id="mur-ok">Понятно, дальше</button>
 </div>
 </div>
@@ -890,7 +893,15 @@ var KT=(function(){
  // Заметка о приложении Mur. Ссылку вписать в MUR_URL, когда она будет; без неё кнопки «Открыть» нет.
  const MUR_URL='https://catmur.pages.dev/';
  const mur=$('mur');let murThen=null;
- if(MUR_URL){$('mur-open').href=MUR_URL;$('mur-open').hidden=false}
+ if(MUR_URL){const a=$('mur-open');a.href=MUR_URL;a.hidden=false;$('mur-alt').hidden=false;$('mur-addr').textContent=MUR_URL.replace(/^https?:\/\//,'').replace(/\/$/,'');
+  // На айфоне в приложении с экрана «Домой» ссылки в новое окно иногда молча не открываются:
+  // пробуем window.open, а если окно не открылось, переходим в этом же окне.
+  a.addEventListener('click',e=>{e.preventDefault();let w=null;try{w=window.open(MUR_URL,'_blank')}catch(err){}
+   if(w){try{w.opener=null}catch(err){}}else location.href=MUR_URL});
+  $('mur-copy').onclick=async()=>{let ok=false;
+   try{await navigator.clipboard.writeText(MUR_URL);ok=true}catch(e){
+    const t=document.createElement('textarea');t.value=MUR_URL;t.setAttribute('readonly','');t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();t.setSelectionRange(0,999);try{ok=document.execCommand('copy')}catch(e2){}t.remove()}
+   $('mur-copy').textContent=ok?'Скопировано ✓':'Не вышло, перепиши адрес';setTimeout(()=>$('mur-copy').textContent='Скопировать ссылку',2500)}}
  function showMur(then){murThen=then||null;openDlg(mur,$('mur-ok'))}
  function closeMur(){mur.hidden=true;LS.set('emo-mur-seen','1');const f=murThen;murThen=null;if(f)f();else if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
  $('mur-ok').onclick=closeMur;
@@ -971,7 +982,7 @@ var KT=(function(){
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-042952';
+const APP_VER='20261212-043208';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
