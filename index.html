@@ -452,10 +452,14 @@ BK=(function(){
    newAC();a[0].onended=unlisten;wire(AC.createMediaStreamSource(new MediaStream(a)),m);return true}
   // Микрофон: без шумоподавления и эхоподавления, иначе браузер «вырежет» музыку как фон.
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st(isSecureContext?'Этот браузер не даёт доступ к микрофону. Включи свой трек кнопкой «Свой трек».':'Микрофон работает только на защищённой странице (https). Пока можно включить свой трек кнопкой «Свой трек».');return false}
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
   try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
   catch(e){stream=null;st('Нет доступа к микрофону. Разреши его в настройках браузера или включи свой трек.');return false}
   const a=stream.getAudioTracks();newAC();a[0].onended=unlisten;wire(AC.createMediaStreamSource(stream),'mic');return true}
- async function playFile(f){if(!f)return;if(AN)unlisten();newAC();
+ async function playFile(f){if(!f)return;if(AN)unlisten();
+  // iOS Safari 17+: режим «воспроизведение», иначе Web Audio молчит при беззвучном переключателе (даже в наушниках).
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  newAC();
   audioEl=new Audio();audioEl.controls=true;audioEl.src=URL.createObjectURL(f);$('bk-player').appendChild(audioEl);
   const src=AC.createMediaElementSource(audioEl);src.connect(AC.destination);wire(src,'file');
   audioEl.onended=()=>st('Трек закончился. Можно включить его снова или выбрать другой.');
