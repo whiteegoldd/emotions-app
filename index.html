@@ -191,6 +191,11 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .dlg input{width:100%;font:500 17px Onest,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#120f22;color:var(--ink)}
 .dlg .b{width:100%;min-height:48px}
 .dlg>.b{margin-top:6px}
+.mur-ic{font-size:44px;line-height:1}
+.set-chk{display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px;margin-top:6px;color:var(--mute);font-size:14px;cursor:pointer}
+.set-chk input{width:20px;height:20px}
+.dlg .mur-link{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;min-height:48px;margin-bottom:8px;box-sizing:border-box}
+.dlg .mur-link:not([hidden])+#mur-ok{background:var(--panel);color:var(--ink)}
 .onb-cat{width:92px;height:auto;display:block;margin:0 auto}
 .linkbtn{background:none;border:0;color:var(--acc);font:600 15px Onest,sans-serif;padding:10px;cursor:pointer;min-height:44px}
 .linkbtn:hover{text-decoration:underline}
@@ -409,6 +414,17 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
 </div>
 </div>
 
+<!-- Заметка о приложении Mur (показывается между знакомством и обучением) -->
+<div class="ov" id="mur" hidden>
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mur-t" aria-describedby="mur-d">
+<div class="mur-ic" aria-hidden="true">🌿</div>
+<h2 id="mur-t">Если накрывает тревога</h2>
+<p id="mur-d">Есть приложение <b>Mur</b>. Оно помогает справляться с тревогой: там можно записывать свои мысли и пробовать практики, например дыхательные. Здесь мы рисуем чувства, а в Mur можно их спокойно разобрать.</p>
+<a class="b main mur-link" id="mur-open" target="_blank" rel="noopener" hidden>Открыть Mur</a>
+<button class="b main" id="mur-ok">Понятно, дальше</button>
+</div>
+</div>
+
 <!-- Короткое обучение: 4 шага -->
 <div class="tour" id="tour" role="dialog" aria-labelledby="tour-t" aria-describedby="tour-d" hidden>
 <div class="tour-top"><span class="hint" id="tour-n"></span><button class="linkbtn" id="tour-skip">Пропустить</button></div>
@@ -427,6 +443,8 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
 <button class="b main" type="submit">Сохранить</button>
 </form>
 <button class="b" id="set-tour">Показать обучение снова</button>
+<button class="b" id="set-mur">🌿 Про приложение Mur</button>
+<label class="set-chk"><input type="checkbox" id="mur-off"> Котику не напоминать про Mur</label>
 <button class="linkbtn" id="set-close">Закрыть</button>
 </div>
 </div>
@@ -867,7 +885,27 @@ var KT=(function(){
  // 1. Приветствие при первом запуске
  const onb=$('onb');
  function finishOnb(n){name=clean(n);LS.set('emo-name',name);LS.set('emo-onboarded','1');hello();onb.hidden=true;
-  say(name?'Приятно познакомиться, '+name+'. Мрр.':'Приятно познакомиться. Мрр.');startTour()}
+  showMur(()=>{say(name?'Приятно познакомиться, '+name+'. Мрр.':'Приятно познакомиться. Мрр.');startTour()})}
+
+ // Заметка о приложении Mur. Ссылку вписать в MUR_URL, когда она будет; без неё кнопки «Открыть» нет.
+ const MUR_URL='';
+ const mur=$('mur');let murThen=null;
+ if(MUR_URL){$('mur-open').href=MUR_URL;$('mur-open').hidden=false}
+ function showMur(then){murThen=then||null;openDlg(mur,$('mur-ok'))}
+ function closeMur(){mur.hidden=true;LS.set('emo-mur-seen','1');const f=murThen;murThen=null;if(f)f();else if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+ $('mur-ok').onclick=closeMur;
+ mur.addEventListener('keydown',e=>{trap(mur,e);if(e.key==='Escape')closeMur()});
+ $('set-mur').onclick=()=>{set.hidden=true;showMur()};
+
+ // Котик изредка и мягко напоминает про Mur: не чаще раза в 3 дня, не раньше 6–10 минут после открытия;
+ // при выборе «Тревоги» тоже, но с тем же ограничением. Можно выключить в настройках.
+ const MUR_SAY=['Если тревожно, в Mur есть дыхательные практики. Вдруг пригодятся. Мрр.','Иногда помогает просто записать мысли. Для этого есть Mur, если захочется.','Когда неспокойно, можно попробовать подышать вместе с Mur. Без спешки.'];
+ const murOk=()=>LS.get('emo-mur-off')!=='1'&&Date.now()-(+LS.get('emo-mur-last')||0)>3*864e5&&onb.hidden&&tour.hidden;
+ function murHint(){if(!murOk())return false;LS.set('emo-mur-last',String(Date.now()));say(MUR_SAY[Math.random()*MUR_SAY.length|0]);return true}
+ setTimeout(function tick(){if(document.hidden||!murHint())setTimeout(tick,60000)},(6+Math.random()*4)*60000);
+ document.addEventListener('click',e=>{const b=e.target.closest('.emo');if(b&&/Тревог/.test(b.textContent))setTimeout(murHint,6000)});
+ $('mur-off').checked=LS.get('emo-mur-off')==='1';
+ $('mur-off').onchange=e=>LS.set('emo-mur-off',e.target.checked?'1':'')
  $('onb-form').onsubmit=e=>{e.preventDefault();finishOnb($('onb-name').value)};
  $('onb-skip').onclick=()=>finishOnb('');
  onb.addEventListener('keydown',e=>{trap(onb,e);if(e.key==='Escape')finishOnb('')});
@@ -928,11 +966,12 @@ var KT=(function(){
 
  // Первый запуск
  if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
+ else if(!LS.get('emo-mur-seen'))setTimeout(()=>{if(set.hidden&&tour.hidden)showMur()},2500); // тем, кто прошёл знакомство раньше, заметку показываем один раз
 })();
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-041951';
+const APP_VER='20261212-042552';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
