@@ -74,50 +74,51 @@ h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
 .kitten .walk{display:none}
 .kitten.away .walk{display:inline}
 .kitten.away .body,.kitten.away .seat,.kitten.away .tail{display:none}
-/* Голова сидящего котика переезжает на перед тела и чуть уменьшается */
-.kitten .hwrap{transition:transform .25s ease}
 /* Гуляя, котик ступает по верхушкам облаков, а не тонет в них (translate отдельно от transform, чтобы не мешать прыжкам) */
 .kitten .kbox svg{transition:transform .18s ease-out,translate .3s ease}
 .kitten.away .kbox svg{translate:0 calc(clamp(135px,24vw,280px) * -.27)}
 @media (max-height:500px) and (min-width:641px){.kitten.away .kbox svg{translate:0 -18px}}
 body.fs .kitten.away .kbox svg{translate:none}
-.kitten.away .hwrap{transform:translate(76px,32px) scale(.62)}
+/* Вне облачка у котика своя голова в профиль (.shead), голова сидящего прячется */
+.kitten.away .hwrap{display:none}
+.kitten .shappy{opacity:0}
+.kitten.purring .shappy{opacity:1}
+.kitten.purring .seye{opacity:0}
 /* Назад к облачку котик идёт мордой влево */
 .kitten.left .kbox{scale:-1 1}
-/* Шаг как у настоящей кошки: лапы по очереди (задняя левая → передняя левая → задняя правая → передняя правая),
-   каждая сначала толкает назад (опора), потом поднимается и выносится вперёд */
-/* Бег как в референсе (кошачий галоп): две фазы — «растяжка» (передние лапы вперёд, задние назад, тело длинное и низкое)
-   и «сбор» (все лапы под животом, спина дугой). Передние лапы работают парой, задние парой, со сдвигом в полцикла.
-   Лапа из двух частей: бедро/плечо (.leg, вращение у тела) и голень (.low, сгиб в колене). Точки вращения заданы в единицах viewBox. */
-.kitten .leg,.kitten .low,.kitten .wbody,.kitten .wtail{transform-box:view-box}
-.kitten .wbody{transform-origin:96px 130px}
-.kitten .wtail{transform-origin:46px 122px}
-@keyframes legrun{
- 0%{transform:rotate(-34deg)}          /* выброшена вперёд */
- 30%{transform:rotate(0deg)}           /* опора под телом */
- 52%{transform:rotate(32deg)}          /* толчок назад */
- 76%{transform:rotate(6deg)}           /* подтягивается */
- 100%{transform:rotate(-34deg)}}
-@keyframes kneerun{
- 0%,40%{transform:rotate(0deg)}        /* прямая на опоре */
- 60%{transform:rotate(40deg)}          /* отрывается, лапка складывается назад */
- 78%{transform:rotate(75deg)}          /* сложена при выносе вперёд */
- 94%{transform:rotate(15deg)}
- 100%{transform:rotate(0deg)}}
-@keyframes bodyrun{0%,100%{transform:scale(1.07,.95)}50%{transform:translateY(-5px) scale(.93,1.06)}}
-@keyframes headrun{0%,100%{transform:translate(80px,38px) scale(.62)}50%{transform:translate(74px,31px) scale(.62)}}
-@keyframes tailrun{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(10deg)}}
-@keyframes hoprun{0%,100%{transform:translateY(0)}25%{transform:translateY(-6px)}50%{transform:translateY(-2px)}75%{transform:translateY(-7px)}}
+/* Шаг по референсу (спокойная кошачья походка, цикл .8 с): лапы по очереди — задняя ближняя → передняя ближняя → задняя дальняя → передняя дальняя.
+   Опора 60% цикла: лапа стоит на земле и равномерно уходит назад (linear, чтобы не скользила), перенос 40%: лапа сгибается и выносится вперёд.
+   Лапа из двух частей: .leg вращается у плеча/бедра, .low сгибается в локте/пятке. Точки вращения в единицах viewBox (inline transform-origin). */
+.kitten .leg,.kitten .low,.kitten .shead,.kitten .stail,.kitten .t2{transform-box:view-box}
+.kitten .shead{transform-origin:156px 112px;transition:transform .35s ease}
+.kitten .stail{transform-origin:58px 120px}
+.kitten .t2{transform-origin:25px 124px}
+.kitten.eating .shead{transform:translate(4px,14px) rotate(24deg)}
+@keyframes catwalk{
+ 0%{transform:rotate(-19deg);animation-timing-function:linear}
+ 60%{transform:rotate(19deg);animation-timing-function:ease-in-out}
+ 100%{transform:rotate(-19deg)}}
+@keyframes forebend{0%,58%{transform:rotate(0)}74%{transform:rotate(55deg)}90%{transform:rotate(8deg)}96%{transform:rotate(-5deg)}100%{transform:rotate(0)}}
+@keyframes hindbend{0%,58%{transform:rotate(0)}72%{transform:rotate(-30deg)}88%{transform:rotate(-8deg)}100%{transform:rotate(0)}}
+@keyframes catbob{0%,50%,100%{transform:translateY(0)}25%,75%{transform:translateY(-1.5px)}}
+@keyframes headbob{0%,50%,100%{transform:rotate(0)}25%,75%{transform:rotate(-2.5deg)}}
+@keyframes tailsw{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(5deg)}}
+@keyframes tipsw{0%,100%{transform:rotate(-9deg)}50%{transform:rotate(10deg)}}
+@keyframes tailidle{50%{transform:rotate(4deg)}}
 @media (prefers-reduced-motion:no-preference){
- .kitten.walking .leg{animation:legrun .46s linear infinite}
- .kitten.walking .low{animation:kneerun .46s linear infinite}
- .kitten.walking .hind,.kitten.walking .hind .low{animation-delay:-.23s}
- .kitten.walking .fore.far,.kitten.walking .fore.far .low{animation-delay:-.03s}
- .kitten.walking .hind.far,.kitten.walking .hind.far .low{animation-delay:-.26s}
- .kitten.walking .wbody{animation:bodyrun .46s ease-in-out infinite;animation-delay:-.115s}
- .kitten.walking .hwrap{animation:headrun .46s ease-in-out infinite;animation-delay:-.115s}
- .kitten.walking .wtail{animation:tailrun .46s ease-in-out infinite}
- .kitten.walking .kbox{animation:hoprun .46s ease-in-out infinite}
+ .kitten.away:not(.walking) .stail{animation:tailidle 3s ease-in-out infinite}
+ .kitten.away:not(.walking) .t2{animation:tailidle 3s ease-in-out infinite;animation-delay:-.6s}
+ .kitten.walking .leg{animation:catwalk .8s infinite}
+ .kitten.walking .fore .low{animation:forebend .8s linear infinite}
+ .kitten.walking .hind .low{animation:hindbend .8s linear infinite}
+ .kitten.walking .fore.near,.kitten.walking .fore.near .low{animation-delay:-.6s}
+ .kitten.walking .hind.far,.kitten.walking .hind.far .low{animation-delay:-.4s}
+ .kitten.walking .fore.far,.kitten.walking .fore.far .low{animation-delay:-.2s}
+ .kitten.walking .kbox{animation:catbob .8s ease-in-out infinite}
+ .kitten.walking .shead{animation:headbob .8s ease-in-out infinite}
+ .kitten.walking .stail{animation:tailsw .8s ease-in-out infinite}
+ .kitten.walking .t2{animation:tipsw .8s ease-in-out infinite;animation-delay:-.15s}
+}
 }
 /* Облачко с фразами котика */
 .say{position:absolute;left:46%;bottom:86%;width:max-content;max-width:min(270px,62vw);background:#fff6fb;color:#4a3248;border:2px solid #e8a0c0;border-radius:16px;padding:8px 12px;font:600 14px/1.35 Onest,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:1}
@@ -410,10 +411,10 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <path d="M18 40 h84" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
 <text x="60" y="58" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="13" fill="#fff">МУР</text>
 </svg></button>
-<div class="kitten"><div class="say" id="kt-say" role="status" aria-live="polite"></div><div class="kbox" aria-hidden="true"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><filter id="kfur" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="4" result="n"/><feMorphology in="SourceGraphic" operator="dilate" radius="3" result="fat"/><feMerge result="col"><feMergeNode in="fat"/><feMergeNode in="SourceGraphic"/></feMerge><feDisplacementMap in="SourceAlpha" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G" result="m0"/><feGaussianBlur in="m0" stdDeviation=".7" result="mask"/><feComposite in="col" in2="mask" operator="in" result="fur"/><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="9" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 .62  0 0 0 0 .55  0 0 0 0 .7  0 0 0 1.3 -.5" result="bl"/><feComposite in="bl" in2="mask" operator="in" result="blin"/><feBlend in="blin" in2="fur" mode="multiply" result="paint"/><feComposite in="paint" in2="mask" operator="in" result="paint2"/><feMorphology in="mask" operator="dilate" radius="1.1" result="m2"/><feFlood flood-color="#8a7d9a" flood-opacity=".5"/><feComposite in2="m2" operator="in" result="line"/><feGaussianBlur in="line" stdDeviation=".35" result="line2"/><feMerge><feMergeNode in="line2"/><feMergeNode in="paint2"/></feMerge></filter></defs><g class="kc">
+<div class="kitten"><div class="say" id="kt-say" role="status" aria-live="polite"></div><div class="kbox" aria-hidden="true"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs><filter id="kfur" x="-12%" y="-12%" width="124%" height="124%" color-interpolation-filters="sRGB"><feTurbulence type="fractalNoise" baseFrequency="0.3" numOctaves="2" seed="4" result="n"/><feMorphology in="SourceGraphic" operator="dilate" radius="3" result="fat"/><feMerge result="col0"><feMergeNode in="fat"/><feMergeNode in="SourceGraphic"/></feMerge><feGaussianBlur in="col0" stdDeviation=".55" result="col"/><feDisplacementMap in="SourceAlpha" in2="n" scale="5.5" xChannelSelector="R" yChannelSelector="G" result="m0"/><feGaussianBlur in="m0" stdDeviation=".7" result="mask"/><feComposite in="col" in2="mask" operator="in" result="fur"/><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="3" seed="9" result="b"/><feColorMatrix in="b" type="matrix" values="0 0 0 0 .62  0 0 0 0 .55  0 0 0 0 .7  0 0 0 1.3 -.5" result="bl"/><feComposite in="bl" in2="mask" operator="in" result="blin"/><feBlend in="blin" in2="fur" mode="multiply" result="paint"/><feComposite in="paint" in2="mask" operator="in" result="paint2"/><feMorphology in="mask" operator="dilate" radius="1.1" result="m2"/><feFlood flood-color="#8a7d9a" flood-opacity=".5"/><feComposite in2="m2" operator="in" result="line"/><feGaussianBlur in="line" stdDeviation=".35" result="line2"/><feMerge><feMergeNode in="line2"/><feMergeNode in="paint2"/></feMerge></filter></defs><g class="kc">
 <g class="seat" fill="#f7c0d6"><rect x="10" y="166" width="180" height="30" rx="15"/><circle cx="30" cy="172" r="22"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="170" r="24"/></g>
 <g class="pet" filter="url(#kfur)"><g class="tail"><path d="M136 152 q46 -4 40 -50" fill="none" stroke="#d9d2de" stroke-width="17" stroke-linecap="round"/><path d="M176 104 q3 -10 -2 -16" fill="none" stroke="#bdb2c8" stroke-width="15" stroke-linecap="round" opacity=".7"/></g><g class="vib"><g class="body"><ellipse cx="100" cy="128" rx="38" ry="36" fill="#d9d2de"/><ellipse cx="68" cy="142" rx="20" ry="17" fill="#d9d2de"/><ellipse cx="132" cy="142" rx="20" ry="17" fill="#d9d2de"/>
-<ellipse cx="85" cy="154" rx="12" ry="7" fill="#e6e0ea"/><ellipse cx="115" cy="154" rx="12" ry="7" fill="#e6e0ea"/></g><g class="walk"><g class="wtail"><path d="M50 116 C36 106 20 102 8 106 C0 109 0 118 8 121 C20 125 36 126 50 134 Z" fill="#d9d2de"/><path d="M22 104 C12 103 3 106 2 113 C1 119 7 121 14 121 C10 116 12 109 22 104 Z" fill="#bdb2c8" opacity=".75"/></g><g class="leg hind far" style="transform-origin:63px 134px"><rect x="56" y="128" width="14" height="36" rx="7" fill="#cbc3d3"/><g class="low" style="transform-origin:63px 160px"><rect x="57.5" y="155" width="11" height="31" rx="5.5" fill="#cbc3d3"/><ellipse cx="64.5" cy="186.5" rx="8" ry="3.6" fill="#e6e0ea"/></g></g><g class="leg fore far" style="transform-origin:129px 134px"><rect x="122" y="128" width="14" height="36" rx="7" fill="#cbc3d3"/><g class="low" style="transform-origin:129px 160px"><rect x="123.5" y="155" width="11" height="31" rx="5.5" fill="#cbc3d3"/><ellipse cx="130.5" cy="186.5" rx="8" ry="3.6" fill="#e6e0ea"/></g></g><g class="wbody"><ellipse cx="96" cy="130" rx="48" ry="20" fill="#d9d2de"/><g fill="#d9d2de"><circle cx="60" cy="128" r="20"/><circle cx="134" cy="125" r="20"/><ellipse cx="96" cy="130" rx="46" ry="18.5"/></g><path d="M62 116 C74 104 104 102 120 112 C108 120 80 122 62 116 Z" fill="#bdb2c8" opacity=".6"/><path d="M76 111 q5 -4 10 0 M94 109 q5 -4 10 0" stroke="#b3a9bc" stroke-width="2.4" stroke-linecap="round" fill="none" opacity=".8"/><ellipse cx="142" cy="136" rx="11" ry="14" fill="#ece6f0"/><ellipse cx="98" cy="143" rx="28" ry="5.5" fill="#e6e0ea"/></g><g class="leg hind near" style="transform-origin:73px 134px"><rect x="66" y="128" width="14" height="36" rx="7" fill="#d9d2de"/><g class="low" style="transform-origin:73px 160px"><rect x="67.5" y="155" width="11" height="31" rx="5.5" fill="#d9d2de"/><ellipse cx="74.5" cy="186.5" rx="8" ry="3.6" fill="#e6e0ea"/></g></g><g class="leg fore near" style="transform-origin:139px 134px"><rect x="132" y="128" width="14" height="36" rx="7" fill="#d9d2de"/><g class="low" style="transform-origin:139px 160px"><rect x="133.5" y="155" width="11" height="31" rx="5.5" fill="#d9d2de"/><ellipse cx="140.5" cy="186.5" rx="8" ry="3.6" fill="#e6e0ea"/></g></g></g><g class="hwrap"><g class="head">
+<ellipse cx="85" cy="154" rx="12" ry="7" fill="#e6e0ea"/><ellipse cx="115" cy="154" rx="12" ry="7" fill="#e6e0ea"/></g><g class="walk"><g class="stail"><path fill="#9d90b0" d="M55 115 C45 110 34 108 24 109 L21 129 q4 3 8 1 q4 3 8 0 q4 2 7 -2 C43 127 49 126 55 124 Z"/><g class="t2"><path fill="#857898" d="M27 108 C18 104 9 105 5 110 C1 114 3 119 7 120 q-5 3 -1 7 q-3 4 3 5 q2 3 8 1 q3 2 8 0 C25 133 27 131 28 130 Z"/><path fill="#9d90b0" opacity=".55" d="M24 112 C16 110 10 112 8 115 C14 114 19 115 24 117 Z"/></g></g><g class="leg hind far" style="transform-origin:78px 124px"><path fill="#c9c0d1" d="M62 118 C57 132 59 146 63 158 q-3 3 0 6 q-1 4 4 6 L74 172 C78 166 81 158 86 149 C93 139 95 127 90 116 Z"/><g class="low" style="transform-origin:72px 168px"><path fill="#d6cfdc" d="M66.5 164 C66.5 174 68 182 68 185.5 C68 190 75 191 80 190.5 C83 190 82.5 186.5 78.5 185 C76.5 179 76.5 172 77 164 Z"/></g></g><g class="leg fore far" style="transform-origin:139px 122px"><path fill="#c9c0d1" d="M131 116 C128 130 132 146 134 155 L147 155 C150 144 151 130 148 116 Z"/><g class="low" style="transform-origin:140px 150px"><path fill="#d6cfdc" d="M134.5 147 C134 161 135.5 175 135.5 183 C134.5 189 140 191 147 190.5 C151 190 151 186.5 146.5 185 C145.5 176 145.5 161 146 147 Z"/></g></g><g class="sbody"><path fill="#d9d2de" d="M56 116 C66 108 84 108 98 110 C114 112 128 106 142 104 C154 102 162 108 164 118 C167 130 163 142 154 149 q-4 4 -9 2 q-4 4 -9 1 q-4 4 -9 1 C118 151 106 148 96 146 q-4 3 -8 1 q-4 3 -8 1 C66 152 50 148 45 136 C42 124 46 117 56 116 Z"/><path fill="#ece7f0" d="M152 114 C162 117 166 130 162 141 C159 146 154 149 149 150 q-4 4 -9 2 q-4 3 -9 1 q-4 2 -8 -1 C126 143 138 140 144 134 C149 129 151 121 152 114 Z"/><path fill="#9d90b0" d="M68 112 C84 106 104 110 120 109 C130 108 138 106 142 107 C138 120 118 128 96 127 C80 126 70 120 68 112 Z"/><path fill="#857898" opacity=".5" d="M84 109 C96 104 114 105 126 108 C118 113 100 115 84 109 Z"/><path fill="#9d90b0" d="M46 130 C45 120 50 115 60 115 C68 116 70 123 64 129 C58 135 49 136 46 130 Z"/></g><g class="shead"><path fill="#c9c0d1" d="M155 89 Q156 77 159 70 Q165 77 169 84 Z"/><path fill="#d9d2de" d="M147 100 q-6 6 -2 12 q-3 5 2 8 L162 121 L164 104 Z"/><path fill="#d9d2de" d="M150 101 C148 88 156 80 166 80 C176 80 182 85 184 91 C188 93 190 97 189 100.5 C188 103.5 185 105.5 181 106.5 C178 110.5 172 113 166 113 C159 114 153 111 150 106 Z"/><path fill="#ece7f0" d="M184 93 C188 95 190 98 189 101 C188 104 185 106 181 107 C178 111 172 113 166 113 C170 108 174 104 177 99 C179 96 181 94 184 93 Z"/><path fill="#d9d2de" d="M161 85 Q166 73 171 67 Q175 76 178 85 Z"/><path fill="#f0a9c4" d="M164.5 83 Q168 75 171 71 Q173 77 175 83 Z"/><path d="M160 84 q3 -3 6 -1 M167 81.5 q3 -2 5 0" stroke="#b3a9bc" stroke-width="2" stroke-linecap="round" fill="none"/><circle cx="175" cy="101" r="4.5" fill="#f0a9c4" opacity=".55"/><g class="seye"><ellipse cx="177" cy="92.5" rx="2.7" ry="3.4" fill="#2a2236"/><circle cx="178" cy="91.3" r="1" fill="#fff"/></g><path class="shappy" d="M174 93 q3 -3 6 0" stroke="#2a2236" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M186.5 98 q2 -0.5 2.5 1.5 q-1.5 1.5 -3 0 z" fill="#e88aa8"/><path d="M187.5 101 q-1 2.5 -4 2" stroke="#7a5c6e" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M183 101 l13 -3 M183 103 l13 1.5" stroke="#f6f2f8" stroke-width=".8" stroke-linecap="round"/></g><g class="leg hind near" style="transform-origin:68px 124px"><path fill="#d9d2de" d="M52 118 C47 132 49 146 53 158 q-3 3 0 6 q-1 4 4 6 L64 172 C68 166 71 158 76 149 C83 139 85 127 80 116 Z"/><g class="low" style="transform-origin:62px 168px"><path fill="#ece7f0" d="M56.5 164 C56.5 174 58 182 58 185.5 C58 190 65 191 70 190.5 C73 190 72.5 186.5 68.5 185 C66.5 179 66.5 172 67 164 Z"/></g></g><g class="leg fore near" style="transform-origin:146px 122px"><path fill="#ece7f0" d="M138 116 C135 130 139 146 141 155 L154 155 C157 144 158 130 155 116 Z"/><g class="low" style="transform-origin:147px 150px"><path fill="#ece7f0" d="M141.5 147 C141 161 142.5 175 142.5 183 C141.5 189 147 191 154 190.5 C158 190 158 186.5 153.5 185 C152.5 176 152.5 161 153 147 Z"/></g></g></g><g class="hwrap"><g class="head">
 <path d="M58 56 L62 14 L96 40 Z M142 56 L138 14 L104 40 Z" fill="#d9d2de"/>
 <path d="M65 50 L67 26 L88 40 Z M135 50 L133 26 L112 40 Z" fill="#f0a9c4"/>
 <circle cx="100" cy="72" r="46" fill="#d9d2de"/>
@@ -930,8 +931,8 @@ var KT=(function(){
  // --- Миска и прогулки ---
  // Котик сам ходит к миске раз в 1,5–2,5 минуты. Еды хватает на два раза; клик по миске насыпает корм, и котик сразу идёт есть.
  const bowl=$('bowl'),wait=ms=>new Promise(r=>setTimeout(r,ms));let pos=0,busy=false;
- // Котик бежит вприпрыжку: 170 px/с подобрано под размах лап (цикл 0,46 с), чтобы лапы не «проскальзывали»
- function walkTo(x){return new Promise(res=>{const d=Math.abs(x-pos);if(d<4){res();return}const dur=d/170;
+ // Скорость под шаг лап: лапа уходит назад на ~43 единицы viewBox за 60% цикла 0,8 с, переводим в пиксели по ширине котика, чтобы лапы не скользили
+ function walkTo(x){return new Promise(res=>{const d=Math.abs(x-pos);if(d<4){res();return}const kw=el.querySelector('.kbox').getBoundingClientRect().width||200,dur=d/(kw/200*43/.48);
   el.classList.toggle('left',x<pos);el.style.transition='transform '+dur+'s linear';el.classList.add('walking','away');requestAnimationFrame(()=>{el.style.transform='translateX('+x+'px)'});pos=x;
   setTimeout(()=>{el.classList.remove('walking');if(x<4)el.classList.remove('away','left');res()},dur*1000+40)})}
  function bowlX(){const b=bowl.getBoundingClientRect(),home=el.getBoundingClientRect().left-pos;return Math.max(0,b.left+b.width*.15-el.offsetWidth/2-home)}
@@ -1110,7 +1111,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-050310';
+const APP_VER='20261212-051153';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
