@@ -455,10 +455,12 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <button class="iconbtn" id="set-btn" aria-label="Настройки" data-tip="Настройки: имя и обучение"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 <section id="v-draw">
 <h1 id="hello">Как ты сейчас?</h1>
-<p class="lead">Выбери эмоцию, нарисуй её и запиши пару слов. Котик рядом.</p>
+<p class="lead">Выбери эмоцию, запиши пару слов и нарисуй её. Котик рядом, внизу.</p>
 <h2 class="step"><span aria-hidden="true">1</span>Что ты чувствуешь?</h2>
 <div class="emos" id="emos" role="group" aria-label="Эмоция"></div>
-<h2 class="step"><span aria-hidden="true">2</span>Нарисуй это</h2>
+<h2 class="step"><span aria-hidden="true">2</span>Запиши пару слов</h2>
+<textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
+<h2 class="step"><span aria-hidden="true">3</span>Нарисуй это</h2>
 <div class="board">
 <div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span aria-hidden="true">⤢</span></button></div>
 <div class="fs-rot" id="fs-rot" role="status" hidden><span>Поверни телефон боком или <button class="linkbtn" id="fs-rot-go">поверни холст</button></span><button class="linkbtn" id="fs-rot-x" aria-label="Скрыть подсказку">✕</button></div>
@@ -490,8 +492,6 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 </div></details>
 </details>
 <div class="adv" id="adv" hidden><div class="mixer" id="mixer"><label class="mx-on"><input type="checkbox" id="mx-on"> <span aria-hidden="true">🎨</span> Смешивать цвета</label><span class="mx-drops" id="mx-drops" role="group" aria-label="Капли краски в смеси"></span><span class="mx-eq" aria-hidden="true">=</span><span class="mx-res" id="mx-res" role="img" aria-label="Получившийся цвет"></span><button class="b" id="mx-reset">Новая смесь</button><span class="hint mx-hint" id="mx-hint">Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.</span></div><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
-<h2 class="step"><span aria-hidden="true">3</span>Запиши пару слов</h2>
-<textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
 <div class="row savebar"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg" role="status"></span></div>
 </section>
 <section id="v-gal" hidden>
@@ -1072,7 +1072,7 @@ var KT=(function(){
   {el:'emos',t:'Выбери, что чувствуешь',d:'Нажми на эмоцию. Кисть сразу возьмёт её цвет, а котик что-нибудь скажет.'},
   {el:'.board',t:'Рисуй на холсте',d:'Води пальцем или мышью. Цвета в палитре у холста, а свой оттенок можно выбрать в первом квадратике.'},
   {el:'.toolbar',t:'Инструменты',d:'Кисть, гуашь, масло, акварель и другие. Тут же размер, «Отменить» и «Очистить». Ниже прячется ведро, которое рисует под музыку.'},
-  {el:'.savebar',t:'Сохрани запись',d:'Напиши пару слов и нажми «Сохранить запись». Всё появится во вкладке «Записи». Имя и это обучение меняются в настройках (шестерёнка вверху).'}];
+  {el:'.savebar',t:'Сохрани запись',d:'Когда рисунок готов, нажми «Сохранить запись». Пару слов можно написать в поле над холстом. Всё появится во вкладке «Записи». Имя и это обучение меняются в настройках (шестерёнка вверху).'}];
  const tour=$('tour');let ti=0,hl=null;
  function showStep(){const s=T[ti],el=s.el[0]==='.'?document.querySelector(s.el):$(s.el);
   if(hl)hl.classList.remove('tour-hl');hl=el;if(el){el.classList.add('tour-hl');el.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'})}
@@ -1165,7 +1165,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-053332';
+const APP_VER='20261212-054541';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
