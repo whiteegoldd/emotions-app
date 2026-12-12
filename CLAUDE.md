@@ -2,6 +2,10 @@
 
 Одностраничное приложение-дневник: выбираешь эмоцию, рисуешь на холсте, пишешь заметку, сохраняешь запись в галерею. Всё в одном файле `index.html`, без сборки и зависимостей (только шрифт Onest с Google Fonts). Язык интерфейса: русский.
 
+## Публикация
+Сайт: https://whiteegoldd.github.io/emotions-app/ (GitHub Pages из ветки `main`, корень репозитория whiteegoldd/emotions-app).
+Обновить: закоммитить и `git push`, Pages пересобирается сам за минуту. git и gh стоят в `C:\Program Files\Git\cmd` и `C:\Program Files\GitHub CLI` (могут не быть в PATH старых терминалов).
+
 ## Запуск
 Открыть `index.html` в браузере, либо `npx serve .` / `python -m http.server`.
 
