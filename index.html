@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Эмоции — холст и заметки</title>
+<meta name="claude:search" content="Приложение для выражения эмоций: выбираешь эмоцию, рисуешь её цветом на холсте, пишешь заметку и сохраняешь запись в личную галерею. Похоже на визуальный дневник настроения.">
+<link rel="icon" href="icon.png">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--bg:#11101e;--panel:rgba(32,26,48,.72);--ink:#f4ebf1;--mute:#b6a9bd;--line:rgba(255,255,255,.18);--paper:#f6efec;--acc:#e8a0c0;color-scheme:dark}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11101e;--panel:rgba(32,26,48,.72);--ink:#f4ebf1;--mute:#b6a9bd;--line:rgba(255,255,255,.18);--paper:#f6efec;--acc:#e8a0c0}}
+:root[data-theme="dark"]{--bg:#11101e;--panel:rgba(32,26,48,.72);--ink:#f4ebf1;--mute:#b6a9bd;--line:rgba(255,255,255,.18);--paper:#f6efec;--acc:#e8a0c0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:linear-gradient(180deg,#080a1a 0%,#14122b 45%,#2a1832 80%,#3a1e3a 100%) fixed;color:var(--ink);font:400 16px/1.5 Onest,system-ui,sans-serif}
+main{max-width:1260px;margin:0 auto;padding:20px 16px 200px;position:relative;z-index:1}
+#sky{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
+.kitten{position:fixed;left:6px;bottom:env(safe-area-inset-bottom,0px);width:clamp(150px,34vw,230px);z-index:2;pointer-events:none}
+.kitten svg{display:block;width:100%;height:auto;overflow:visible}
+.ground{position:fixed;left:0;right:0;bottom:0;height:clamp(135px,24vw,280px);z-index:0;pointer-events:none}
+.ground svg{display:block;width:100%;height:100%;filter:drop-shadow(0 -8px 28px rgba(240,150,190,.22))}
+@media (prefers-reduced-motion:no-preference){
+.drift{animation:drift 38s ease-in-out infinite alternate}.drift2{animation:drift 52s ease-in-out infinite alternate-reverse}
+.kc{animation:bob 6s ease-in-out infinite}
+.tail{transform-box:fill-box;transform-origin:0 100%;animation:wag 3.2s ease-in-out infinite}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}}
+/* Котик: голова качается на битах, мурлычет (дрожь, зажмуренные глаза, «мрр…»), подпрыгивает на дропах, засыпает в тишине */
+.kitten .pet{pointer-events:auto;cursor:pointer}
+.kitten svg{transition:transform .18s ease-out}
+.kitten .head{transform-box:fill-box;transform-origin:50% 85%;transition:transform .12s ease-out}
+.kitten .happy,.kitten .bubble,.kitten .note{opacity:0;transition:opacity .25s}
+.kitten .bubble{transform-box:fill-box;transform-origin:0 100%}
+.kitten.bopL .head{transform:rotate(-9deg) translateY(2px)}
+.kitten.bopR .head{transform:rotate(9deg) translateY(2px)}
+.kitten.wow svg{transform:translateY(-18px)}
+.kitten.purring .happy,.kitten.purring .bubble{opacity:1}
+.kitten.purring .eye,.kitten.sleepy .eye{animation:none;transform:scaleY(.12)}
+.kitten.sleepy .eye{transform:scaleY(.3)}
+.kitten.purring .eye{opacity:0}
+.kitten.music .note{opacity:.9}
+@media (prefers-reduced-motion:no-preference){
+.kitten.purring .vib{animation:purr .09s linear infinite}
+.kitten.music .note{animation:note 1.6s ease-in-out infinite}.kitten.music .n2{animation-delay:.8s}}
+@keyframes purr{50%{transform:translate(.7px,-.5px)}}
+/* Миска и прогулки котика */
+.bowl{position:fixed;right:clamp(16px,10vw,160px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:clamp(70px,8vw,105px);z-index:3;background:none;border:0;padding:0;cursor:pointer}
+.bowl svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .2s}
+.bowl:hover svg{transform:translateY(-3px)}
+.bowl:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:12px}
+.bowl .food{transform-box:fill-box;transform-origin:50% 100%;transition:transform .6s,opacity .6s}
+.bowl.half .food{transform:scaleY(.5)}
+.bowl:not(.full):not(.half) .food{opacity:0;transform:scaleY(.15)}
+.kitten .kbox{position:relative}
+.kitten.eating .head{animation:chomp .45s ease-in-out infinite}
+@keyframes chomp{0%,100%{transform:translateY(9px) rotate(4deg)}50%{transform:translateY(4px) rotate(2deg)}}
+@keyframes hop{50%{transform:translateY(-7px)}}
+@media (prefers-reduced-motion:no-preference){.kitten.walking .kbox{animation:hop .32s ease-in-out infinite}}
+/* Облачко с фразами котика */
+.say{position:absolute;left:46%;bottom:86%;width:max-content;max-width:min(270px,62vw);background:#fff6fb;color:#4a3248;border:2px solid #e8a0c0;border-radius:16px;padding:8px 12px;font:600 14px/1.35 Onest,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:1}
+.say::after{content:"";position:absolute;left:18px;bottom:-9px;border:8px solid transparent;border-top-color:#e8a0c0;border-bottom:0}
+.say.left{left:auto;right:46%}.say.left::after{left:auto;right:18px}
+.say.on{opacity:1;transform:none}
+#bk-player audio{display:block;width:100%;margin:0 0 8px}
+/* Телефон: крупнее кнопки и цвета под палец, котик и миска меньше, снизу запас, чтобы облака не закрывали кнопки */
+@media (max-width:640px){
+ main{padding:12px 12px 190px}
+ h1{margin:4px 0 12px}
+ .tab{padding:10px 12px}
+ .emo{padding:8px 12px 8px 9px;font-size:14px}
+ button.b,.seg button{padding:10px 13px;font-size:15px;min-height:42px}
+ .pal{gap:8px}.sw,#cc{width:32px;height:32px}
+ .tools{gap:8px}
+ .tools label{flex:1 1 100%}.tools label input[type=range]{flex:1}
+ #bk-st{flex:1 1 100%}
+ .bk-sl,#sl{grid-template-columns:1fr}
+ .kitten{width:clamp(96px,30vw,150px)}
+ .bowl{width:58px;right:12px}
+ .say{font-size:13px;max-width:min(230px,70vw)}
+ .stage{border-radius:12px}
+}
+@keyframes note{0%{transform:translateY(6px)}50%{transform:translateY(-6px) rotate(8deg)}100%{transform:translateY(6px)}}
+@keyframes drift{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+@keyframes bob{50%{transform:translateY(-4px)}}
+@keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+h1{font-size:clamp(28px,6vw,44px);font-weight:800;margin:8px 0 16px;letter-spacing:-.02em}
+h2{font-size:20px;margin:36px 0 12px}
+.emos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.emo{border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px 8px 10px;font:600 15px Onest,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+.emo i{width:18px;height:18px;border-radius:50%;background:var(--c)}
+.emo[aria-pressed="true"]{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 28%,transparent)}
+.emo:focus-visible,button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--c0,#3B5BA5);outline-offset:2px}
+.stage{background:var(--paper);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;aspect-ratio:1200/600;touch-action:none;cursor:crosshair}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.tools label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px}
+button.b{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;padding:8px 14px;font:600 14px Onest,sans-serif;cursor:pointer}
+button.main{background:var(--ink);color:var(--bg);border-color:var(--ink);padding:12px 22px;font-size:16px}
+textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);font:400 16px/1.5 Onest,sans-serif;padding:12px;resize:vertical}
+.row{display:flex;gap:12px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.hint{color:var(--mute);font-size:14px}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.card{backdrop-filter:blur(6px);background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;border-top:5px solid var(--c)}
+.card img{display:block;width:100%;height:auto}
+.card div{padding:10px 12px}
+.card b{display:block}
+.card p{margin:4px 0 0;color:var(--mute);font-size:14px;white-space:pre-wrap;word-break:break-word}
+.card button{margin:0 12px 12px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.tab{background:none;border:0;border-bottom:3px solid transparent;color:var(--mute);font:600 16px Onest,sans-serif;padding:10px 14px;cursor:pointer;margin-bottom:-1px}
+.tab[aria-selected="true"]{color:var(--ink);border-bottom-color:var(--acc)}
+.tab:focus-visible{outline:3px solid var(--acc);outline-offset:-3px}
+.stage{position:relative}
+.adv summary{cursor:pointer;color:var(--mute);margin:4px 0 8px}
+#sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 16px;margin-bottom:12px}
+#sl label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:14px}
+.st{position:absolute;inset:0;pointer-events:none;z-index:3}
+.stk{position:absolute;pointer-events:auto;touch-action:none;cursor:move;outline:none}
+.stk img{display:block;width:100%;height:auto;user-select:none;-webkit-user-drag:none}
+.stk .x,.stk .rs{display:none;position:absolute}
+.stk.sel,.stk:focus-visible{outline:2px dashed var(--acc);outline-offset:2px}
+.stk.sel .x{display:block;top:-14px;right:-14px;width:28px;height:28px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font:700 13px Onest,sans-serif;cursor:pointer;padding:0}
+.stk.sel .rs{display:block;right:-10px;bottom:-10px;width:20px;height:20px;border-radius:50%;background:var(--acc);border:2px solid var(--ink);cursor:nwse-resize}
+.card .th{position:relative;overflow:hidden;padding:0}
+.th img+img{position:absolute;height:auto}
+.board{display:flex;gap:14px;align-items:flex-start}
+.board .stage{flex:1;min-width:0}
+.pal{display:grid;grid-template-rows:repeat(14,26px);grid-auto-flow:column;grid-auto-columns:26px;gap:6px 8px;padding:4px}
+.sw{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 3px var(--panel),0 0 0 5px var(--ink)}
+#cc{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer}
+@media (max-width:640px){.board{flex-direction:column;gap:0}.board .stage{width:100%}.pal{order:-1;display:flex;flex-wrap:wrap;padding:0;margin:0 0 12px}}
+.bucket{border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:2px 12px;margin:0 0 12px}
+.bucket .tools{margin:8px 0}
+.bucket summary{cursor:pointer;color:var(--mute);margin:0 0 8px}
+.beat{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
+.beat.on{background:var(--acc);transform:scale(1.4)}
+.lvl{width:60px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
+.lvl i{display:block;height:100%;width:0;background:var(--acc)}
+.bk-sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px;margin-bottom:10px;align-items:center}
+.bk-sl label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:14px}
+.bk-sl label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
+#bk-cols i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:4px;vertical-align:middle;border:1px solid var(--line)}
+#pend{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tex{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;opacity:.75}
+.seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}
+.seg button{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:600 14px Onest,sans-serif;padding:8px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:no-preference){.emo{transition:box-shadow .15s,border-color .15s}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<div class="ground" aria-hidden="true"><svg viewBox="0 -30 1200 280" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
+<g class="drift" fill="#f9cfe0"><rect x="-100" y="205" width="1400" height="50"/><circle cx="-30" cy="205" r="48"/><circle cx="90" cy="198" r="56"/><circle cx="230" cy="208" r="50"/><circle cx="380" cy="200" r="54"/><circle cx="470" cy="210" r="46"/><circle cx="760" cy="204" r="52"/><circle cx="880" cy="196" r="58"/><circle cx="1010" cy="208" r="50"/><circle cx="1130" cy="200" r="54"/><circle cx="1250" cy="206" r="48"/></g>
+<g class="drift2" fill="#f2b3cd"><rect x="-100" y="230" width="1400" height="30"/><circle cx="0" cy="232" r="52"/><circle cx="140" cy="226" r="58"/><circle cx="300" cy="234" r="50"/><circle cx="430" cy="228" r="56"/><circle cx="800" cy="236" r="54"/><circle cx="930" cy="228" r="58"/><circle cx="1080" cy="234" r="52"/><circle cx="1200" cy="228" r="56"/></g>
+</svg></div>
+<button class="bowl full" id="bowl" aria-label="Насыпать корм котику" title="Насыпать корм"><svg viewBox="0 0 120 70" aria-hidden="true">
+<g class="food"><ellipse cx="60" cy="30" rx="40" ry="14" fill="#c98a52"/><g fill="#a8693a"><circle cx="40" cy="26" r="5"/><circle cx="55" cy="21" r="5"/><circle cx="70" cy="24" r="5"/><circle cx="82" cy="30" r="4.5"/><circle cx="48" cy="33" r="4.5"/><circle cx="64" cy="32" r="4.5"/></g><path d="M50 17 q5 -6 10 0 q-5 6 -10 0z M66 18 l5 -3 v6z" fill="#f49ab8"/></g>
+<path d="M10 32 h100 q-4 30 -26 34 h-48 q-22 -4 -26 -34z" fill="#e8a0c0" stroke="#b56b8f" stroke-width="2.5"/>
+<path d="M18 40 h84" stroke="#fff" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+<text x="60" y="58" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="13" fill="#fff">МУР</text>
+</svg></button>
+<div class="kitten"><div class="say" id="kt-say" role="status" aria-live="polite"></div><div class="kbox" aria-hidden="true"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g class="kc">
+<g fill="#f7c0d6"><rect x="0" y="168" width="200" height="32"/><circle cx="30" cy="170" r="24"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="168" r="26"/></g>
+<path class="tail" d="M138 150 q44 -4 38 -48" fill="none" stroke="#d9d2de" stroke-width="12" stroke-linecap="round"/>
+<g class="pet"><g class="vib"><g class="body"><ellipse cx="100" cy="128" rx="38" ry="36" fill="#d9d2de"/><ellipse cx="68" cy="142" rx="20" ry="17" fill="#d9d2de"/><ellipse cx="132" cy="142" rx="20" ry="17" fill="#d9d2de"/>
+<ellipse cx="85" cy="154" rx="12" ry="7" fill="#e6e0ea"/><ellipse cx="115" cy="154" rx="12" ry="7" fill="#e6e0ea"/></g><g class="head">
+<path d="M58 56 L62 14 L96 40 Z M142 56 L138 14 L104 40 Z" fill="#d9d2de" stroke="#c4bacd" stroke-width="1.5" stroke-linejoin="round"/>
+<path d="M65 50 L67 26 L88 40 Z M135 50 L133 26 L112 40 Z" fill="#f0a9c4"/>
+<circle cx="100" cy="72" r="46" fill="#d9d2de" stroke="#c4bacd" stroke-width="1.5"/>
+<path d="M100 28 v14 M86 31 l3 12 M114 31 l-3 12" stroke="#b3a9bc" stroke-width="3" stroke-linecap="round" fill="none"/>
+<circle cx="66" cy="88" r="9" fill="#f0a9c4" opacity=".7"/><circle cx="134" cy="88" r="9" fill="#f0a9c4" opacity=".7"/>
+<g class="eye"><ellipse cx="80" cy="74" rx="8" ry="10" fill="#2a2236"/><circle cx="83" cy="70" r="3.2" fill="#fff"/><circle cx="77" cy="78" r="1.6" fill="#fff"/></g>
+<g class="eye"><ellipse cx="120" cy="74" rx="8" ry="10" fill="#2a2236"/><circle cx="123" cy="70" r="3.2" fill="#fff"/><circle cx="117" cy="78" r="1.6" fill="#fff"/></g>
+<path d="M94 88 h12 l-6 7z" fill="#e88aa8"/>
+<path d="M100 95 q-6 9 -14 4 M100 95 q6 9 14 4" stroke="#7a5c6e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<path d="M62 92 l-26 -4 M62 98 l-26 6 M138 92 l26 -4 M138 98 l26 6" stroke="#f0eaf3" stroke-width="1.8" stroke-linecap="round"/>
+<path class="happy" d="M72 77 q8 -9 16 0 M112 77 q8 -9 16 0" stroke="#2a2236" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+</g></g></g>
+<g fill="#fbd3e3"><circle cx="80" cy="160" r="16"/><circle cx="104" cy="165" r="18"/><circle cx="128" cy="160" r="14"/></g>
+</g>
+<g class="bubble"><rect x="132" y="-6" width="62" height="28" rx="14" fill="#fff6fb" stroke="#e8a0c0" stroke-width="2"/><text x="163" y="13" text-anchor="middle" font-family="Onest,sans-serif" font-weight="600" font-size="14" fill="#7a5c6e">мрр…</text></g>
+<text class="note n1" x="150" y="40" font-size="22" fill="#e8a0c0">♪</text><text class="note n2" x="40" y="30" font-size="18" fill="#c3a6e0">♫</text>
+</svg></div></div>
+
+<main>
+<div class="tabs" role="tablist"><button class="tab" role="tab" id="t-draw" aria-selected="true">Рисовать</button><button class="tab" role="tab" id="t-gal" aria-selected="false">Записи <span id="cnt"></span></button></div>
+<section id="v-draw">
+<h1>Как ты сейчас?</h1>
+<div class="emos" id="emos" role="group" aria-label="Эмоция"></div>
+<div class="board">
+<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div></div>
+<div class="pal" id="pal" role="group" aria-label="Цвета"><input type="color" id="cc" aria-label="Свой цвет" value="#f2b705"></div>
+</div>
+<div class="tools">
+<div class="seg" id="seg" role="group" aria-label="Инструмент"></div>
+<label>Размер <input type="range" id="size" min="3" max="48" value="14"></label>
+<button class="b" id="undo">Отменить</button><button class="b" id="redo">Повторить</button>
+<button class="b" id="clear">Очистить</button>
+<button class="b" id="addimg">Картинка / GIF</button><input type="file" id="file" accept="image/*" multiple hidden>
+</div>
+<div class="bucket" id="bucket">
+<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
+<div id="bk-player"></div>
+<details><summary>Настройки ведра</summary><div class="bk-sl">
+<label>Хаос (насколько трек управляет ведром) <input type="range" id="bk-chaos" min="0" max="1" step=".01" value=".6"></label>
+<label>Раскачка на битах <input type="range" id="bk-push" min="0" max="1" step=".01" value=".5"></label>
+<label>Поток краски <input type="range" id="bk-flow" min="0" max="1" step=".01" value=".5"></label>
+<label>Чувствительность к битам <input type="range" id="bk-sens" min="0" max="1" step=".01" value=".5"></label>
+<label><input type="checkbox" id="bk-cyc" checked> Менять цвет на сильных долях</label>
+<label><input type="checkbox" id="kt-snd" checked> Котик мурлычет вслух</label>
+<span class="hint">Цвета ведра (последние выбранные): <span id="bk-cols"></span></span>
+</div></details>
+</div>
+<div class="adv" id="adv" hidden><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
+<textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
+<div class="row"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg"></span></div>
+</section>
+<section id="v-gal" hidden>
+<h1>Мои записи</h1>
+<div class="gal" id="gal"></div>
+<p class="hint" id="empty">Пока пусто. Нарисуй первую эмоцию.</p>
+</section>
+</main>
+<script>
+const EMO=[["Радость","#F2B705"],["Грусть","#3B5BA5"],["Злость","#D1342F"],["Спокойствие","#3FA796"],["Тревога","#7A5C9E"],["Любовь","#E86A92"],["Усталость","#8A8F99"]];
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+let cur=EMO[0],drawing=false,last=null,hist=[],entries=[],tool='brush',bristles=[],col='#F2B705';
+const $=id=>document.getElementById(id);
+function setEmo(e){cur=e;setCol(e[1]);document.documentElement.style.setProperty('--c0',e[1]);
+ document.querySelectorAll('.emo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===e[0]))}
+EMO.forEach(e=>{const b=document.createElement('button');b.className='emo';b.dataset.n=e[0];b.style.setProperty('--c',e[1]);
+ b.innerHTML='<i></i>'+e[0];b.onclick=()=>setEmo(e);$('emos').appendChild(b)});
+setEmo(EMO[0]);
+const PAL=["#FFFFFF","#EDE6DD","#BDB7B0","#6B6B6B","#1F1B1D","#E8A0A8","#E86A92","#D1342F","#8E1F2F","#F4B58B","#EE8A3C","#F2B705","#F7DC6F","#B7D9A0","#6DAE5B","#3FA796","#1F5D50","#9CCDE8","#4F8FD6","#3B5BA5","#1E2F63","#C3A6E0","#7A5C9E","#4B2E6F","#C49A6C","#8A5A3B","#4A2E22"];
+function setCol(c){col=c;loadBrush();pushRecent(c);document.querySelectorAll('.sw').forEach(s=>s.setAttribute('aria-pressed',s.dataset.c.toLowerCase()===c.toLowerCase()));const i=$('cc');if(i)i.value=c.toLowerCase()}
+PAL.forEach(c=>{const b=document.createElement('button');b.className='sw';b.dataset.c=c;b.style.background=c;b.setAttribute('aria-label','Цвет '+c);b.onclick=()=>setCol(c);$('pal').appendChild(b)});
+$('cc').oninput=e=>setCol(e.target.value);
+setCol(col);
+function pos(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]}
+function snap(){hist.push(shot());if(hist.length>16)hist.shift();redo=[]}
+cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);snap();drawing=true;bristles=[];last=pos(ev);if(PT())PE.begin(last,ev);else dot(last)});
+cv.addEventListener('pointermove',ev=>{if(!drawing)return;const p=pos(ev);if(PT()){PE.move(p,ev);last=p;return}
+ const w=+$('size').value*(ev.pressure&&ev.pressure!==.5?.4+ev.pressure:1);
+ if(tool!=='brush')stroke(last,p,w);else{ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.globalAlpha=1}last=p});
+const GP={mix:.05,dry:.5,sh:1,back:.03};
+function rgba(a){return'rgba('+hx(col)+','+a+')'}
+function steps(a,b,sp,fn){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/sp));for(let i=1;i<=n;i++)fn(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)}
+function stroke(a,b,w){
+ const R=Math.random;ctx.lineCap='round';ctx.lineJoin='round';
+ 
+ if(tool==='water'){const r=w*.85;steps(a,b,Math.max(2,w*.12),(x,y)=>{const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(.07));g.addColorStop(.75,rgba(.04));g.addColorStop(1,rgba(0));ctx.fillStyle=g;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()});return}
+ if(tool==='pencil'){ctx.lineWidth=Math.max(1,w*.12);for(let i=0;i<3;i++){const o=(R()-.5)*w*.22;ctx.strokeStyle=rgba(.35+R()*.3);ctx.beginPath();ctx.moveTo(a[0]+o,a[1]+o);ctx.lineTo(b[0]+o,b[1]-o);ctx.stroke()}return}
+ if(tool==='marker'){const d=w*.5,dx=d*.7,dy=-d*.7;ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0]+dx,a[1]+dy);ctx.lineTo(a[0]-dx,a[1]-dy);ctx.lineTo(b[0]-dx,b[1]-dy);ctx.lineTo(b[0]+dx,b[1]+dy);ctx.closePath();ctx.fill();ctx.stroke();return}
+ if(tool==='chalk'){const r=w*.7;steps(a,b,3,(x,y)=>{for(let i=0;i<Math.max(6,w*.9);i++){const t=R()*6.283,d=Math.sqrt(R())*r,s=.8+R()*1.6;ctx.fillStyle=rgba(.3+R()*.55);ctx.fillRect(x+Math.cos(t)*d,y+Math.sin(t)*d,s,s)}});return}
+ if(tool==='spray'){const r=w*1.4;steps(a,b,4,(x,y)=>{for(let i=0;i<10+w*.4;i++){const t=R()*6.283,d=Math.abs((R()+R()+R()-1.5)/1.5)*r;ctx.fillStyle=rgba(.25+R()*.3);ctx.beginPath();ctx.arc(x+Math.cos(t)*d,y+Math.sin(t)*d,.5+R()*.9,0,7);ctx.fill()}});return}
+ if(tool==='eraser'){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.lineWidth=w*1.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore()}}
+function hx(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
+function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
+
+var CW=1200,CH=600,PAPER=[246,239,236],HT=new Float32Array(CW*CH),SH=new Float32Array(CW*CH).fill(1),WT=new Float32Array(CW*CH),GR=new Float32Array(CW*CH),IM=null,LN=new Float32Array(256),B={L:[0,0,0],load:0},redo=[],SID=new Int32Array(CW*CH),SN=0;
+for(let v=0;v<256;v++)LN[v]=Math.log((v/255)**2+.004);
+function ul(L){return Math.sqrt(Math.max(0,Math.exp(L)-.004))*255}
+function lg(v){return LN[v>255?255:v<0?0:v|0]}
+// Фактура холста: полотняное переплетение нитей. GR = высота (0..1), её же видно в оверлее #tex.
+(function(){const R=Math.random,T=4.2,PI=Math.PI,n=CW*CH,r=new Float32Array(n);for(let i=0;i<n;i++)r[i]=R();
+ const nx=Math.ceil(CW/T)+3,ny=Math.ceil(CH/T)+3,wv=[],fv=[],wp=[],fp=[];
+ for(let i=0;i<nx;i++){wv.push(.78+R()*.3);wp.push(R()*6.28)}for(let i=0;i<ny;i++){fv.push(.78+R()*.3);fp.push(R()*6.28)}
+ for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){
+  const fx=(x+.6*Math.sin(y*.031+wp[(x/T|0)%nx]))/T,fy=(y+.6*Math.sin(x*.027+fp[(y/T|0)%ny]))/T,
+   ix=Math.floor(fx),iy=Math.floor(fy),ux=fx-ix,uy=fy-iy,over=((ix+iy)&1)===0,
+   pw=Math.sin(PI*ux)**.7*wv[(ix+nx)%nx],pf=Math.sin(PI*uy)**.7*fv[(iy+ny)%ny],
+   a=pw*(over?1:.5)*(.7+.3*Math.sin(PI*uy)),b=pf*(over?.5:1)*(.7+.3*Math.sin(PI*ux));
+  const i=y*CW+x,fn=x>0&&y>0&&x<CW-1&&y<CH-1?(r[i]*2+r[i-1]+r[i+1])/4:.5;
+  GR[i]=Math.min(1,Math.max(0,Math.max(a,b)*.86+(fn-.5)*.28+.07))}
+ const tc=document.getElementById('tex');if(!tc)return;const tx=tc.getContext('2d'),im=tx.createImageData(CW,CH),d=im.data;
+ for(let y=0;y<CH;y++)for(let x=0;x<CW;x++){const i=y*CW+x,g=GR[i],
+  l=x>0&&y>0&&x<CW-1&&y<CH-1?(GR[i-1]-GR[i+1])+(GR[i-CW]-GR[i+CW]):0,
+  v=Math.min(255,Math.max(0,255*(.74+.26*g)*(1+l*.35))),i4=i*4;
+  d[i4]=v;d[i4+1]=v*.985;d[i4+2]=v*.96;d[i4+3]=255}
+ tx.putImageData(im,0,0)})();
+var PS={oil:[['press','\u041d\u0430\u0436\u0438\u043c',.1,1,.6],['load','\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043a\u0440\u0430\u0441\u043a\u043e\u0439',.2,1,.8],['thick','\u0413\u0443\u0441\u0442\u043e\u0442\u0430',.2,1,.7],['bristle','\u0416\u0451\u0441\u0442\u043a\u043e\u0441\u0442\u044c \u0449\u0435\u0442\u0438\u043d\u044b',.1,1,.55],['mix','\u0421\u043c\u0435\u0448\u0438\u0432\u0430\u043d\u0438\u0435',0,1,.5],['pick','\u041f\u043e\u0434\u0445\u0432\u0430\u0442 \u0446\u0432\u0435\u0442\u0430',0,1,.4],['relief','\u0420\u0435\u043b\u044c\u0435\u0444',0,1,.6],['canvas','\u0424\u0430\u043a\u0442\u0443\u0440\u0430 \u0445\u043e\u043b\u0441\u0442\u0430',0,1,.4]],
+ gouache:[['press','\u041d\u0430\u0436\u0438\u043c',.1,1,.6],['load','\u0417\u0430\u0433\u0440\u0443\u0437\u043a\u0430 \u043a\u0440\u0430\u0441\u043a\u043e\u0439',.2,1,.85],['water','\u041a\u043e\u043b\u0438\u0447\u0435\u0441\u0442\u0432\u043e \u0432\u043e\u0434\u044b',0,1,.15],['dry','\u0421\u0443\u0445\u043e\u0441\u0442\u044c \u043a\u0438\u0441\u0442\u0438',0,1,.2],['mix','\u0421\u043c\u0435\u0448\u0438\u0432\u0430\u043d\u0438\u0435',0,1,.3],['react','\u0420\u0435\u0430\u043a\u0442\u0438\u0432\u0430\u0446\u0438\u044f \u043d\u0438\u0436\u043d\u0435\u0433\u043e \u0441\u043b\u043e\u044f',0,1,.3],['paper','\u0424\u0430\u043a\u0442\u0443\u0440\u0430 \u0431\u0443\u043c\u0430\u0433\u0438',0,1,.45]]};
+var PV={oil:{},gouache:{}};for(const k in PS)PS[k].forEach(a=>{PV[k][a[0]]=a[4]});
+function PT(){return tool==='oil'||tool==='gouache'}
+function buildAdv(){const sl=$('sl');if(!sl||!PS)return;sl.innerHTML='';if(!PT())return;PS[tool].forEach(a=>{const l=document.createElement('label'),i=document.createElement('input');i.type='range';i.min=a[2];i.max=a[3];i.step=.01;i.value=PV[tool][a[0]];i.oninput=()=>{PV[tool][a[0]]=+i.value};l.append(a[1],i);sl.appendChild(l)})}
+function loadBrush(){if(!PV||!LN)return;B.L=hx(col).map(v=>LN[v]);B.load=PT()?PV[tool].load:.8}
+function shot(){const h=new Uint8Array(CW*CH),q=new Uint8Array(CW*CH);for(let i=0;i<h.length;i++){h[i]=Math.min(255,HT[i]*120);q[i]=SH[i]*150}return{i:ctx.getImageData(0,0,CW,CH),h,s:q}}
+function restore(o){ctx.putImageData(o.i,0,0);for(let i=0;i<o.h.length;i++){HT[i]=o.h[i]/120;SH[i]=o.s[i]/150}}
+var PE={
+ begin(p,ev){if($('auto').checked)loadBrush();SN++;const o=tool==='oil',v=PV[tool],R=Math.random,n=o?Math.round(34-v.bristle*14):26;
+  Object.assign(this,{o,v,pt:p.slice(),sm:p.slice(),ang:0,hasAng:false,rem:0,dist:0,d:[CW,CH,0,0],bs:[]});
+  IM=ctx.getImageData(0,0,CW,CH);
+  for(let i=0;i<n;i++){let u,w2;if(o){u=(i+.5+(R()-.5)*.6)/n*2-1;w2=R()*2-1}else{const t=R()*6.283,d=Math.sqrt(R());u=Math.cos(t)*d;w2=Math.sin(t)*d}
+   const L=B.L.map(x=>x+(R()-.5)*.06);this.bs.push({u,v:w2,L,C:L.map(ul),load:Math.min(1,B.load*(.8+R()*.4)),rate:.6+.8*R(),rid:o?1+(Math.abs(u)>.75?.7:0)+R()*.4:1})}
+  if(B.load<.03)$('msg').textContent='\u041a\u0438\u0441\u0442\u044c \u043f\u0443\u0441\u0442\u0430: \u043d\u0430\u0436\u043c\u0438 \u00ab\u041d\u0430\u0431\u0440\u0430\u0442\u044c \u043a\u0440\u0430\u0441\u043a\u0443\u00bb';
+  this.move(p,ev)},
+ move(p,ev){const v=this.v,o=this.o,pr=ev.pointerType==='pen'&&ev.pressure?ev.pressure:v.press,s=this.sm;
+  s[0]+=(p[0]-s[0])*.6;s[1]+=(p[1]-s[1])*.6;
+  const a=this.pt,dx=s[0]-a[0],dy=s[1]-a[1],len=Math.hypot(dx,dy),w=Math.max(3,+$('size').value*(o?1.35:1.2)*(.55+.9*pr)),sp=Math.max(1.3,w*.07);
+  this.w=w;this.sp=sp;this.rb=o?Math.max(1.3,w/this.bs.length*(.6+(1-v.bristle)*.9)+.7):Math.max(2,w*.17);
+  let t=this.rem;
+  while(t<=len){const k=len?t/len:0;
+   if(len>.5){const tg=Math.atan2(dy,dx);if(!this.hasAng){this.ang=tg;this.hasAng=true}else{let da=tg-this.ang;da=Math.atan2(Math.sin(da),Math.cos(da));this.ang+=da*.3}}
+   this.dab(a[0]+dx*k,a[1]+dy*k,pr);this.dist+=sp;t+=sp}
+  this.rem=t-len;this.pt=[s[0],s[1]];this.flush()},
+ dab(x,y,pr){const o=this.o,v=this.v,w=this.w,rb=this.rb,d=IM.data,now=performance.now(),ca=Math.cos(this.ang),sa=Math.sin(this.ang),
+  wd=o?20000:3000,pk=o?v.pick:v.react,pa=o?v.canvas*.7:v.paper*1.4,off=o?0:v.dry*.45,dur=o?120000:1500+v.water*11000,
+  dens=(o?.62:.5)*(.55+.9*pr)*(o?1:1-v.water*.6)*(.55+.45*Math.min(1,this.dist/(w*.6))),
+  use=this.sp*16/(w+8)*(o?.002*(1.4-v.thick):.0011*(1+v.dry*2.5)*(1+v.water)),ir=Math.ceil(rb);
+  for(const b of this.bs){let bx,by;
+   if(o){const u=b.u*w/2,t=b.v*w*.11;bx=x-sa*u+ca*t;by=y+ca*u+sa*t}else{bx=x+b.u*w/2;by=y+b.v*w/2}
+   const cx=Math.round(bx),cy=Math.round(by);if(cx<3||cy<3||cx>CW-4||cy>CH-4)continue;
+   const ci=cy*CW+cx,c4=ci*4;let wc=Math.min(1,Math.max(0,(WT[ci]-now)/wd));if(!o)wc=Math.max(wc,v.react*(.3+v.water)*pr*.45);
+   if(d[c4+3]>0&&pk>0&&SID[ci]!==SN){const al=SH[ci]||1,k=pk*wc*.06;for(let j=0;j<3;j++)b.L[j]+=(lg(Math.round(d[c4+j]/al))-b.L[j])*k;b.C=b.L.map(ul);if(b.load<.5)b.load=Math.min(.5,b.load+pk*wc*.012)}
+   b.load=Math.max(0,b.load-use*b.rate);if(b.load<.02)continue;
+   const x0=Math.max(1,cx-ir),x1=Math.min(CW-2,cx+ir),y0=Math.max(1,cy-ir),y1=Math.min(CH-2,cy+ir);
+   if(x0<this.d[0])this.d[0]=x0;if(y0<this.d[1])this.d[1]=y0;if(x1>this.d[2])this.d[2]=x1;if(y1>this.d[3])this.d[3]=y1;
+   for(let py=y0;py<=y1;py++)for(let px=x0;px<=x1;px++){
+    const ex=px-bx,ey=py-by,i=py*CW+px,g=GR[i];let q=(ex*ex+ey*ey)/(rb*rb);if(!o)q/=.7+.6*g;if(q>1)continue;
+    const eff=b.load+(g-.5)*pa-off,gate=eff<.08?0:eff>.4?1:(eff-.08)/.32;if(!gate)continue;
+    const t=(1-q)*gate*dens;if(t<.012)continue;
+    const i4=i*4,al=SH[i]||1,has=d[i4+3]>0;let r0=has?d[i4]/al:PAPER[0],g0=has?d[i4+1]/al:PAPER[1],b0=has?d[i4+2]/al:PAPER[2];
+    const wp=Math.min(1,Math.max(0,(WT[i]-now)/wd)),m=Math.min(1,v.mix*Math.max(wp,o?0:wc*.5)*(o?1:.5+v.water)),tm=t*m,tc=t-tm;
+    r0+=(b.C[0]-r0)*tc;g0+=(b.C[1]-g0)*tc;b0+=(b.C[2]-b0)*tc;
+    if(tm>.02){const e=1-tm;r0=ul(e*lg(r0)+tm*b.L[0]);g0=ul(e*lg(g0)+tm*b.L[1]);b0=ul(e*lg(b0)+tm*b.L[2])}
+    d[i4]=r0*al;d[i4+1]=g0*al;d[i4+2]=b0*al;d[i4+3]=255;
+    if(o)HT[i]=Math.min(2,HT[i]+t*v.thick*.09*b.rid);else if(HT[i]>0)HT[i]*=1-t*.5;
+    WT[i]=now+dur;SID[i]=SN}}},
+ flush(){const D=this.d;if(D[2]<D[0])return;const d=IM.data,o=this.o,rel=o?this.v.relief*1.4:.3,tex=o?this.v.canvas*.12:this.v.paper*.05,xa=Math.max(1,D[0]-2),xb=Math.min(CW-2,D[2]+2),ya=Math.max(1,D[1]-2),yb=Math.min(CH-2,D[3]+2);
+  for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const i=y*CW+x,gx=HT[i-1]-HT[i+1]+tex*(GR[i-1]-GR[i+1]),gy=HT[i-CW]-HT[i+CW]+tex*(GR[i-CW]-GR[i+CW]);
+   let s=1+rel*(gx+gy)*4;s=s<.72?.72:s>1.28?1.28:s;const i4=i*4;if(d[i4+3]>0){const k=s/(SH[i]||1);d[i4]*=k;d[i4+1]*=k;d[i4+2]*=k}SH[i]=s}
+  ctx.putImageData(IM,0,0,xa,ya,xb-xa+1,yb-ya+1);this.d=[CW,CH,0,0]},
+ end(){const n=this.bs.length;B.load=this.bs.reduce((t,b)=>t+b.load,0)/n;B.L=[0,1,2].map(j=>this.bs.reduce((t,b)=>t+b.L[j],0)/n);this.flush();IM=null}};
+$('load').onclick=()=>{loadBrush();$('msg').textContent='\u041a\u0438\u0441\u0442\u044c \u043d\u0430\u0431\u0440\u0430\u043d\u0430.'};
+$('clean').onclick=()=>{B.load=0;B.L=PAPER.map(v=>LN[v]);$('msg').textContent='\u041a\u0438\u0441\u0442\u044c \u0447\u0438\u0441\u0442\u0430\u044f.'};
+loadBrush();
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(drawing&&PT())PE.end();drawing=false}));
+function dot(p){if(tool!=='brush'){stroke(p,[p[0]+.1,p[1]],+$('size').value);return}ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(p[0],p[1],+$('size').value/2,0,7);ctx.fill();ctx.globalAlpha=1}
+$('undo').onclick=()=>{const h=hist.pop();if(h){redo.push(shot());restore(h)}};$('redo').onclick=()=>{const r=redo.pop();if(r){hist.push(shot());restore(r)}};
+const TOOLS=[['brush','Кисть'],['gouache','Гуашь'],['oil','Масло'],['water','Акварель'],['pencil','Карандаш'],['marker','Маркер'],['chalk','Мел'],['spray','Спрей'],['eraser','Ластик']];
+function setTool(t){tool=t;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('adv').hidden=!PT();buildAdv();if(PT())loadBrush()}
+TOOLS.forEach(([t,n])=>{const b=document.createElement('button');b.dataset.t=t;b.textContent=n;b.onclick=()=>setTool(t);$('seg').appendChild(b)});
+setTool('brush');
+$('clear').onclick=()=>{snap();ctx.clearRect(0,0,cv.width,cv.height);HT.fill(0);SH.fill(1);WT.fill(0)};
+function blank(){const d=ctx.getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}
+function render(){const g=$('gal');g.innerHTML='';$('empty').style.display=entries.length?'none':'block';
+ entries.forEach((e,i)=>{const c=document.createElement('div');c.className='card';c.style.setProperty('--c',e.c);
+  const th=document.createElement('div');th.className='th';const img=document.createElement('img');img.src=e.img;img.alt=e.e;th.appendChild(img);(e.stk||[]).forEach(s=>{const m=document.createElement('img');m.src=s.s;m.alt='';m.style.cssText='left:'+s.x+'%;top:'+s.y+'%;width:'+s.w+'%';th.appendChild(m)});c.appendChild(th);
+  const d=document.createElement('div');const b=document.createElement('b');b.textContent=e.e+' · '+e.t;d.appendChild(b);
+  if(e.n){const p=document.createElement('p');p.textContent=e.n;d.appendChild(p)}c.appendChild(d);
+  const x=document.createElement('button');x.className='b';x.textContent='Удалить';x.onclick=()=>{entries.splice(i,1);persist();render()};c.appendChild(x);g.appendChild(c)})}
+function persist(){try{localStorage.setItem('emo-entries',JSON.stringify(entries))}catch(e){try{localStorage.setItem('emo-entries',JSON.stringify(entries.map(x=>({...x,stk:[]}))))}catch(e2){}}}
+$('save').onclick=()=>{const n=$('note').value.trim();
+ if(blank()&&!n&&!stickers.length){$('msg').textContent='Нарисуй что-нибудь или напиши заметку.';return}
+ const o=document.createElement('canvas');o.width=480;o.height=240;const x=o.getContext('2d');
+ x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()||'#fff';x.fillRect(0,0,480,240);x.drawImage(cv,0,0,480,240);x.globalAlpha=.75;x.globalCompositeOperation='multiply';x.drawImage($('tex'),0,0,480,240);x.globalAlpha=1;x.globalCompositeOperation='source-over';
+ entries.unshift({e:cur[0],c:cur[1],n,t:new Date().toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),img:o.toDataURL('image/jpeg',.8),stk:stickers.map(s=>({s:s.src,x:+s.x.toFixed(2),y:+s.y.toFixed(2),w:+s.w.toFixed(2)}))});
+ entries=entries.slice(0,30);persist();render();
+ ctx.clearRect(0,0,cv.width,cv.height);hist=[];redo=[];HT.fill(0);SH.fill(1);WT.fill(0);clearStk();$('note').value='';$('msg').textContent='Сохранено.'};
+try{entries=JSON.parse(localStorage.getItem('emo-entries')||'[]')}catch(e){entries=[]}
+function show(v){['draw','gal'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v)})}
+$('t-draw').onclick=()=>show('draw');$('t-gal').onclick=()=>show('gal');
+const _r=render;render=function(){_r();$('cnt').textContent=entries.length?'('+entries.length+')':''};
+const sky=$('sky'),sx=sky.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let W,H,stars=[],met=null,nextM=3000,lastT=0;
+function fit(){const d=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;sky.width=W*d;sky.height=H*d;sx.setTransform(d,0,0,d,0,0);
+ stars=Array.from({length:Math.round(W*H/4200)},()=>({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.2+.25,p:Math.random()*6.28,s:.4+Math.random()*1.4,t:Math.random()<.2?'255,200,225':Math.random()<.3?'200,215,255':'255,255,255'}));if(RM)frame(0)}
+function frame(t){const dt=Math.min(.05,(t-lastT)/1000);lastT=t;sx.clearRect(0,0,W,H);
+ stars.forEach(s=>{const a=RM?.7:.45+.45*Math.sin(t/1000*s.s+s.p);sx.fillStyle='rgba('+s.t+','+a+')';sx.beginPath();sx.arc(s.x,s.y,s.r,0,7);sx.fill()});
+ if(!RM){
+  if(!met&&t>nextM)met={x:W*(.3+Math.random()*.65),y:H*Math.random()*.3,vx:-(560+Math.random()*220),vy:280+Math.random()*140,age:0,life:1.1};
+  if(met){met.age+=dt;met.x+=met.vx*dt;met.y+=met.vy*dt;
+   const a=Math.sin(Math.PI*Math.min(1,met.age/met.life)),sp=Math.hypot(met.vx,met.vy),tx=met.x-met.vx/sp*170,ty=met.y-met.vy/sp*170;
+   const g=sx.createLinearGradient(met.x,met.y,tx,ty);g.addColorStop(0,'rgba(255,240,250,'+a+')');g.addColorStop(1,'rgba(255,200,225,0)');
+   sx.strokeStyle=g;sx.lineWidth=2;sx.lineCap='round';sx.beginPath();sx.moveTo(met.x,met.y);sx.lineTo(tx,ty);sx.stroke();
+   sx.fillStyle='rgba(255,255,255,'+a+')';sx.shadowColor='rgba(255,210,235,.9)';sx.shadowBlur=10;sx.beginPath();sx.arc(met.x,met.y,2,0,7);sx.fill();sx.shadowBlur=0;
+   if(met.age>=met.life){met=null;nextM=t+7000+Math.random()*9000}}
+  requestAnimationFrame(frame)}}
+addEventListener('resize',fit);fit();if(!RM)requestAnimationFrame(frame);
+let stickers=[],sel=null,drag=null;
+function applyS(s){s.el.style.left=s.x+'%';s.el.style.top=s.y+'%';s.el.style.width=s.w+'%'}
+function selS(s){sel=s;stickers.forEach(t=>t.el.classList.toggle('sel',t===s))}
+function delS(s){s.el.remove();stickers=stickers.filter(t=>t!==s);if(sel===s)sel=null}
+function clearStk(){stickers.slice().forEach(delS)}
+function makeStk(src,ar){
+ const K=cv.width/cv.height;let w=30;if(w*K/ar>70)w=70*ar/K;
+ const h=w*K/ar,s={src,ar,w,x:(100-w)/2,y:(100-h)/2},el=document.createElement('div');s.el=el;
+ el.className='stk';el.tabIndex=0;el.setAttribute('role','img');el.setAttribute('aria-label','Вставленная картинка: стрелки двигают, плюс и минус меняют размер');
+ el.innerHTML='<img alt="" draggable="false"><button class="x" aria-label="Удалить картинку">✕</button><i class="rs"></i>';el.firstChild.src=src;
+ stickers.push(s);$('st').appendChild(el);applyS(s);selS(s);
+ el.addEventListener('pointerdown',ev=>{if(ev.target.classList.contains('x'))return;ev.stopPropagation();selS(s);el.setPointerCapture(ev.pointerId);drag={s,mode:ev.target.classList.contains('rs')?'rs':'mv',sx:ev.clientX,sy:ev.clientY,x:s.x,y:s.y,w:s.w,r:$('stage').getBoundingClientRect()}});
+ el.addEventListener('pointermove',ev=>{if(!drag||drag.s!==s)return;const dx=(ev.clientX-drag.sx)/drag.r.width*100,dy=(ev.clientY-drag.sy)/drag.r.height*100;if(drag.mode==='mv'){s.x=drag.x+dx;s.y=drag.y+dy}else s.w=Math.max(5,Math.min(100,drag.w+dx));applyS(s)});
+ ['pointerup','pointercancel'].forEach(t=>el.addEventListener(t,()=>{drag=null}));
+ el.querySelector('.x').onclick=ev=>{ev.stopPropagation();delS(s)};
+ el.addEventListener('focus',()=>selS(s));
+ el.addEventListener('keydown',ev=>{const k=ev.key,d=ev.shiftKey?5:1;let h=true;
+  if(k==='ArrowLeft')s.x-=d;else if(k==='ArrowRight')s.x+=d;else if(k==='ArrowUp')s.y-=d;else if(k==='ArrowDown')s.y+=d;else if(k==='+'||k==='=')s.w=Math.min(100,s.w+2);else if(k==='-')s.w=Math.max(5,s.w-2);else if(k==='Delete'||k==='Backspace')delS(s);else h=false;
+  if(h){ev.preventDefault();if(stickers.includes(s))applyS(s)}})}
+function addImg(f){
+ if(!f||!/^image\//.test(f.type))return;
+ if(f.size>3e6){$('msg').textContent='Файл больше 3 МБ.';return}
+ const fr=new FileReader();fr.onload=()=>{const src=fr.result,im=new Image();im.onload=()=>{let out=src;const m=Math.max(im.width,im.height);
+  if(f.type!=='image/gif'&&m>900){const k=900/m,c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.85)}
+  makeStk(out,(im.width/im.height)||1);$('msg').textContent=''};im.src=src};fr.readAsDataURL(f)}
+$('addimg').onclick=()=>$('file').click();
+$('file').onchange=e=>{[...e.target.files].forEach(addImg);e.target.value=''};
+const stg=$('stage');stg.addEventListener('dragover',e=>e.preventDefault());stg.addEventListener('drop',e=>{e.preventDefault();[...e.dataTransfer.files].forEach(addImg)});
+addEventListener('paste',e=>{[...(e.clipboardData&&e.clipboardData.files||[])].forEach(addImg)});
+cv.addEventListener('pointerdown',()=>selS(null));
+render();
+
+// ===== Ведро с краской на верёвке под музыку =====
+// Звук берётся из другой вкладки через getDisplayMedia (Chrome/Edge: «Поделиться звуком вкладки»).
+// Бит = скачок энергии низких частот (до ~180 Гц) над средним за последние ~0,75 с.
+var RC,BK;
+function pushRecent(c){c=c.toLowerCase();RC=[c].concat((RC||[]).filter(x=>x!==c)).slice(0,5);if(BK){BK.cols();BK.pick(c)}}
+BK=(function(){
+ const pc=$('pend'),px=pc.getContext('2d'),R=Math.random,W0=2*Math.PI/2.4;
+ let AC=null,AN=null,fb=null,stream=null,run=false,raf=0,lt=0,P=null,hist=[],lastBeat=0,metro=0,beatN=0,ci=0,cur=col,flash=0;
+ const st=t=>{$('bk-st').textContent=t};
+ function cols(){const el=$('bk-cols');if(!el)return;el.innerHTML='';(RC||[col]).forEach(c=>{const i=document.createElement('i');i.style.background=c;el.appendChild(i)})}
+ // Источники звука:
+ //  screen — весь звук компьютера (Chrome/Edge на Windows: «Весь экран» + «Поделиться системным звуком»);
+ //  mic    — микрофон: на телефоне браузер не отдаёт звук других приложений, поэтому слушаем музыку из динамика;
+ //  file   — свой аудиофайл: играет прямо в приложении, синхронизация самая точная.
+ const canScreen=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches,
+  MODE=canScreen?'screen':'mic',LBL={screen:'Слушать звук компьютера',mic:'Слушать микрофоном'},SRC={screen:'звук компьютера',mic:'микрофон',file:'трек'};
+ let mode=null,audioEl=null;
+ const listeningMsg=()=>run?'Слушаю '+SRC[mode]+', ведро качается под биты.':'Слушаю '+SRC[mode]+'. Жми «Запустить ведро».';
+ function wire(src,m){AN=AC.createAnalyser();AN.fftSize=1024;AN.smoothingTimeConstant=.35;src.connect(AN);
+  fb=new Uint8Array(AN.frequencyBinCount);hist=[];prev=null;quiet=performance.now();warned=false;mode=m;
+  $('bk-listen').textContent='Перестать слушать';st(listeningMsg());meter()}
+ const newAC=()=>{AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()};
+ async function listen(m){
+  if(AN){unlisten();return false}
+  m=typeof m==='string'?m:MODE;
+  if(m==='screen'){
+   try{stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'monitor'},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',monitorTypeSurfaces:'include',selfBrowserSurface:'exclude',surfaceSwitching:'exclude'})}
+   catch(e){stream=null;st('Захват звука отменён, ведро будет качаться под ровный ритм.');return false}
+   const a=stream.getAudioTracks();
+   if(!a.length){stream.getTracks().forEach(t=>t.stop());stream=null;st('Звук не пришёл: в окне выбора включи «Поделиться системным звуком» (на вкладке «Весь экран»).');return false}
+   // Видеодорожку НЕ останавливаем: в Chrome на Windows системный звук живёт, пока идёт захват экрана. Просто не используем её.
+   stream.getVideoTracks().forEach(t=>{t.enabled=false;t.onended=unlisten});
+   newAC();a[0].onended=unlisten;wire(AC.createMediaStreamSource(new MediaStream(a)),m);return true}
+  // Микрофон: без шумоподавления и эхоподавления, иначе браузер «вырежет» музыку как фон.
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st(isSecureContext?'Этот браузер не даёт доступ к микрофону. Включи свой трек кнопкой «Свой трек».':'Микрофон работает только на защищённой странице (https). Пока можно включить свой трек кнопкой «Свой трек».');return false}
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}
+  catch(e){stream=null;st('Нет доступа к микрофону. Разреши его в настройках браузера или включи свой трек.');return false}
+  const a=stream.getAudioTracks();newAC();a[0].onended=unlisten;wire(AC.createMediaStreamSource(stream),'mic');return true}
+ async function playFile(f){if(!f)return;if(AN)unlisten();newAC();
+  audioEl=new Audio();audioEl.controls=true;audioEl.src=URL.createObjectURL(f);$('bk-player').appendChild(audioEl);
+  const src=AC.createMediaElementSource(audioEl);src.connect(AC.destination);wire(src,'file');
+  audioEl.onended=()=>st('Трек закончился. Можно включить его снова или выбрать другой.');
+  try{await audioEl.play()}catch(e){st('Нажми ▶ в плеере, чтобы трек заиграл.')}}
+ function unlisten(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
+  if(audioEl){audioEl.pause();URL.revokeObjectURL(audioEl.src);audioEl.remove();audioEl=null}
+  if(AC)AC.close();AC=AN=null;mode=null;if(window.KT)KT.stop();$('bk-lvl').style.width='0';
+  $('bk-listen').textContent=LBL[MODE];st(run?'Звука больше нет, ведро качается под ровный ритм.':'Звук отключён.')}
+ // Индикатор громкости и подсказка, если звук подключён, но приходит тишина.
+ let quiet=0,warned=false;
+ function level(){if(!AN)return 0;AN.getByteFrequencyData(fb);let s=0;const m=fb.length>>1;for(let i=0;i<m;i++)s+=fb[i];return s/m/255}
+ function meter(){if(!AN)return;const now=performance.now();if(!run&&window.KT)KT.react(analyse(now));const l=run?lastLoud:(window.KT?lastLoud:level());$('bk-lvl').style.width=Math.min(100,l*250)+'%';
+  if(l>.01){quiet=now;if(warned){warned=false;st(listeningMsg())}}
+  else if(now-quiet>3000&&!warned){warned=true;st(mode==='mic'?'Микрофон почти ничего не слышит. Сделай музыку громче или поднеси телефон к динамику.':mode==='file'?'Трек на паузе.':'Звук подключён, но приходит тишина. Включена ли музыка? Если да, перезапусти и отметь «Поделиться системным звуком».')}
+  requestAnimationFrame(meter)}
+ let lastLoud=0;
+ // Признаки звука, из которых складывается характер трека:
+ //  bass — сила раскачки и толщина струи; mid (медленно) — форма петель (соотношение частот маятника);
+ //  high — мелкие брызги от тарелок; hit — резкие атаки (скачок спектра) толкают ведро в случайную сторону;
+ //  drop — громкость резко выше долгого среднего: точка подвеса прыгает, кольцо брызг, смена цвета;
+ //  cent — «яркость» звука: светлее/темнее оттенок; тихие места — ведро быстрее затухает.
+ let prev=null,lastHit=0,lastDrop=0,piv=null,pivT=null,shade=0;
+ const S={bass:0,mid:0,high:0,loud:.3,loudLong:.25,fluxAvg:.01,cent:.3,centAvg:.3};
+ const chaos=()=>+$('bk-chaos').value;
+ function analyse(now){
+  if(!AN){if(now-metro>600){metro=now;return{beat:.4+R()*.4,hit:0,drop:0,loud:.45,bass:.5,mid:.35,high:.15,cent:(R()-.5)*.1}}
+   return{beat:0,hit:R()<.01?.6:0,drop:0,loud:.45,bass:.4,mid:.35,high:.15,cent:0}}
+  AN.getByteFrequencyData(fb);if(!prev)prev=new Uint8Array(fb.length);
+  const bw=AC.sampleRate/2/fb.length,band=(a,b)=>{let s=0,n=0;for(let i=Math.max(1,Math.floor(a/bw));i*bw<b&&i<fb.length;i++){s+=fb[i];n++}return n?s/n/255:0};
+  const lo=band(20,180),mid=band(300,2000),high=band(4000,12000);
+  let all=0,fl=0,cw=0;const m=fb.length>>1;for(let i=0;i<m;i++){all+=fb[i];cw+=fb[i]*i;const d=fb[i]-prev[i];if(d>0)fl+=d}prev.set(fb);
+  const cent=all?cw/all/m:0;all/=m*255;fl/=m*255;
+  const e=(k,v,a)=>{S[k]+=(v-S[k])*a};
+  e('bass',lo,.25);e('mid',mid,.03);e('high',high,.3);e('loud',all,.2);e('loudLong',all,.004);e('fluxAvg',fl,.03);e('cent',cent,.15);e('centAvg',cent,.008);
+  hist.push(lo);if(hist.length>45)hist.shift();
+  const avg=hist.reduce((a,b)=>a+b,0)/hist.length,k=1.55-(+$('bk-sens').value)*.45;let beat=0,hit=0,drop=0;
+  if(hist.length>10&&lo>avg*k&&lo>.12&&now-lastBeat>260){beat=Math.min(1,(lo-avg)/(avg*.6+.05));lastBeat=now}
+  if(!beat&&fl>S.fluxAvg*2.2&&fl>.015&&now-lastHit>120){hit=Math.min(1,fl/(S.fluxAvg*5+.01));lastHit=now}
+  if(all>S.loudLong*1.5&&all>.1&&now-lastDrop>2500){drop=Math.min(1,all/S.loudLong-1.1);lastDrop=now}
+  lastLoud=all;return{beat,hit,drop,loud:Math.min(1,all*1.8),bass:S.bass,mid:S.mid,high:S.high,cent:S.cent-S.centAvg}}
+ function reset(){const A=Math.min(CW,CH)*.36;P={x:A*1.25,y:0,vx:0,vy:A*W0*.95};piv={x:CW/2,y:CH/2};pivT={x:CW/2,y:CH/2};shade=0;prev=null}
+ function rgb(){const c=hx(cur),s=shade,j=()=>(R()-.5)*14;return'rgb('+c.map(v=>Math.max(0,Math.min(255,(s>0?v+(255-v)*s:v*(1+s))+j()))|0).join(',')+')'}
+ // Каждая капля с мягкой тенью: краска выглядит налитой, с объёмом.
+ function blob(x,y,r){ctx.fillStyle=rgb();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ function wet(on){ctx.shadowColor=on?'rgba(30,18,30,.32)':'transparent';ctx.shadowBlur=on?3:0;ctx.shadowOffsetX=on?.8:0;ctx.shadowOffsetY=on?1.6:0}
+ function splash(x,y,b,r,ring){const ang=Math.atan2(P.vy,P.vx),ch=chaos(),n=5+Math.round(b*(14+ch*22)*(ring?2:1));
+  blob(x,y,r*1.6+b*(5+ch*6));
+  for(let i=0;i<n;i++){const a=ring?R()*6.283:ang+(R()-.5)*(2.6+ch*2),d=10+R()*R()*(85+ch*90)*(.5+b)*(ring?1.6:1),dr=1+R()*3.6*(.4+b),ca=Math.cos(a),sa=Math.sin(a);
+   blob(x+ca*d,y+sa*d,dr);blob(x+ca*(d-dr*1.4),y+sa*(d-dr*1.4),dr*.6);if(R()<.5)blob(x+ca*(d-dr*2.6),y+sa*(d-dr*2.6),dr*.35)}}
+ // Мелкая пыль брызг от высоких частот (тарелки, хэты).
+ function speckle(x,y,h){const k=h*chaos()*6;let n=k|0;if(R()<k-n)n++;for(let i=0;i<n;i++){const a=R()*6.283,d=15+R()*80;blob(x+Math.cos(a)*d,y+Math.sin(a)*d,.6+R()*1.2)}}
+ function step(dt,a,first){
+  const ch=chaos(),push=+$('bk-push').value,ox=piv.x+P.x,oy=piv.y+P.y,
+   kx=W0*W0,ky=(W0*(1.045+ch*a.mid*.7))**2,c=.07+Math.max(0,.35-a.loud)*.7;
+  if(first&&a.beat){const sp=Math.hypot(P.vx,P.vy)||1,imp=a.beat*(.08+.3*push)*(1+ch*.8)*Math.max(sp,160),
+   rot=(R()-.5)*ch*a.beat*2.4,ux=P.vx/sp,uy=P.vy/sp,cr=Math.cos(rot),sr=Math.sin(rot);P.vx+=(ux*cr-uy*sr)*imp;P.vy+=(ux*sr+uy*cr)*imp}
+  if(first&&a.hit){const g=R()*6.283,m=a.hit*ch*280;P.vx+=Math.cos(g)*m;P.vy+=Math.sin(g)*m}
+  if(first&&a.drop){pivT={x:CW*(.3+R()*.4),y:CH*(.3+R()*.4)};P.vx*=1+ch*.8;P.vy*=1+ch*.8}
+  piv.x+=(pivT.x-piv.x)*Math.min(1,dt*1.5);piv.y+=(pivT.y-piv.y)*Math.min(1,dt*1.5);
+  P.vx+=(-kx*P.x-c*P.vx)*dt;P.vy+=(-ky*P.y-c*P.vy)*dt;
+  // Мягкие края: у границы холста ведро плавно отталкивается, а не бьётся (без прямых линий вдоль края).
+  const bx=piv.x+P.x,by=piv.y+P.y,M=90,K=60;
+  if(bx<M)P.vx+=(M-bx)*K*dt;else if(bx>CW-M)P.vx-=(bx-CW+M)*K*dt;
+  if(by<M)P.vy+=(M-by)*K*dt;else if(by>CH-M)P.vy-=(by-CH+M)*K*dt;
+  const sp=Math.hypot(P.vx,P.vy);if(sp>1700){P.vx*=1700/sp;P.vy*=1700/sp}
+  P.x+=P.vx*dt;P.y+=P.vy*dt;
+  let x=piv.x+P.x,y=piv.y+P.y;
+  if(x<12||x>CW-12){x=Math.max(12,Math.min(CW-12,x));P.x=x-piv.x;P.vx*=-.2}if(y<12||y>CH-12){y=Math.max(12,Math.min(CH-12,y));P.y=y-piv.y;P.vy*=-.2}
+  const flow=(+$('bk-flow').value)*(.15+a.loud*1.1),wob=.8+.35*Math.sin(lt*.0031)+.15*Math.sin(lt*.0117),
+   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900);
+  if(r>.6){const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/(r*.5)));
+   for(let i=1;i<=n;i++)blob(ox+dx*i/n,oy+dy*i/n,r*(.85+R()*.3))}
+  if(!first)return;
+  if(a.beat)splash(x,y,a.beat,r);
+  if(a.drop)splash(x,y,1,r*1.5,true);
+  if(a.hit&&ch>.2)splash(x,y,a.hit*ch*.45,r*.6);
+  speckle(x,y,a.high)}
+ function onDrop(){const cs=$('bk-cyc').checked&&RC&&RC.length>1?RC:[col];ci=(ci+1)%cs.length;cur=cs[ci];flash=1.6}
+ function onBeat(b){beatN++;flash=1;const bt=$('bk-beat');bt.classList.add('on');setTimeout(()=>bt.classList.remove('on'),90);
+  const cs=$('bk-cyc').checked&&RC&&RC.length>1?RC:[col];if(cs.length>1&&(b>.6||beatN%4===0)){ci=(ci+1)%cs.length}cur=cs[ci%cs.length]}
+ function drawBucket(){px.clearRect(0,0,CW,CH);if(!run)return;const x=piv.x+P.x,y=piv.y+P.y;
+  px.strokeStyle='rgba(40,30,50,.35)';px.lineWidth=2;px.setLineDash([6,6]);px.beginPath();px.moveTo(piv.x,piv.y);px.lineTo(x,y);px.stroke();px.setLineDash([]);
+  px.fillStyle='rgba(40,30,50,.5)';px.beginPath();px.arc(piv.x,piv.y,4,0,7);px.fill();
+  px.fillStyle=cur;px.strokeStyle='rgba(30,22,40,.85)';px.lineWidth=3;px.beginPath();px.arc(x,y,13+flash*5,0,7);px.fill();px.stroke();
+  px.strokeStyle='rgba(255,255,255,.7)';px.lineWidth=2;px.beginPath();px.arc(x,y,7+flash*3,3.6,5.2);px.stroke();flash*=.82}
+ function loop(t){if(!run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;const a=analyse(t);
+  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat)onBeat(a.beat);if(a.drop)onDrop();if(AN&&window.KT)KT.react(a);
+  const ts=Math.max(-.35,Math.min(.35,a.cent*chaos()*4));shade+=(ts-shade)*.08;
+  wet(true);for(let i=0;i<4;i++)step(dt/4,a,i===0);wet(false);drawBucket();raf=requestAnimationFrame(loop)}
+ async function go(){if(run){run=false;cancelAnimationFrame(raf);drawBucket();$('bk-go').textContent='Запустить ведро';st('Ведро остановлено. «Отменить» уберёт весь разлив.');return}
+  // Если звук ещё не подключён, сначала предлагаем подключить его (тот же клик, браузер разрешит окно выбора).
+  if(!AN)await listen();
+  snap();reset();cur=col;ci=0;run=true;lt=performance.now();metro=lt;$('bk-go').textContent='Остановить ведро';
+  if(AN)st('Слушаю звук компьютера, ведро качается под биты.');raf=requestAnimationFrame(loop)}
+ $('bk-listen').onclick=()=>listen();$('bk-go').onclick=go;
+ $('bk-file-btn').onclick=()=>$('bk-file').click();$('bk-file').onchange=e=>{playFile(e.target.files[0]);e.target.value=''};
+ $('bk-listen').textContent=LBL[MODE];
+ if(MODE==='mic')st('Ведро с краской на верёвке. Музыка: «Слушать микрофоном» (поднеси к динамику) или «Свой трек» (аудиофайл с телефона).');
+ // Цвет, выбранный в палитре во время работы ведра, попадает в него сразу (он первый в списке последних цветов).
+ function pick(c){if(!run)return;ci=0;cur=c;flash=1}
+ return{cols,pick,listening:()=>!!AN}})();
+BK.cols();
+
+// ===== Котик: мурлычет иногда и по клику, реагирует на музыку из захвата ведра =====
+var KT=(function(){
+ const el=document.querySelector('.kitten'),pet=el.querySelector('.pet'),tail=el.querySelector('.tail');
+ let side=0,purrT=0,bopT=0,wowT=0,ac=null,quietSince=performance.now(),musicOn=false,lastTail=0;
+ // Звук мурлыканья: низкий шум, пульсирующий ~24 раза в секунду, с «вдохом» и «выдохом».
+ // Пока ведро слушает звук компьютера, вслух не мурлычет: иначе мурлыканье попадёт в захват и собьёт биты.
+ function sound(ms){
+  if(!$('kt-snd').checked||BK.listening())return;
+  try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}
+  const len=ms/1000,sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*len),sr),d=b.getChannelData(0);
+  // Мягкий вариант: «бурый» шум (сам по себе низкий и тёплый), плавная пульсация 21 Гц без щелчков, плавное дыхание.
+  let br=0;
+  for(let i=0;i<d.length;i++){const s=i/sr,ph=(s%1.6)/1.6,breath=.35+.65*Math.pow(Math.sin(Math.PI*ph),2)*(s%3.2<1.6?1:.8),pulse=.55+.45*Math.sin(2*Math.PI*21*s);
+   br=(br+.02*(Math.random()*2-1))/1.02;d[i]=br*3.2*pulse*breath}
+  const t=ac.currentTime,src=ac.createBufferSource(),f=ac.createBiquadFilter(),f2=ac.createBiquadFilter(),g=ac.createGain();
+  src.buffer=b;f.type='lowpass';f.frequency.value=200;f.Q.value=.3;f2.type='highpass';f2.frequency.value=35;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.22,t+.5);g.gain.setValueAtTime(.22,t+Math.max(.6,len-.6));g.gain.linearRampToValueAtTime(0,t+len);
+  src.connect(f);f.connect(f2);f2.connect(g);g.connect(ac.destination);src.start(t)}
+ function purr(ms){ms=ms||2600;el.classList.add('purring');clearTimeout(purrT);purrT=setTimeout(()=>el.classList.remove('purring'),ms);sound(ms)}
+ pet.addEventListener('click',()=>purr(2600));
+ // Иногда мурлычет сам: раз в 25–60 секунд.
+ (function idle(){setTimeout(()=>{if(!document.hidden&&!el.classList.contains('wow'))purr(2000+Math.random()*1500);idle()},25000+Math.random()*35000)})();
+ function react(a){const now=performance.now();
+  if(a.beat){side^=1;el.classList.remove('bopL','bopR');el.classList.add(side?'bopL':'bopR');clearTimeout(bopT);bopT=setTimeout(()=>el.classList.remove('bopL','bopR'),140+a.beat*90)}
+  if(a.drop){el.classList.add('wow');clearTimeout(wowT);wowT=setTimeout(()=>el.classList.remove('wow'),420)}
+  if(a.loud>.04){quietSince=now;if(!musicOn){musicOn=true;el.classList.add('music');el.classList.remove('sleepy')}}
+  else{if(musicOn&&now-quietSince>4000){musicOn=false;el.classList.remove('music')}if(now-quietSince>20000)el.classList.add('sleepy')}
+  if(now-lastTail>250){lastTail=now;tail.style.animationDuration=(musicOn?Math.max(.45,2.2-a.loud*2.4):3.2)+'s'}
+  if(musicOn&&a.loud<.3&&!a.beat&&Math.random()<.0008)purr(2200)}
+ function stop(){el.classList.remove('music','sleepy','bopL','bopR');tail.style.animationDuration='';quietSince=performance.now()}
+
+ // --- Фразы поддержки ---
+ const sayEl=$('kt-say'),pk=a=>a[Math.random()*a.length|0];let sayT=0,lastCare=-1;
+ const CARE=['Сделай глубокий вдох… и медленный выдох. Мрр.','Любые чувства нормальные. Даже непонятные.','Не нужно всё успевать. Отдых — тоже дело.',
+  'Я рядом. Мрр.','Опусти плечи, расслабь челюсть. Вот так.','Попей воды, пожалуйста. Котик проследит.','Маленький шаг — тоже шаг.',
+  'Твои чувства важны.','Здорово, что ты рисуешь то, что чувствуешь.','Сегодня можно быть к себе помягче.','Потянись, как котик. Мяу!',
+  'Можно просто посидеть и послушать музыку. Это тоже забота о себе.','Если тяжело, расскажи кому-нибудь близкому. С этим не нужно справляться в одиночку.',
+  'Ты справляешься лучше, чем кажется.','Хорошо, что ты здесь.'];
+ const EMO_SAY={'Радость':['Ура! Пусть радости будет больше.','Запомни это чувство, оно твоё.'],'Грусть':['Грустить нормально. Я посижу рядом.','Обнимашки через экран. Мрр.'],
+  'Злость':['Злость говорит, что что-то для тебя важно.','Выплесни её на холст. Холст выдержит.'],'Спокойствие':['Как хорошо… Давай побудем в этом.','Тихо и тепло. Мрр.'],
+  'Тревога':['Давай подышим: вдох на 4, пауза на 4, выдох на 4.','Прямо сейчас ты в безопасности. Я рядом.'],'Любовь':['Как тепло! Мрр-мрр.','Любовь — это прекрасно. И к себе тоже.'],
+  'Усталость':['Отдых — это не лень. Можно отдохнуть.','Может, чаю и плед?']};
+ function say(t,ms){sayEl.textContent=t;const r=el.getBoundingClientRect();sayEl.classList.toggle('left',r.left+r.width/2>innerWidth*.55);
+  sayEl.classList.add('on');clearTimeout(sayT);sayT=setTimeout(()=>sayEl.classList.remove('on'),ms||6000)}
+ function care(){let i;do{i=Math.random()*CARE.length|0}while(i===lastCare&&CARE.length>1);lastCare=i;say(CARE[i])}
+ (function careLoop(first){setTimeout(()=>{if(!document.hidden&&!sayEl.classList.contains('on')&&!busy)care();careLoop()},first?20000+Math.random()*15000:50000+Math.random()*60000)})(true);
+ pet.addEventListener('click',()=>{if(Math.random()<.35&&!busy)setTimeout(care,600)});
+
+ // --- Миска и прогулки ---
+ // Котик сам ходит к миске раз в 1,5–2,5 минуты. Еды хватает на два раза; клик по миске насыпает корм, и котик сразу идёт есть.
+ const bowl=$('bowl'),wait=ms=>new Promise(r=>setTimeout(r,ms));let pos=0,busy=false;
+ function walkTo(x){return new Promise(res=>{const d=Math.abs(x-pos);if(d<4){res();return}const dur=d/150;
+  el.style.transition='transform '+dur+'s linear';el.classList.add('walking');requestAnimationFrame(()=>{el.style.transform='translateX('+x+'px)'});pos=x;
+  setTimeout(()=>{el.classList.remove('walking');res()},dur*1000+40)})}
+ function bowlX(){const b=bowl.getBoundingClientRect(),home=el.getBoundingClientRect().left-pos;return Math.max(0,b.left+b.width*.15-el.offsetWidth/2-home)}
+ const hasFood=()=>bowl.classList.contains('full')||bowl.classList.contains('half');
+ async function eat(){el.classList.add('eating');say(pk(['Ням-ням…','Хрум-хрум!','Вкусно!']),2500);await wait(3200);
+  if(bowl.classList.contains('full')){bowl.classList.remove('full');bowl.classList.add('half')}else bowl.classList.remove('half');
+  el.classList.remove('eating');say(pk(['Спасибо! Теперь ты тоже не забудь поесть.','Мрр, спасибо за заботу!','Сытый котик — счастливый котик.']),4500);purr(2400);await wait(2800)}
+ async function goEat(){if(busy)return;busy=true;sayEl.classList.remove('on');await walkTo(bowlX());
+  if(hasFood())await eat();
+  else{say('Миска пустая… Насыпь корм, пожалуйста: нажми на миску.',7000);for(let i=0;i<14&&!hasFood();i++)await wait(500);
+   if(hasFood())await eat();else{say('Ладно, потом поем. Мяу.',3000);await wait(1500)}}
+  await walkTo(0);busy=false}
+ bowl.addEventListener('click',()=>{const was=hasFood();bowl.classList.remove('half');bowl.classList.add('full');
+  if(!busy){if(!was||Math.random()<.6)setTimeout(goEat,500);else say('Ой, корм! Спасибо, попозже поем.',3500)}});
+ (function hungry(first){setTimeout(()=>{if(!document.hidden)goEat();hungry()},first?45000+Math.random()*30000:90000+Math.random()*60000)})(true);
+ addEventListener('resize',()=>{if(!busy&&pos){pos=0;el.style.transition='none';el.style.transform=''}});
+
+ return{react,purr,stop,say,care,emo:n=>{const a=EMO_SAY[n];if(a&&!busy)say(pk(a))},goEat}})();
+// Котик откликается на выбор эмоции и на сохранение записи.
+(function(){const se=setEmo;setEmo=function(e){se(e);KT.emo(e[0])};
+ const sv=$('save').onclick;$('save').onclick=function(){sv.call(this);if($('msg').textContent==='Сохранено.')KT.say('Записано. Спасибо, что делишься чувствами. Мрр.')}})();
+</script>
+</body>
+</html>
