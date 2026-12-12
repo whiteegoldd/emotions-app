@@ -4,7 +4,8 @@
 
 ## Публикация
 Сайт: https://whiteegoldd.github.io/emotions-app/ (GitHub Pages из ветки `main`, корень репозитория whiteegoldd/emotions-app).
-Обновить: закоммитить и `git push`, Pages пересобирается сам за минуту. git и gh стоят в `C:\Program Files\Git\cmd` и `C:\Program Files\GitHub CLI` (могут не быть в PATH старых терминалов).
+Обновить: `powershell -ExecutionPolicy Bypass -File publish.ps1 "что поменялось"`. Скрипт ставит новую версию в `const APP_VER` (index.html) и в `version.json`, коммитит и пушит; Pages пересобирается за минуту. Не публиковать простым `git push` без скрипта, иначе автообновление не узнает о новой версии.
+Автообновление (модуль в конце скрипта): при открытии и при возвращении в приложение (не чаще раза в минуту) читает `version.json` без кэша; если версия другая и рисунок пустой, перезагружает на `?v=<версия>` (обход кэша GitHub, max-age 10 мин), иначе показывает плашку «Обновить». Защита от цикла через `sessionStorage` `emo-upd-try`. При `APP_VER='dev'` и на `file://` выключено. git и gh стоят в `C:\Program Files\Git\cmd` и `C:\Program Files\GitHub CLI` (могут не быть в PATH старых терминалов).
 
 ## Запуск
 Открыть `index.html` в браузере, либо `npx serve .` / `python -m http.server`.

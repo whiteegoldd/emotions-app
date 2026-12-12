@@ -283,6 +283,9 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
  .acts{justify-content:flex-start}
 }
 @media (pointer:coarse){[data-tip]::after{display:none}}
+/* Плашка обновления */
+.upd{position:fixed;left:50%;transform:translateX(-50%);top:max(10px,env(safe-area-inset-top));z-index:60;display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;width:max-content;max-width:calc(100vw - 24px);background:#fff6fb;color:#3a2638;font:600 14px Onest,sans-serif;padding:10px 14px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.upd .b{min-height:40px}.upd .linkbtn{color:#a0406e}
 /* Мини-котик (копия большого) */
 .kitten.mini{display:none}
 @media (max-width:640px),(max-height:500px){
@@ -925,6 +928,30 @@ var KT=(function(){
 
  // Первый запуск
  if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
+})();
+
+/* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
+   APP_VER и version.json меняет publish.ps1 при каждой публикации. */
+const APP_VER='20261212-041951';
+(()=>{
+ if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
+ const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
+ const bar=document.createElement('div');bar.className='upd';bar.setAttribute('role','status');bar.hidden=true;document.body.appendChild(bar);
+ function note(html,btn){bar.innerHTML='';const s=document.createElement('span');s.textContent=html;bar.appendChild(s);
+  if(btn){const b=document.createElement('button');b.className='b main';b.textContent='Обновить';b.onclick=()=>go(btn);bar.appendChild(b)}
+  const x=document.createElement('button');x.className='linkbtn';x.textContent=btn?'Позже':'Ок';x.onclick=()=>bar.hidden=true;bar.appendChild(x);bar.hidden=false}
+ // Новый адрес (?v=…) обходит кэш браузера и GitHub, иначе может открыться та же старая страница
+ function go(v){SS.set('emo-upd-try',v);SS.set('emo-upd-done','1');location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
+ const busy=()=>{try{return !blank()||$('note').value.trim()||stickers.length}catch(e){return true}};
+ async function check(){
+  try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=String((await r.json()).v||'');
+   if(!v||v===APP_VER)return;
+   if(SS.get('emo-upd-try')===v)return; // уже пробовали эту версию: сайт ещё отдаёт старую страницу, не зацикливаемся
+   if(busy())note('Вышла новая версия. Сохрани рисунок, потом обнови.',v);else go(v)}catch(e){}}
+ if(SS.get('emo-upd-done')&&SS.get('emo-upd-try')===APP_VER){SS.set('emo-upd-done','');setTimeout(()=>note('Приложение обновлено. Мрр.'),600);setTimeout(()=>bar.hidden=true,5000)}
+ check();
+ let last=Date.now();
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000){last=Date.now();check()}});
 })();
 
 /* ---------- Мини-котик: на телефоне сидит на нижней панели, пока большой котик за краем экрана ---------- */
