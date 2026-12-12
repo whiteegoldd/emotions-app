@@ -23,7 +23,7 @@
 :root:not([data-theme="light"]){}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#11101e;--panel:rgba(32,26,48,.72);--ink:#f4ebf1;--mute:#b6a9bd;--line:rgba(255,255,255,.18);--paper:#f6efec;--acc:#e8a0c0}}
 :root[data-theme="dark"]{--bg:#11101e;--panel:rgba(32,26,48,.72);--ink:#f4ebf1;--mute:#b6a9bd;--line:rgba(255,255,255,.18);--paper:#f6efec;--acc:#e8a0c0}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);background:#080a1a}
 *{box-sizing:border-box}
 body{margin:0;background:linear-gradient(180deg,#080a1a 0%,#14122b 45%,#2a1832 80%,#3a1e3a 100%) fixed;color:var(--ink);font:400 16px/1.5 Onest,system-ui,sans-serif}
 main{max-width:1260px;margin:0 auto;padding:20px 16px 200px;position:relative;z-index:1}
@@ -125,7 +125,6 @@ body.fs .kitten.away .kbox svg{translate:none}
  .kitten.walking .kbox{animation:catbob .8s ease-in-out infinite}
  .kitten.walking .shead{animation:headbob .8s ease-in-out infinite}
  .kitten.walking .ts{animation:tailwave 1.2s ease-in-out infinite;animation-delay:calc(var(--i) * .14s - 1.2s)}
-}
 }
 /* Облачко с фразами котика */
 .say{position:absolute;left:46%;bottom:86%;width:max-content;max-width:min(270px,62vw);background:#fff6fb;color:#4a3248;border:2px solid #e8a0c0;border-radius:16px;padding:8px 12px;font:600 14px/1.35 Onest,sans-serif;box-shadow:0 6px 20px rgba(0,0,0,.28);opacity:0;transform:translateY(6px);transition:opacity .3s,transform .3s;pointer-events:none;z-index:1}
@@ -369,7 +368,8 @@ body.fs .sw,body.fs #cc{width:34px;height:34px}
 body.fs .fs-btn{background:rgba(255,255,255,.9)}
 /* Котик и миска поверх холста */
 body.fs .kitten:not(.mini){position:fixed;left:max(2px,env(safe-area-inset-left));bottom:max(0px,env(safe-area-inset-bottom));width:84px;z-index:6}
-body.fs .bowl{position:fixed;right:max(8px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:54px;min-height:0;z-index:6}
+/* В полном экране миска рядом с котиком, чтобы он не шёл через весь экран */
+body.fs .bowl{position:fixed;right:auto;left:calc(max(2px,env(safe-area-inset-left)) + 150px);bottom:max(6px,env(safe-area-inset-bottom));width:54px;min-height:0;z-index:6}
 body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 /* Телефон вертикально: холст во всю ширину, палитра снизу, подсказка повернуть */
 @media (orientation:portrait){
@@ -1142,7 +1142,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-052349';
+const APP_VER='20261212-052945';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -1157,11 +1157,14 @@ const APP_VER='20261212-052349';
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=String((await r.json()).v||'');
    if(!v||v===APP_VER)return;
    if(SS.get('emo-upd-try')===v)return; // уже пробовали эту версию: сайт ещё отдаёт старую страницу, не зацикливаемся
-   if(busy())note('Вышла новая версия. Сохрани рисунок, потом обнови.',v);else go(v)}catch(e){}}
+   // Сразу после открытия можно перезагрузить; если человек уже пользуется страницей, не мигаем у него на глазах:
+   // обновимся тихо, когда вкладка уйдёт в фон (или покажем плашку, если есть несохранённый рисунок)
+   if(busy())note('Вышла новая версия. Сохрани рисунок, потом обнови.',v);else if(Date.now()-t0<4000&&document.visibilityState==='visible')go(v);else pending=v}catch(e){}}
+ let pending='';const t0=Date.now();
  if(SS.get('emo-upd-done')&&SS.get('emo-upd-try')===APP_VER){SS.set('emo-upd-done','');setTimeout(()=>note('Приложение обновлено. Мрр.'),600);setTimeout(()=>bar.hidden=true,5000)}
  check();
  let last=Date.now();
- document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-last>60000){last=Date.now();check()}});
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(pending&&!busy())go(pending);return}if(Date.now()-last>60000){last=Date.now();check()}});
 })();
 
 /* ---------- Мини-котик: на телефоне сидит на нижней панели, пока большой котик за краем экрана ---------- */
