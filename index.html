@@ -980,9 +980,14 @@ var KT=(function(){
  else if(!LS.get('emo-mur-seen'))setTimeout(()=>{if(set.hidden&&tour.hidden)showMur()},2500); // тем, кто прошёл знакомство раньше, заметку показываем один раз
 })();
 
+/* ---------- Офлайн: sw.js кэширует страницу, иконку и шрифт; на file:// не нужен и не работает ---------- */
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))
+ addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Интернет пропал, но я тут. Рисовать и сохранять можно. Мрр.')});
+
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-043208';
+const APP_VER='20261212-043443';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
