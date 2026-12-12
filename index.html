@@ -194,7 +194,7 @@ button:disabled{opacity:.42;cursor:not-allowed}
 .mur-ic{font-size:44px;line-height:1}
 .set-chk{display:flex;align-items:center;gap:10px;justify-content:center;min-height:44px;margin-top:6px;color:var(--mute);font-size:14px;cursor:pointer}
 .set-chk input{width:20px;height:20px}
-.dlg .mur-link{display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;min-height:48px;margin-bottom:8px;box-sizing:border-box}
+.dlg .mur-link{background:var(--acc);color:#2a1630;border-radius:12px;font:700 16px Onest,sans-serif;display:flex;align-items:center;justify-content:center;text-decoration:none;width:100%;min-height:48px;margin-bottom:8px;box-sizing:border-box}
 .dlg .mur-link:not([hidden])+#mur-ok{background:var(--panel);color:var(--ink)}
 .onb-cat{width:92px;height:auto;display:block;margin:0 auto}
 .linkbtn{background:none;border:0;color:var(--acc);font:600 15px Onest,sans-serif;padding:10px;cursor:pointer;min-height:44px}
@@ -888,7 +888,7 @@ var KT=(function(){
   showMur(()=>{say(name?'Приятно познакомиться, '+name+'. Мрр.':'Приятно познакомиться. Мрр.');startTour()})}
 
  // Заметка о приложении Mur. Ссылку вписать в MUR_URL, когда она будет; без неё кнопки «Открыть» нет.
- const MUR_URL='';
+ const MUR_URL='https://catmur.pages.dev/';
  const mur=$('mur');let murThen=null;
  if(MUR_URL){$('mur-open').href=MUR_URL;$('mur-open').hidden=false}
  function showMur(then){murThen=then||null;openDlg(mur,$('mur-ok'))}
@@ -971,7 +971,7 @@ var KT=(function(){
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-042552';
+const APP_VER='20261212-042952';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
