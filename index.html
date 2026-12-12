@@ -403,7 +403,14 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 .upd .b{min-height:40px}.upd .linkbtn{color:#a0406e}
 /* Мини-котик (копия большого) */
 .kitten.mini{display:none}
+/* Компьютер: маленький котик в левом нижнем углу, пока большой за краем экрана. Нажатия проходят сквозь него на холст */
+.kitten.mini.show{display:block;position:fixed;left:max(8px,env(safe-area-inset-left));right:auto;bottom:6px;width:96px;z-index:21;transform:none;pointer-events:none}
+.kitten.mini.show *{pointer-events:none!important}
+.kitten.mini .say{bottom:calc(100% - 8px);left:44px;right:auto;max-width:min(260px,calc(100vw - 70px))}
+.kitten.mini .say::after{left:14px;right:auto}
+.kitten.mini .bubble{display:none}
 @media (max-width:640px),(max-height:500px){
+ .kitten.mini.show *{pointer-events:auto!important}
  .kitten.mini.show{display:block;position:fixed;left:max(6px,env(safe-area-inset-left));right:auto;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:70px;z-index:21;transform:none}
  .kitten.mini .say{bottom:calc(100% - 6px);left:30px;right:auto;max-width:min(240px,calc(100vw - 60px))}
  .kitten.mini .say::after{left:14px;right:auto}
@@ -1165,7 +1172,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261212-054541';
+const APP_VER='20261212-054727';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -1190,7 +1197,7 @@ const APP_VER='20261212-054541';
  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(pending&&!busy())go(pending);return}if(Date.now()-last>60000){last=Date.now();check()}});
 })();
 
-/* ---------- Мини-котик: на телефоне сидит на нижней панели, пока большой котик за краем экрана ---------- */
+/* ---------- Мини-котик: пока большой котик за краем экрана, сидит на нижней панели (телефон) или в левом нижнем углу (компьютер) ---------- */
 (()=>{
  const big=document.querySelector('.kitten'),bigSay=$('kt-say');
  const mini=big.cloneNode(true);
@@ -1208,9 +1215,9 @@ const APP_VER='20261212-054541';
  new MutationObserver(syncSay).observe(bigSay,{attributes:true,childList:true,characterData:true,subtree:true});
  // Нажатие на мини-котика = нажатие на большого (мурлычет)
  mini.querySelector('.pet').addEventListener('click',()=>big.querySelector('.pet').dispatchEvent(new MouseEvent('click',{bubbles:true})));
- // Виден, только когда есть нижняя панель (телефон) и большой котик не на экране
+ // Виден, когда большой котик не на экране (на вкладке «Рисовать»; в полном экране свой котик поверх холста)
  const phone=matchMedia('(max-width:640px),(max-height:500px)');let bigOn=true,vis=false;
- const upd=()=>{vis=phone.matches&&!bigOn&&$('v-draw').hidden===false;sync()};
+ const upd=()=>{vis=!bigOn&&$('v-draw').hidden===false;sync()};
  new IntersectionObserver(es=>{bigOn=es[es.length-1].isIntersecting;upd()},{threshold:.35}).observe(big.querySelector('.kbox'));
  phone.addEventListener?phone.addEventListener('change',upd):phone.addListener(upd);
  $('t-draw').addEventListener('click',()=>setTimeout(upd));$('t-gal').addEventListener('click',()=>setTimeout(upd));
