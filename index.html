@@ -283,6 +283,16 @@ main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
  .acts{justify-content:flex-start}
 }
 @media (pointer:coarse){[data-tip]::after{display:none}}
+/* Мини-котик (копия большого) */
+.kitten.mini{display:none}
+@media (max-width:640px),(max-height:500px){
+ .kitten.mini.show{display:block;position:fixed;left:max(6px,env(safe-area-inset-left));right:auto;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:70px;z-index:21;transform:none}
+ .kitten.mini .say{bottom:calc(100% - 6px);left:30px;right:auto;max-width:min(240px,calc(100vw - 60px))}
+ .kitten.mini .say::after{left:14px;right:auto}
+ .kitten.mini .bubble{display:none}
+}
+@media (prefers-reduced-motion:no-preference){.kitten.mini.show .kbox{animation:miniIn .35s ease-out}}
+@keyframes miniIn{from{transform:translateY(40px);opacity:0}}
 .toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:#fff6fb;color:#3a2638;font:600 14px Onest,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.toast,.say{transition:none}}
@@ -915,6 +925,33 @@ var KT=(function(){
 
  // Первый запуск
  if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
+})();
+
+/* ---------- Мини-котик: на телефоне сидит на нижней панели, пока большой котик за краем экрана ---------- */
+(()=>{
+ const big=document.querySelector('.kitten'),bigSay=$('kt-say');
+ const mini=big.cloneNode(true);
+ mini.classList.add('mini');mini.removeAttribute('style');mini.setAttribute('aria-hidden','true');
+ mini.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));
+ const say=mini.querySelector('.say');say.removeAttribute('role');say.removeAttribute('aria-live');
+ const tail=mini.querySelector('.tail'),bigTail=big.querySelector('.tail');
+ document.body.appendChild(mini);
+ // Классы реакций копируются с большого котика; ходьба и еда остаются только у большого
+ const SKIP=new Set(['walking','eating','mini']);
+ const sync=()=>{mini.className='kitten mini'+(vis?' show':'')+[...big.classList].filter(c=>c!=='kitten'&&!SKIP.has(c)).map(c=>' '+c).join('');if(tail&&bigTail)tail.style.animationDuration=bigTail.style.animationDuration};
+ const syncSay=()=>{say.textContent=bigSay.textContent;say.className=bigSay.className.replace(/\bleft\b/,'')};
+ new MutationObserver(sync).observe(big,{attributes:true,attributeFilter:['class']});
+ if(bigTail)new MutationObserver(sync).observe(bigTail,{attributes:true,attributeFilter:['style']});
+ new MutationObserver(syncSay).observe(bigSay,{attributes:true,childList:true,characterData:true,subtree:true});
+ // Нажатие на мини-котика = нажатие на большого (мурлычет)
+ mini.querySelector('.pet').addEventListener('click',()=>big.querySelector('.pet').dispatchEvent(new MouseEvent('click',{bubbles:true})));
+ // Виден, только когда есть нижняя панель (телефон) и большой котик не на экране
+ const phone=matchMedia('(max-width:640px),(max-height:500px)');let bigOn=true,vis=false;
+ const upd=()=>{vis=phone.matches&&!bigOn&&$('v-draw').hidden===false;sync()};
+ new IntersectionObserver(es=>{bigOn=es[es.length-1].isIntersecting;upd()},{threshold:.35}).observe(big.querySelector('.kbox'));
+ phone.addEventListener?phone.addEventListener('change',upd):phone.addListener(upd);
+ $('t-draw').addEventListener('click',()=>setTimeout(upd));$('t-gal').addEventListener('click',()=>setTimeout(upd));
+ upd();syncSay();
 })();
 </script>
 </body>
