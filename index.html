@@ -32,14 +32,16 @@ h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
 .kitten{position:fixed;left:6px;bottom:env(safe-area-inset-bottom,0px);width:clamp(150px,34vw,230px);z-index:2;pointer-events:none}
 .kitten svg{display:block;width:100%;height:auto;overflow:visible}
 .ground{position:fixed;left:0;right:0;bottom:0;height:clamp(135px,24vw,280px);z-index:0;pointer-events:none}
-.ground svg{display:block;width:100%;height:100%;filter:drop-shadow(0 -8px 28px rgba(240,150,190,.22))}
-@media (prefers-reduced-motion:no-preference){
+.ground svg{display:block;width:100%;height:100%}
+/* Мягкое свечение над облаками градиентом: CSS-фильтр drop-shadow на iOS обрезался прямоугольником */
+.ground::before{content:"";position:absolute;left:0;right:0;bottom:30%;height:70%;background:radial-gradient(120% 100% at 50% 100%,rgba(240,150,190,.22),rgba(240,150,190,0) 70%);pointer-events:none}@media (prefers-reduced-motion:no-preference){
 .drift{animation:drift 38s ease-in-out infinite alternate}.drift2{animation:drift 52s ease-in-out infinite alternate-reverse}
 .kc{animation:bob 6s ease-in-out infinite}
 .tail{transform-box:fill-box;transform-origin:0 100%;animation:wag 3.2s ease-in-out infinite}
 .eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}}
 /* Котик: голова качается на битах, мурлычет (дрожь, зажмуренные глаза, «мрр…»), подпрыгивает на дропах, засыпает в тишине */
-.kitten .pet{pointer-events:auto;cursor:pointer}
+.kitten .pet{pointer-events:auto;cursor:pointer;-webkit-tap-highlight-color:transparent;outline:none}
+.kitten,.kitten *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;user-select:none}
 .kitten svg{transition:transform .18s ease-out}
 .kitten .head{transform-box:fill-box;transform-origin:50% 85%;transition:transform .12s ease-out}
 .kitten .happy,.kitten .bubble,.kitten .note{opacity:0;transition:opacity .25s}
@@ -57,7 +59,7 @@ h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
 .kitten.music .note{animation:note 1.6s ease-in-out infinite}.kitten.music .n2{animation-delay:.8s}}
 @keyframes purr{50%{transform:translate(.7px,-.5px)}}
 /* Миска и прогулки котика */
-.bowl{position:fixed;right:clamp(16px,10vw,160px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:clamp(70px,8vw,105px);z-index:3;background:none;border:0;padding:0;cursor:pointer}
+.bowl{position:fixed;right:clamp(16px,10vw,160px);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:clamp(70px,8vw,105px);z-index:3;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .bowl svg{display:block;width:100%;height:auto;overflow:visible;transition:transform .2s}
 .bowl:hover svg{transform:translateY(-3px)}
 .bowl:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:12px}
@@ -75,26 +77,7 @@ h1{text-shadow:0 0 24px rgba(232,146,200,.35)}
 .say.left{left:auto;right:46%}.say.left::after{left:auto;right:18px}
 .say.on{opacity:1;transform:none}
 #bk-player audio{display:block;width:100%;margin:0 0 8px}
-/* Телефон: крупнее кнопки и цвета под палец, котик и миска меньше, снизу запас, чтобы облака не закрывали кнопки */
-@media (max-width:640px){
- /* Котик, миска и облака стоят внизу страницы, а не висят поверх кнопок при прокрутке */
- body{position:relative;min-height:100vh;min-height:100dvh}
- .kitten,.bowl,.ground{position:absolute}
- main{padding:12px 12px 190px}
- h1{margin:4px 0 12px}
- .tab{padding:10px 12px}
- .emo{padding:8px 12px 8px 9px;font-size:14px}
- button.b,.seg button{padding:10px 13px;font-size:15px;min-height:42px}
- .pal{gap:8px}.sw,#cc{width:32px;height:32px}
- .tools{gap:8px}
- .tools label{flex:1 1 100%}.tools label input[type=range]{flex:1}
- #bk-st{flex:1 1 100%}
- .bk-sl,#sl{grid-template-columns:1fr}
- .kitten{width:clamp(96px,30vw,150px)}
- .bowl{width:58px;right:12px}
- .say{font-size:13px;max-width:min(230px,70vw)}
- .stage{border-radius:12px}
-}
+
 @keyframes note{0%{transform:translateY(6px)}50%{transform:translateY(-6px) rotate(8deg)}100%{transform:translateY(6px)}}
 @keyframes drift{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
 @keyframes bob{50%{transform:translateY(-4px)}}
@@ -164,14 +147,150 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .seg button{border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:600 14px Onest,sans-serif;padding:8px 14px;cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
 [hidden]{display:none!important}
+html,body{overflow-x:hidden}@supports (overflow:clip){html,body{overflow-x:clip}}
+/* ---------- Иерархия: шаги, подзаголовок, панель инструментов ---------- */
+#hello{overflow-wrap:anywhere}
+.lead{color:var(--mute);margin:-8px 0 18px;font-size:15px}
+h2.step{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:700;margin:22px 0 10px;color:var(--ink)}
+h2.step span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#2a1630;font-size:14px;font-weight:800;flex:none}
+#v-draw>h2.step:first-of-type{margin-top:4px}
+.tabs{align-items:center}
+.iconbtn{margin-left:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.iconbtn svg{width:22px;height:22px}
+.toolbar{display:grid;grid-template-columns:1fr auto;gap:10px 16px;align-items:center}
+.toolbar .seg{grid-column:1/-1}
+.tool-hint{grid-column:1/-1;margin:-2px 0 0;min-height:1.4em}
+.toolbar .size{min-width:200px}.toolbar .size input{flex:1}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.seg button{display:inline-flex;align-items:center;gap:6px}
+.seg button .ic{font-size:16px;line-height:1}
+.seg button kbd{font:600 11px Onest,sans-serif;color:var(--mute);border:1px solid var(--line);border-radius:5px;padding:0 4px;margin-left:2px}
+.seg button[aria-pressed="true"] kbd{color:var(--bg);border-color:rgba(0,0,0,.25)}
+button.b:hover:not(:disabled),.seg button:hover,.emo:hover{border-color:rgba(255,255,255,.4)}
+button.b:active:not(:disabled),.seg button:active,.emo:active{transform:translateY(1px)}
+button:disabled{opacity:.42;cursor:not-allowed}
+.bucket>summary.bk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;color:var(--ink);margin:0;padding:12px 0;list-style:none}
+.bucket>summary.bk-head::-webkit-details-marker{display:none}
+.bucket>summary.bk-head::before{content:"▸";color:var(--acc);transition:transform .2s}
+.bucket[open]>summary.bk-head::before{transform:rotate(90deg)}
+.bk-title{font-weight:700;font-size:16px}
+.savebar .main{font-size:17px;padding:13px 26px}
+/* ---------- Подсказки при наведении и с клавиатуры ---------- */
+[data-tip]{position:relative}
+@media (hover:hover){[data-tip]:hover::after{content:attr(data-tip)}}
+[data-tip]:focus-visible::after{content:attr(data-tip)}
+[data-tip]::after{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);width:max-content;max-width:240px;background:#fff6fb;color:#3a2638;font:500 12.5px/1.35 Onest,sans-serif;padding:6px 9px;border-radius:8px;box-shadow:0 6px 18px rgba(0,0,0,.35);z-index:30;pointer-events:none;white-space:normal;text-align:left}
+.iconbtn[data-tip]::after{left:auto;right:0;transform:none;top:calc(100% + 8px);bottom:auto}
+/* ---------- Окна: знакомство и настройки ---------- */
+.ov{position:fixed;inset:0;z-index:50;display:grid;place-items:center;overflow-y:auto;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));background:rgba(8,8,20,.72);backdrop-filter:blur(6px)}
+.dlg{width:min(420px,100%);background:#1d1830;border:1px solid var(--line);border-radius:22px;padding:24px 22px;box-shadow:0 20px 60px rgba(0,0,0,.5);text-align:center}
+.dlg h2{margin:6px 0 8px;font-size:22px}
+.dlg p{color:var(--mute);margin:0 0 18px}
+.dlg form{display:grid;gap:10px;margin-bottom:10px}
+.dlg label{text-align:left;font-weight:600}
+.dlg input{width:100%;font:500 17px Onest,sans-serif;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#120f22;color:var(--ink)}
+.dlg .b{width:100%;min-height:48px}
+.dlg>.b{margin-top:6px}
+.onb-cat{width:92px;height:auto;display:block;margin:0 auto}
+.linkbtn{background:none;border:0;color:var(--acc);font:600 15px Onest,sans-serif;padding:10px;cursor:pointer;min-height:44px}
+.linkbtn:hover{text-decoration:underline}
+@media (max-height:560px){.ov{place-items:start center}.onb-cat{width:60px}}
+/* ---------- Обучение ---------- */
+.tour{position:fixed;z-index:45;right:24px;bottom:24px;width:min(360px,calc(100vw - 32px));background:#1d1830;border:1px solid var(--acc);border-radius:18px;padding:16px 18px;box-shadow:0 16px 50px rgba(0,0,0,.55)}
+.tour h2{margin:4px 0 6px;font-size:18px}
+.tour p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.tour-top{display:flex;justify-content:space-between;align-items:center}
+.tour-top .linkbtn{padding:6px 4px;min-height:36px}
+.tour-btns{display:flex;gap:8px;justify-content:flex-end}
+.tour-hl{position:relative;z-index:44;border-radius:14px;box-shadow:0 0 0 4px var(--acc),0 0 0 9999px rgba(8,8,20,.55)!important}
+/* ---------- Нижняя панель телефона ---------- */
+.mbar{display:none}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
 @media (prefers-reduced-motion:no-preference){.emo{transition:box-shadow .15s,border-color .15s}}
+/* Котик, миска и облака стоят внизу страницы на любом экране и никогда не закрывают кнопки */
+body{position:relative;min-height:100vh;min-height:100dvh}
+.kitten,.bowl,.ground{position:absolute}
+main{padding-bottom:calc(clamp(170px,30vw,300px) + 20px)}
+/* Телефон (и любой невысокий экран, например телефон боком): крупнее кнопки и цвета под палец, котик и облака внизу страницы, нижняя панель */
+@media (max-width:640px),(max-height:500px){
+ /* Котик, миска и облака стоят внизу страницы, а не висят поверх кнопок при прокрутке */
+ body{position:relative;min-height:100vh;min-height:100dvh}
+ .kitten,.bowl,.ground{position:absolute}
+ main{padding:12px 12px 190px}
+ h1{margin:4px 0 12px}
+ .tab{padding:10px 12px}
+ .emo{padding:8px 12px 8px 9px;font-size:14px}
+ button.b,.seg button{padding:10px 13px;font-size:15px;min-height:42px}
+ .pal{gap:8px}.sw,#cc{width:32px;height:32px}
+ .tools{gap:8px}
+ .tools label{flex:1 1 100%}.tools label input[type=range]{flex:1}
+ #bk-st{flex:1 1 100%}
+ .bk-sl,#sl{grid-template-columns:1fr}
+ .kitten{width:clamp(96px,30vw,150px)}
+ .bowl{width:58px;right:12px}
+ .say{font-size:13px;max-width:min(230px,70vw)}
+ .stage{border-radius:12px}
+ /* Нижняя панель быстрых действий в зоне большого пальца */
+ .mbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:20;padding:6px max(8px,env(safe-area-inset-left)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-right));background:rgba(20,16,38,.94);border-top:1px solid var(--line)}
+ .mbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;background:none;border:0;border-radius:12px;color:var(--ink);font:600 12px Onest,sans-serif;cursor:pointer;-webkit-tap-highlight-color:transparent}
+ .mbar button span{font-size:20px;line-height:1}
+ .mbar button:active{background:rgba(255,255,255,.08)}
+ .mbar button[aria-pressed="true"]{background:rgba(255,255,255,.1);color:var(--acc)}
+ .mbar .mb-main{background:var(--acc);color:#2a1630}
+ body{padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .ground{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .kitten{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+ .bowl{bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ main{padding-left:max(12px,env(safe-area-inset-left));padding-right:max(12px,env(safe-area-inset-right))}
+ .toolbar{grid-template-columns:1fr}
+ .acts{justify-content:flex-start}.acts .b{flex:1 1 auto}
+ .seg{display:flex;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:2px 12px 6px;scroll-snap-type:x proximity}
+ .seg::-webkit-scrollbar{display:none}
+ .seg button{flex:none;min-height:44px;scroll-snap-align:start}
+ .seg button kbd{display:none}
+ .pal{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px 12px;padding:4px 12px}
+ .pal::-webkit-scrollbar{display:none}
+ .sw,#cc{flex:none;width:40px;height:40px}
+ .tour{left:12px;right:12px;width:auto;bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+ h2.step{margin-top:18px}
+ .lead{font-size:14px}
+ .stage{position:relative}
+ .emo{min-height:44px}
+ input[type=range]{height:32px}
+ .bk-sl label:has(input[type=checkbox]){min-height:44px}
+ input[type=checkbox]{width:22px;height:22px;flex:none}
+ .bowl{min-height:44px;display:flex;align-items:flex-end}
+ .scrollmode canvas{touch-action:pan-y pinch-zoom;cursor:default}
+ .scrollmode .stage{box-shadow:0 0 0 2px rgba(255,255,255,.18) inset}
+}
+/* Горизонтальный телефон: невысокий экран, холст крупнее, котик меньше */
+@media (max-height:500px) and (min-width:641px){
+ .kitten{width:90px}.ground{height:70px}
+ h1{font-size:24px;margin:0 0 4px}.lead{display:none}
+ .board{flex-direction:row;gap:10px}
+ .board .stage{flex:0 1 auto;min-width:0;width:min(100%,calc((100vh - 96px) * 2));width:min(100%,calc((100dvh - 96px) * 2))}
+ .mbar button{min-height:44px;flex-direction:row;gap:6px}
+ .pal{order:0;display:grid;grid-template-rows:repeat(7,36px);grid-auto-flow:column;gap:6px;overflow:visible;margin:0;padding:0;flex:none}
+ .sw,#cc{width:36px;height:36px}
+ .seg{margin:0;padding:2px 0 6px}
+}
+/* Планшет: палитра справа, крупные кнопки под палец */
+@media (min-width:641px) and (max-width:1024px){
+ button.b,.seg button,.emo{min-height:44px}
+ .toolbar{grid-template-columns:1fr}
+ .acts{justify-content:flex-start}
+}
+@media (pointer:coarse){[data-tip]::after{display:none}}
+.toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:#fff6fb;color:#3a2638;font:600 14px Onest,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){.toast,.say{transition:none}}
 </style>
 </head>
 <body>
 <canvas id="sky" aria-hidden="true"></canvas>
 <div class="ground" aria-hidden="true"><svg viewBox="0 -30 1200 280" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
-<g class="drift" fill="#f9cfe0"><rect x="-100" y="205" width="1400" height="50"/><circle cx="-30" cy="205" r="48"/><circle cx="90" cy="198" r="56"/><circle cx="230" cy="208" r="50"/><circle cx="380" cy="200" r="54"/><circle cx="470" cy="210" r="46"/><circle cx="760" cy="204" r="52"/><circle cx="880" cy="196" r="58"/><circle cx="1010" cy="208" r="50"/><circle cx="1130" cy="200" r="54"/><circle cx="1250" cy="206" r="48"/></g>
-<g class="drift2" fill="#f2b3cd"><rect x="-100" y="230" width="1400" height="30"/><circle cx="0" cy="232" r="52"/><circle cx="140" cy="226" r="58"/><circle cx="300" cy="234" r="50"/><circle cx="430" cy="228" r="56"/><circle cx="800" cy="236" r="54"/><circle cx="930" cy="228" r="58"/><circle cx="1080" cy="234" r="52"/><circle cx="1200" cy="228" r="56"/></g>
+<g class="drift" fill="#f9cfe0"><rect x="-100" y="205" width="1400" height="50"/><circle cx="-30" cy="205" r="48"/><circle cx="90" cy="198" r="56"/><circle cx="230" cy="208" r="50"/><circle cx="380" cy="200" r="54"/><circle cx="470" cy="210" r="46"/><circle cx="560" cy="202" r="54"/><circle cx="660" cy="208" r="50"/><circle cx="760" cy="204" r="52"/><circle cx="880" cy="196" r="58"/><circle cx="1010" cy="208" r="50"/><circle cx="1130" cy="200" r="54"/><circle cx="1250" cy="206" r="48"/></g>
+<g class="drift2" fill="#f2b3cd"><rect x="-100" y="230" width="1400" height="30"/><circle cx="0" cy="232" r="52"/><circle cx="140" cy="226" r="58"/><circle cx="300" cy="234" r="50"/><circle cx="430" cy="228" r="56"/><circle cx="550" cy="234" r="52"/><circle cx="680" cy="228" r="58"/><circle cx="800" cy="236" r="54"/><circle cx="930" cy="228" r="58"/><circle cx="1080" cy="234" r="52"/><circle cx="1200" cy="228" r="56"/></g>
 </svg></div>
 <button class="bowl full" id="bowl" aria-label="Насыпать корм котику" title="Насыпать корм"><svg viewBox="0 0 120 70" aria-hidden="true">
 <g class="food"><ellipse cx="60" cy="30" rx="40" ry="14" fill="#c98a52"/><g fill="#a8693a"><circle cx="40" cy="26" r="5"/><circle cx="55" cy="21" r="5"/><circle cx="70" cy="24" r="5"/><circle cx="82" cy="30" r="4.5"/><circle cx="48" cy="33" r="4.5"/><circle cx="64" cy="32" r="4.5"/></g><path d="M50 17 q5 -6 10 0 q-5 6 -10 0z M66 18 l5 -3 v6z" fill="#f49ab8"/></g>
@@ -180,7 +299,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 <text x="60" y="58" text-anchor="middle" font-family="Onest,sans-serif" font-weight="800" font-size="13" fill="#fff">МУР</text>
 </svg></button>
 <div class="kitten"><div class="say" id="kt-say" role="status" aria-live="polite"></div><div class="kbox" aria-hidden="true"><svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><g class="kc">
-<g fill="#f7c0d6"><rect x="0" y="168" width="200" height="32"/><circle cx="30" cy="170" r="24"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="168" r="26"/></g>
+<g fill="#f7c0d6"><rect x="10" y="166" width="180" height="30" rx="15"/><circle cx="30" cy="172" r="22"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="170" r="24"/></g>
 <path class="tail" d="M138 150 q44 -4 38 -48" fill="none" stroke="#d9d2de" stroke-width="12" stroke-linecap="round"/>
 <g class="pet"><g class="vib"><g class="body"><ellipse cx="100" cy="128" rx="38" ry="36" fill="#d9d2de"/><ellipse cx="68" cy="142" rx="20" ry="17" fill="#d9d2de"/><ellipse cx="132" cy="142" rx="20" ry="17" fill="#d9d2de"/>
 <ellipse cx="85" cy="154" rx="12" ry="7" fill="#e6e0ea"/><ellipse cx="115" cy="154" rx="12" ry="7" fill="#e6e0ea"/></g><g class="head">
@@ -203,22 +322,31 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 </svg></div></div>
 
 <main>
-<div class="tabs" role="tablist"><button class="tab" role="tab" id="t-draw" aria-selected="true">Рисовать</button><button class="tab" role="tab" id="t-gal" aria-selected="false">Записи <span id="cnt"></span></button></div>
+<div class="tabs" role="tablist"><button class="tab" role="tab" id="t-draw" aria-selected="true">Рисовать</button><button class="tab" role="tab" id="t-gal" aria-selected="false">Записи <span id="cnt"></span></button>
+<button class="iconbtn" id="set-btn" aria-label="Настройки" data-tip="Настройки: имя и обучение"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.4-1-2 3.4L4.6 11a7.5 7.5 0 0 0 0 2l-2 1.6 2 3.4 2.4-1a7.6 7.6 0 0 0 1.7 1l.4 2.5h4l.4-2.5a7.6 7.6 0 0 0 1.7-1l2.4 1 2-3.4zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg></button></div>
 <section id="v-draw">
-<h1>Как ты сейчас?</h1>
+<h1 id="hello">Как ты сейчас?</h1>
+<p class="lead">Выбери эмоцию, нарисуй её и запиши пару слов. Котик рядом.</p>
+<h2 class="step"><span aria-hidden="true">1</span>Что ты чувствуешь?</h2>
 <div class="emos" id="emos" role="group" aria-label="Эмоция"></div>
+<h2 class="step"><span aria-hidden="true">2</span>Нарисуй это</h2>
 <div class="board">
 <div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div></div>
 <div class="pal" id="pal" role="group" aria-label="Цвета"><input type="color" id="cc" aria-label="Свой цвет" value="#f2b705"></div>
 </div>
-<div class="tools">
+<div class="tools toolbar">
 <div class="seg" id="seg" role="group" aria-label="Инструмент"></div>
-<label>Размер <input type="range" id="size" min="3" max="48" value="14"></label>
-<button class="b" id="undo">Отменить</button><button class="b" id="redo">Повторить</button>
-<button class="b" id="clear">Очистить</button>
-<button class="b" id="addimg">Картинка / GIF</button><input type="file" id="file" accept="image/*" multiple hidden>
+<p class="hint tool-hint" id="tool-hint" aria-live="polite"></p>
+<label class="size" data-tip="Размер кисти: клавиши [ и ]">Размер <input type="range" id="size" min="3" max="48" value="14"></label>
+<div class="acts">
+<button class="b" id="undo" data-tip="Отменить последний шаг (Ctrl+Z)" aria-keyshortcuts="Control+Z"><span aria-hidden="true">↶</span> Отменить</button>
+<button class="b" id="redo" data-tip="Вернуть отменённое (Ctrl+Y)" aria-keyshortcuts="Control+Y"><span aria-hidden="true">↷</span> Повторить</button>
+<button class="b" id="clear" data-tip="Стереть весь холст (можно отменить)"><span aria-hidden="true">🗑</span> Очистить</button>
+<button class="b" id="addimg" data-tip="Вставить картинку или GIF поверх холста"><span aria-hidden="true">🖼</span> Картинка / GIF</button><input type="file" id="file" accept="image/*" multiple hidden>
 </div>
-<div class="bucket" id="bucket">
+</div>
+<details class="bucket" id="bucket">
+<summary class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></summary>
 <div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
 <div id="bk-player"></div>
 <details><summary>Настройки ведра</summary><div class="bk-sl">
@@ -230,10 +358,11 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 <label><input type="checkbox" id="kt-snd" checked> Котик мурлычет вслух</label>
 <span class="hint">Цвета ведра (последние выбранные): <span id="bk-cols"></span></span>
 </div></details>
-</div>
+</details>
 <div class="adv" id="adv" hidden><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
+<h2 class="step"><span aria-hidden="true">3</span>Запиши пару слов</h2>
 <textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
-<div class="row"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg"></span></div>
+<div class="row savebar"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg" role="status"></span></div>
 </section>
 <section id="v-gal" hidden>
 <h1>Мои записи</h1>
@@ -241,6 +370,51 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 <p class="hint" id="empty">Пока пусто. Нарисуй первую эмоцию.</p>
 </section>
 </main>
+
+<!-- Быстрые действия на телефоне: в зоне большого пальца -->
+<nav class="mbar" id="mbar" aria-label="Быстрые действия">
+<button id="mb-undo" aria-label="Отменить"><span aria-hidden="true">↶</span><small>Отменить</small></button>
+<button id="mb-redo" aria-label="Повторить"><span aria-hidden="true">↷</span><small>Повторить</small></button>
+<button id="mb-mode" aria-pressed="false"><span aria-hidden="true" id="mb-mode-i">✏️</span><small id="mb-mode-t">Рисую</small></button>
+<button id="mb-save" class="mb-main"><span aria-hidden="true">💾</span><small>Сохранить</small></button>
+</nav>
+
+<!-- Знакомство при первом запуске -->
+<div class="ov" id="onb" hidden>
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="onb-t" aria-describedby="onb-d">
+<svg class="onb-cat" viewBox="44 8 112 104" aria-hidden="true"><path d="M58 56 L62 14 L96 40 Z M142 56 L138 14 L104 40 Z" fill="#d9d2de"/><path d="M65 50 L67 26 L88 40 Z M135 50 L133 26 L112 40 Z" fill="#f0a9c4"/><circle cx="100" cy="72" r="46" fill="#d9d2de"/><circle cx="66" cy="88" r="9" fill="#f0a9c4" opacity=".7"/><circle cx="134" cy="88" r="9" fill="#f0a9c4" opacity=".7"/><ellipse cx="80" cy="74" rx="8" ry="10" fill="#2a2236"/><ellipse cx="120" cy="74" rx="8" ry="10" fill="#2a2236"/><circle cx="83" cy="70" r="3" fill="#fff"/><circle cx="123" cy="70" r="3" fill="#fff"/><path d="M94 88 h12 l-6 7z" fill="#e88aa8"/><path d="M100 95 q-6 9 -14 4 M100 95 q6 9 14 4" stroke="#7a5c6e" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
+<h2 id="onb-t">Привет! Я котик этого дневника</h2>
+<p id="onb-d">Здесь можно выразить, что ты чувствуешь: цветом, рисунком и парой слов. Всё хранится только на этом устройстве.</p>
+<form id="onb-form" novalidate>
+<label for="onb-name">Как тебя зовут?</label>
+<input id="onb-name" maxlength="30" autocomplete="given-name" enterkeyhint="go" placeholder="Имя или как тебе нравится">
+<button class="b main" type="submit" id="onb-go">Продолжить</button>
+<button class="linkbtn" type="button" id="onb-skip">Продолжить без имени</button>
+</form>
+</div>
+</div>
+
+<!-- Короткое обучение: 4 шага -->
+<div class="tour" id="tour" role="dialog" aria-labelledby="tour-t" aria-describedby="tour-d" hidden>
+<div class="tour-top"><span class="hint" id="tour-n"></span><button class="linkbtn" id="tour-skip">Пропустить</button></div>
+<h2 id="tour-t"></h2>
+<p id="tour-d"></p>
+<div class="tour-btns"><button class="b" id="tour-back">Назад</button><button class="b main" id="tour-next">Далее</button></div>
+</div>
+
+<!-- Настройки -->
+<div class="ov" id="set" hidden>
+<div class="dlg" role="dialog" aria-modal="true" aria-labelledby="set-t">
+<h2 id="set-t">Настройки</h2>
+<form id="set-form" novalidate>
+<label for="set-name">Как тебя зовут?</label>
+<input id="set-name" maxlength="30" autocomplete="given-name" placeholder="Можно оставить пустым">
+<button class="b main" type="submit">Сохранить</button>
+</form>
+<button class="b" id="set-tour">Показать обучение снова</button>
+<button class="linkbtn" id="set-close">Закрыть</button>
+</div>
+</div>
 <script>
 const EMO=[["Радость","#F2B705"],["Грусть","#3B5BA5"],["Злость","#D1342F"],["Спокойствие","#3FA796"],["Тревога","#7A5C9E"],["Любовь","#E86A92"],["Усталость","#8A8F99"]];
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
@@ -360,7 +534,9 @@ function dot(p){if(tool!=='brush'){stroke(p,[p[0]+.1,p[1]],+$('size').value);ret
 $('undo').onclick=()=>{const h=hist.pop();if(h){redo.push(shot());restore(h)}};$('redo').onclick=()=>{const r=redo.pop();if(r){hist.push(shot());restore(r)}};
 const TOOLS=[['brush','Кисть'],['gouache','Гуашь'],['oil','Масло'],['water','Акварель'],['pencil','Карандаш'],['marker','Маркер'],['chalk','Мел'],['spray','Спрей'],['eraser','Ластик']];
 function setTool(t){tool=t;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('adv').hidden=!PT();buildAdv();if(PT())loadBrush()}
-TOOLS.forEach(([t,n])=>{const b=document.createElement('button');b.dataset.t=t;b.textContent=n;b.onclick=()=>setTool(t);$('seg').appendChild(b)});
+const TOOL_UI={brush:['🖌️','Кисть: ровная мягкая линия.'],gouache:['🎨','Гуашь: плотная матовая краска, смешивается с тем, что уже на холсте.'],oil:['🖼️','Масло: густая краска с рельефом мазка. Кисть набирает краску сама.'],water:['💧','Акварель: прозрачные слои, цвета просвечивают.'],pencil:['✏️','Карандаш: тонкая сухая линия.'],marker:['🖍️','Маркер: яркий полупрозрачный штрих.'],chalk:['🩶','Мел: зернистый след, как на асфальте.'],spray:['💨','Спрей: облачко мелких точек.'],eraser:['🧽','Ластик: стирает до чистого холста.']};
+TOOLS.forEach(([t,n],i)=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML='<span class="ic" aria-hidden="true">'+TOOL_UI[t][0]+'</span>'+n+'<kbd aria-hidden="true">'+(i+1)+'</kbd>';b.title=TOOL_UI[t][1]+' Клавиша '+(i+1)+'.';b.setAttribute('aria-keyshortcuts',String(i+1));b.onclick=()=>setTool(t);$('seg').appendChild(b)});
+{const st=setTool;setTool=function(t){st(t);const h=$('tool-hint');if(h)h.textContent=TOOL_UI[t][1]}}
 setTool('brush');
 $('clear').onclick=()=>{snap();ctx.clearRect(0,0,cv.width,cv.height);HT.fill(0);SH.fill(1);WT.fill(0)};
 function blank(){const d=ctx.getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}
@@ -650,6 +826,94 @@ var KT=(function(){
 // Котик откликается на выбор эмоции и на сохранение записи.
 (function(){const se=setEmo;setEmo=function(e){se(e);KT.emo(e[0])};
  const sv=$('save').onclick;$('save').onclick=function(){sv.call(this);if($('msg').textContent==='Сохранено.')KT.say('Записано. Спасибо, что делишься чувствами. Мрр.')}})();
+
+/* ---------- Знакомство, обучение, настройки, клавиши, телефон ---------- */
+(()=>{
+ const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ const say=t=>{if(typeof KT!=='undefined'&&KT&&KT.say)KT.say(t)};
+ // Имя: убрать управляющие символы и лишние пробелы, не длиннее 30 символов (по символам, не байтам)
+ const clean=s=>Array.from(String(s||'').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u2028\u2029]/g,'').replace(/\s+/g,' ').trim()).slice(0,30).join('').trim();
+ let name=clean(LS.get('emo-name'));
+ const hello=()=>{$('hello').textContent=name?'Привет, '+name+'! Как ты сейчас?':'Как ты сейчас?'};
+ hello();
+
+ // Окна: фокус внутрь, Esc закрывает, фокус возвращается назад
+ let lastFocus=null;
+ function openDlg(el,focusEl){lastFocus=document.activeElement;el.hidden=false;fitVV();setTimeout(()=>(focusEl||el.querySelector('input,button')).focus({preventScroll:true}),30)}
+ function closeDlg(el){el.hidden=true;if(lastFocus&&lastFocus.focus)lastFocus.focus({preventScroll:true})}
+ function trap(el,ev){if(ev.key!=='Tab')return;const f=[...el.querySelectorAll('button,input')].filter(x=>!x.hidden&&x.offsetParent);if(!f.length)return;const a=f[0],z=f[f.length-1];
+  if(ev.shiftKey&&document.activeElement===a){ev.preventDefault();z.focus()}else if(!ev.shiftKey&&document.activeElement===z){ev.preventDefault();a.focus()}}
+ // Экранная клавиатура: окно по высоте видимой области, поле и кнопка остаются на виду
+ function fitVV(){const v=window.visualViewport;document.querySelectorAll('.ov').forEach(o=>{o.style.height=v?v.height+'px':'';o.style.top=v?v.offsetTop+'px':''})}
+ if(window.visualViewport){visualViewport.addEventListener('resize',fitVV);visualViewport.addEventListener('scroll',fitVV)}
+ ['onb-name','set-name'].forEach(id=>$(id).addEventListener('focus',e=>setTimeout(()=>e.target.closest('.dlg').scrollIntoView({block:'end'}),300)));
+
+ // 1. Приветствие при первом запуске
+ const onb=$('onb');
+ function finishOnb(n){name=clean(n);LS.set('emo-name',name);LS.set('emo-onboarded','1');hello();onb.hidden=true;
+  say(name?'Приятно познакомиться, '+name+'. Мрр.':'Приятно познакомиться. Мрр.');startTour()}
+ $('onb-form').onsubmit=e=>{e.preventDefault();finishOnb($('onb-name').value)};
+ $('onb-skip').onclick=()=>finishOnb('');
+ onb.addEventListener('keydown',e=>{trap(onb,e);if(e.key==='Escape')finishOnb('')});
+
+ // 2. Обучение: 4 шага, только про то, что реально есть
+ const T=[
+  {el:'emos',t:'Выбери, что чувствуешь',d:'Нажми на эмоцию. Кисть сразу возьмёт её цвет, а котик что-нибудь скажет.'},
+  {el:'.board',t:'Рисуй на холсте',d:'Води пальцем или мышью. Цвета в палитре у холста, а свой оттенок можно выбрать в первом квадратике.'},
+  {el:'.toolbar',t:'Инструменты',d:'Кисть, гуашь, масло, акварель и другие. Тут же размер, «Отменить» и «Очистить». Ниже прячется ведро, которое рисует под музыку.'},
+  {el:'.savebar',t:'Сохрани запись',d:'Напиши пару слов и нажми «Сохранить запись». Всё появится во вкладке «Записи». Имя и это обучение меняются в настройках (шестерёнка вверху).'}];
+ const tour=$('tour');let ti=0,hl=null;
+ function showStep(){const s=T[ti],el=s.el[0]==='.'?document.querySelector(s.el):$(s.el);
+  if(hl)hl.classList.remove('tour-hl');hl=el;if(el){el.classList.add('tour-hl');el.scrollIntoView({block:'center',behavior:reduce.matches?'auto':'smooth'})}
+  $('tour-n').textContent='Шаг '+(ti+1)+' из '+T.length;$('tour-t').textContent=s.t;$('tour-d').textContent=s.d;
+  $('tour-back').disabled=ti===0;$('tour-next').textContent=ti===T.length-1?'Начать':'Далее';$('tour-next').focus({preventScroll:true})}
+ function startTour(){if($('v-draw').hidden)$('t-draw').click();ti=0;tour.hidden=false;showStep()}
+ function endTour(){tour.hidden=true;if(hl)hl.classList.remove('tour-hl');hl=null;LS.set('emo-toured','1');scrollTo({top:0,behavior:reduce.matches?'auto':'smooth'})}
+ $('tour-next').onclick=()=>{if(ti<T.length-1){ti++;showStep()}else endTour()};
+ $('tour-back').onclick=()=>{if(ti>0){ti--;showStep()}};
+ $('tour-skip').onclick=endTour;
+ tour.addEventListener('keydown',e=>{if(e.key==='Escape')endTour()});
+
+ // 3. Настройки
+ const set=$('set');
+ $('set-btn').onclick=()=>{$('set-name').value=name;openDlg(set,$('set-name'))};
+ $('set-form').onsubmit=e=>{e.preventDefault();name=clean($('set-name').value);LS.set('emo-name',name);hello();closeDlg(set);toast(name?'Имя сохранено.':'Буду звать без имени.')};
+ $('set-tour').onclick=()=>{set.hidden=true;startTour()};
+ $('set-close').onclick=()=>closeDlg(set);
+ set.addEventListener('click',e=>{if(e.target===set)closeDlg(set)});
+ set.addEventListener('keydown',e=>{trap(set,e);if(e.key==='Escape')closeDlg(set)});
+
+ // Всплывающее сообщение (для нижней панели телефона)
+ const tst=document.createElement('div');tst.className='toast';tst.setAttribute('role','status');document.body.appendChild(tst);let tt;
+ function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),2200)}
+
+ // 4. Горячие клавиши (только там, где они работают; не мешают вводу текста)
+ const typing=t=>t&&(t.closest('input,textarea,select,[contenteditable="true"],.stk')||t.isContentEditable);
+ document.addEventListener('keydown',e=>{
+  if(!onb.hidden||!set.hidden||typing(e.target)||$('v-draw').hidden)return;
+  const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+  if(mod&&(k==='z'||k==='я')&&!e.shiftKey){e.preventDefault();$('undo').click()}
+  else if(mod&&(k==='y'||k==='н'||((k==='z'||k==='я')&&e.shiftKey))){e.preventDefault();$('redo').click()}
+  else if(!mod&&!e.altKey&&/^[1-9]$/.test(e.key)){const b=$('seg').children[+e.key-1];if(b)b.click()}
+  else if(!mod&&(e.key==='['||e.key===']'||e.key==='х'||e.key==='ъ')){const s=$('size'),d=(e.key==='['||e.key==='х')?-2:2;s.value=Math.max(+s.min,Math.min(+s.max,+s.value+d));s.dispatchEvent(new Event('input',{bubbles:true}))}
+ });
+
+ // 5. Телефон: нижняя панель и режим «Рисую / Листаю», чтобы прокрутка не оставляла мазков
+ $('mb-undo').onclick=()=>$('undo').click();
+ $('mb-redo').onclick=()=>$('redo').click();
+ $('mb-save').onclick=()=>{$('save').click();toast($('msg').textContent||'Сохранено.')};
+ const mb=$('mb-mode');
+ function setMode(scroll){document.body.classList.toggle('scrollmode',scroll);mb.setAttribute('aria-pressed',scroll);
+  $('mb-mode-i').textContent=scroll?'👆':'✏️';$('mb-mode-t').textContent=scroll?'Листаю':'Рисую';
+  mb.setAttribute('aria-label',scroll?'Сейчас прокрутка, нажми, чтобы рисовать':'Сейчас рисование, нажми, чтобы листать')}
+ mb.onclick=()=>{const s=!document.body.classList.contains('scrollmode');setMode(s);toast(s?'Листаю: холст не рисует, страницу можно прокручивать.':'Рисую: пальцем по холсту остаются мазки.')};
+ setMode(false);
+ $('stage').addEventListener('pointerdown',e=>{if(document.body.classList.contains('scrollmode')&&e.pointerType!=='mouse'&&e.target.tagName==='CANVAS')e.stopPropagation()},true);
+
+ // Первый запуск
+ if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
+})();
 </script>
 </body>
 </html>
