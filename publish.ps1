@@ -1,4 +1,4 @@
-# Публикация на GitHub Pages с новой версией для автообновления.
+﻿# Публикация на GitHub Pages с новой версией для автообновления.
 # Запуск:  powershell -ExecutionPolicy Bypass -File publish.ps1 "Что поменялось"
 param([string]$Message = "Обновление")
 $ErrorActionPreference = 'Stop'
