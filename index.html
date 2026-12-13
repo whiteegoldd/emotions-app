@@ -235,10 +235,20 @@ h2.step span{display:inline-grid;place-items:center;width:26px;height:26px;borde
 button.b:hover:not(:disabled),.seg button:hover,.emo:hover{border-color:rgba(255,255,255,.4)}
 button.b:active:not(:disabled),.seg button:active,.emo:active{transform:translateY(1px)}
 button:disabled{opacity:.42;cursor:not-allowed}
-.bucket>summary.bk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;cursor:pointer;color:var(--ink);margin:0;padding:12px 0;list-style:none}
-.bucket>summary.bk-head::-webkit-details-marker{display:none}
-.bucket>summary.bk-head::before{content:"▸";color:var(--acc);transition:transform .2s}
-.bucket[open]>summary.bk-head::before{transform:rotate(90deg)}
+.bucket>.bk-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;color:var(--ink);margin:0;padding:12px 0 4px}
+/* Две страницы холста: «Живопись» (инструменты) и «Ведро и музыка» (ведро, трафарет). Холст один, содержимое у страниц своё. */
+.pages{display:inline-flex;gap:4px;padding:4px;margin:0 0 10px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.pg{border:0;border-radius:10px;background:none;color:var(--mute);font:600 15px Onest,sans-serif;padding:8px 14px;cursor:pointer;min-height:40px}
+.pg[aria-selected="true"]{background:var(--ink);color:var(--bg)}
+.pg:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+body:not(.page-bucket) #bucket{display:none}
+body.page-bucket #seg,body.page-bucket #tool-hint,body.page-bucket .toolbar .size,body.page-bucket .mirror,body.page-bucket #addimg,body.page-bucket #adv,body.page-bucket #st{display:none!important}
+body.page-bucket #cv{cursor:default}
+#ghost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;opacity:.22;display:none}
+body.page-bucket #ghost.on{display:block}
+.stage::before{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dashed rgba(60,40,70,.28);pointer-events:none;z-index:2;display:none}
+body.mirror-on:not(.page-bucket) .stage::before{display:block}
+.mirror{cursor:pointer}
 .bk-title{font-weight:700;font-size:16px}
 .savebar .main{font-size:17px;padding:13px 26px}
 /* ---------- Подсказки при наведении и с клавиатуры ---------- */
@@ -487,8 +497,9 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <h2 class="step"><span aria-hidden="true">2</span>Запиши пару слов</h2>
 <textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
 <h2 class="step"><span aria-hidden="true">3</span>Нарисуй это</h2>
+<div class="pages" role="tablist" aria-label="Страница холста"><button class="pg" role="tab" id="pg-paint" aria-selected="true"><span aria-hidden="true">🖌️</span> Живопись</button><button class="pg" role="tab" id="pg-bucket" aria-selected="false"><span aria-hidden="true">🪣</span> Ведро и музыка</button></div>
 <div class="board">
-<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span aria-hidden="true">⤢</span></button></div>
+<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="ghost" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span aria-hidden="true">⤢</span></button></div>
 <div class="fs-rot" id="fs-rot" role="status" hidden><span>Поверни телефон боком или <button class="linkbtn" id="fs-rot-go">поверни холст</button></span><button class="linkbtn" id="fs-rot-x" aria-label="Скрыть подсказку">✕</button></div>
 <div class="pal" id="pal" role="group" aria-label="Цвета"><input type="color" id="cc" aria-label="Свой цвет" value="#f2b705"></div>
 </div>
@@ -496,6 +507,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <div class="seg" id="seg" role="group" aria-label="Инструмент"></div>
 <p class="hint tool-hint" id="tool-hint" aria-live="polite"></p>
 <label class="size" data-tip="Размер кисти: клавиши [ и ]">Размер <input type="range" id="size" min="3" max="48" value="14"></label>
+<label class="mirror" data-tip="Всё, что рисуешь, отражается слева направо (клавиша M). Кроме масла и гуаши"><input type="checkbox" id="mirror"> <span aria-hidden="true">🦋</span> Зеркало</label>
 <div class="acts">
 <button class="b" id="undo" data-tip="Отменить последний шаг (Ctrl+Z)" aria-keyshortcuts="Control+Z"><span aria-hidden="true">↶</span> Отменить</button>
 <button class="b" id="redo" data-tip="Вернуть отменённое (Ctrl+Y)" aria-keyshortcuts="Control+Y"><span aria-hidden="true">↷</span> Повторить</button>
@@ -503,20 +515,28 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <button class="b" id="addimg" data-tip="Вставить картинку или GIF поверх холста"><span aria-hidden="true">🖼</span> Картинка / GIF</button><input type="file" id="file" accept="image/*" multiple hidden>
 </div>
 </div>
-<details class="bucket" id="bucket">
-<summary class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></summary>
-<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
+<div class="bucket" id="bucket">
+<div class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></div>
+<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="hint" id="bk-bpm" title="Темп, под который качается ведро"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
 <div id="bk-player"></div>
+<div class="tools bk-stencil"><button class="b" id="bk-img-btn" data-tip="Ведро будет лить краску только внутри картинки, и она постепенно проявится"><span aria-hidden="true">🖼</span> Картинка-трафарет</button><input type="file" id="bk-img" accept="image/*" hidden><button class="b" id="bk-img-x" hidden>Убрать трафарет</button><span class="hint" id="bk-fill">Можно и перетащить картинку на холст.</span></div>
+<div class="bk-sl" id="bk-stc-opts" hidden>
+<label>Порог (что в картинке считать рисунком) <input type="range" id="bk-thr" min=".05" max=".95" step=".01" value=".3"></label>
+<label><input type="checkbox" id="bk-imgcol" checked> Цвета из картинки (иначе цвета палитры)</label>
+<label><input type="checkbox" id="bk-ghost" checked> Показывать трафарет на холсте</label>
+</div>
 <details><summary>Настройки ведра</summary><div class="bk-sl">
 <label>Хаос (насколько трек управляет ведром) <input type="range" id="bk-chaos" min="0" max="1" step=".01" value=".6"></label>
 <label>Раскачка на битах <input type="range" id="bk-push" min="0" max="1" step=".01" value=".5"></label>
 <label>Поток краски <input type="range" id="bk-flow" min="0" max="1" step=".01" value=".5"></label>
 <label>Чувствительность к битам <input type="range" id="bk-sens" min="0" max="1" step=".01" value=".5"></label>
 <label><input type="checkbox" id="bk-cyc" checked> Менять цвет на сильных долях</label>
+<label><input type="checkbox" id="bk-sync" checked> Качаться в такт музыке</label>
+<label><input type="checkbox" id="bk-drip" checked> Потёки краски</label>
 <label><input type="checkbox" id="kt-snd" checked> Котик мурлычет вслух</label>
 <span class="hint">Цвета ведра (последние выбранные): <span id="bk-cols"></span></span>
 </div></details>
-</details>
+</div>
 <div class="adv" id="adv" hidden><div class="mixer" id="mixer"><label class="mx-on"><input type="checkbox" id="mx-on"> <span aria-hidden="true">🎨</span> Смешивать цвета</label><span class="mx-drops" id="mx-drops" role="group" aria-label="Капли краски в смеси"></span><span class="mx-eq" aria-hidden="true">=</span><span class="mx-res" id="mx-res" role="img" aria-label="Получившийся цвет"></span><button class="b" id="mx-reset">Новая смесь</button><span class="hint mx-hint" id="mx-hint">Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.</span></div><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
 <div class="row savebar"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg" role="status"></span></div>
 </section>
@@ -621,17 +641,20 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>Карандаш</b>: тонкая сухая линия. <b>Маркер</b>: яркий полупрозрачный штрих.</li>
 <li><b>Мел</b>: зернистый след, как на асфальте. <b>Спрей</b>: облачко мелких точек.</li>
 <li><b>Ластик</b>: стирает до чистого холста.</li>
+<li><b>Пастель</b>: мягкая сухая краска, ложится по фактуре холста. <b>Палец</b>: растирает уже нарисованное и смешивает цвета.</li>
+<li><b>Тушь</b>: перо, медленно толстая линия с каплями, быстро тонкая. <b>Неон</b>: светящаяся линия. <b>Клякса</b>: капли и брызги, чем резче движение, тем дальше летят.</li>
+<li><b>Зеркало</b> 🦋: всё, что рисуешь, отражается на другую половину холста. Удобно для бабочек, лиц и узоров (кроме масла и гуаши).</li>
 <li><b>Размер</b>, <b>«Отменить»</b>, <b>«Повторить»</b>, <b>«Очистить»</b> (тоже можно отменить).</li>
 <li><b>«Картинка / GIF»</b> кладёт картинку поверх холста: её можно двигать, тянуть за уголок, чтобы изменить размер, и убрать крестиком. Картинки сохраняются в запись.</li>
 </ul>
-<p class="tip">На компьютере есть горячие клавиши: <b>1–9</b> выбирают инструмент, <b>[</b> и <b>]</b> меняют размер, <b>Ctrl+Z</b> отменяет, <b>Ctrl+Y</b> возвращает.</p>
+<p class="tip">На компьютере есть горячие клавиши: <b>1–9</b> выбирают инструмент, <b>[</b> и <b>]</b> меняют размер, <b>M</b> включает зеркало, <b>Ctrl+Z</b> отменяет, <b>Ctrl+Y</b> возвращает.</p>
 
 <h3><span aria-hidden="true">🧪</span> Смешивание красок</h3>
 <p>У масла и гуаши под инструментами есть галочка <b>«Смешивать цвета»</b>. Включи её и нажимай цвета в палитре: каждый добавит каплю в смесь, как на настоящей палитре. Жёлтый и синий дадут зелёный, красный и жёлтый оранжевый, белый осветлит. Лишнюю каплю можно убрать нажатием, «Новая смесь» начинает заново.</p>
 <p>Там же «Набрать краску», «Очистить кисть» и «Настройки краски»: нажим, густота, жёсткость щетины, сколько краска смешивается и подхватывает цвет с холста.</p>
 
 <h3><span aria-hidden="true">🪣</span> Ведро под музыку</h3>
-<p>Ведро с краской на верёвке качается над холстом и льёт краску в ритм музыки: на битах раскачивается, на сильных моментах брызгает и меняет цвет. Получаются петли и узоры, которые не нарисуешь рукой.</p>
+<p>Ведро с краской на верёвке качается над холстом и льёт краску в ритм музыки: на битах раскачивается, на сильных моментах брызгает и меняет цвет, а крупные брызги стекают вниз потёками. Ведро слышит темп трека и качается в такт, поэтому петли повторяются каждый такт. Оно живёт на второй странице холста <b>«Ведро и музыка»</b> (переключатель над холстом), у этой страницы свой рисунок. Там же можно выбрать <b>картинку-трафарет</b>: ведро льёт краску только внутри неё, и под музыку картинка постепенно проявляется. Получаются петли и узоры, которые не нарисуешь рукой.</p>
 <button class="b" type="button" id="about-music">Подробно: как рисовать под музыку</button>
 
 <h3><span aria-hidden="true">💾</span> Записи</h3>
@@ -667,7 +690,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 
 <h3><span aria-hidden="true">💻</span> На компьютере</h3>
 <ol>
-<li>Открой раздел <b>«Ведро под музыку»</b> под инструментами.</li>
+<li>Над холстом переключись на страницу <b>«Ведро и музыка»</b>.</li>
 <li>Включи музыку где угодно: в браузере, в Spotify, в плеере.</li>
 <li>Нажми <b>«Слушать звук компьютера»</b>. Браузер спросит, чем поделиться: выбери <b>«Весь экран»</b> и обязательно включи галочку <b>«Поделиться системным звуком»</b> (или «звуком вкладки»). Экран никуда не отправляется, приложению нужен только звук.</li>
 <li>Полоска громкости рядом с кнопками начнёт прыгать в такт. Нажми <b>«Запустить ведро»</b>.</li>
@@ -681,6 +704,14 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>«Слушать микрофоном»</b>: поднеси телефон к колонке, и ведро услышит музыку через микрофон. В наушниках этот способ не сработает: телефон не даёт приложениям слушать чужой звук.</li>
 </ul>
 
+<h3><span aria-hidden="true">🖼</span> Картинка-трафарет</h3>
+<p>Нажми <b>«Картинка-трафарет»</b> или перетащи картинку на холст. Ведро будет лить краску только внутри рисунка, и картинка постепенно проявится из петель и брызг, обычно примерно за один трек. Рядом видно, сколько уже проявилось. Ведро само перескакивает туда, где ещё пусто.</p>
+<ul>
+<li><b>Порог</b>: что в картинке считать рисунком. Если проявляется лишний фон, прибавь; если пропадают светлые детали, убавь.</li>
+<li><b>Цвета из картинки</b>: краска берёт цвета картинки. Выключи, чтобы лились цвета палитры, тогда получится силуэт.</li>
+<li>Лучше всего подходят контрастные картинки: силуэты, крупные формы, рисунки на светлом или прозрачном фоне. Мелкие детали фотографии ведро передаст только в общих чертах.</li>
+</ul>
+
 <h3><span aria-hidden="true">🎨</span> Цвета</h3>
 <p>Ведро берёт пять последних выбранных цветов палитры. На сильных долях они сменяют друг друга. Цвет, нажатый в палитре прямо во время работы, сразу льётся из ведра.</p>
 
@@ -691,6 +722,8 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>Поток краски</b>: тонкая струйка или щедрая лужа.</li>
 <li><b>Чувствительность к битам</b>: если ведро пропускает биты, прибавь; если дёргается от каждого шороха, убавь.</li>
 <li><b>Менять цвет на сильных долях</b>: выключи, чтобы лился один цвет.</li>
+<li><b>Качаться в такт музыке</b>: ведро слушает темп трека (он виден рядом с кнопками, например «≈ 120 BPM») и подстраивает размах под такт. Выключи, чтобы оно качалось в своём ритме.</li>
+<li><b>Потёки краски</b>: крупные брызги медленно стекают вниз, как свежая краска. Выключи для чистых брызг.</li>
 <li><b>Котик мурлычет вслух</b>: пока ведро слушает звук компьютера, котик мурлычет молча, чтобы не сбить ритм.</li>
 </ul>
 
@@ -711,6 +744,7 @@ const EMO=[["Радость","#F2B705"],["Грусть","#3B5BA5"],["Злост�
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let cur=EMO[0],drawing=false,last=null,hist=[],entries=[],tool='brush',bristles=[],col='#F2B705';
 const $=id=>document.getElementById(id);
+var page='paint',inkW=10; // page: страница холста ('paint' | 'bucket', см. PG); inkW: текущая толщина туши
 function setEmo(e){cur=e;setCol(e[1]);if(window.MX&&MX.on)MX.reset();document.documentElement.style.setProperty('--c0',e[1]);
  document.querySelectorAll('.emo').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===e[0]))}
 EMO.forEach(e=>{const b=document.createElement('button');b.className='emo';b.dataset.n=e[0];b.style.setProperty('--c',e[1]);
@@ -725,11 +759,15 @@ function pos(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*c
 function snap(){hist.push(shot());if(hist.length>16)hist.shift();redo=[]}
 // Рисует только первый палец (pid); второй палец не начинает новый мазок и не обрывает текущий
 let pid=null;
-cv.addEventListener('pointerdown',ev=>{if(drawing)return;pid=ev.pointerId;try{cv.setPointerCapture(pid)}catch(e){}snap();drawing=true;bristles=[];last=pos(ev);if(PT())PE.begin(last,ev);else dot(last)});
+cv.addEventListener('pointerdown',ev=>{if(drawing||page!=='paint')return;pid=ev.pointerId;inkW=+$('size').value*.7;try{cv.setPointerCapture(pid)}catch(e){}snap();drawing=true;bristles=[];last=pos(ev);if(PT())PE.begin(last,ev);else dot(last)});
 cv.addEventListener('pointermove',ev=>{if(!drawing||ev.pointerId!==pid)return;const p=pos(ev);if(PT()){PE.move(p,ev);last=p;return}
  const w=+$('size').value*(ev.pressure&&ev.pressure!==.5?.4+ev.pressure:1);
- if(tool!=='brush')stroke(last,p,w);else{ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
- ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.globalAlpha=1}last=p});
+ seg(last,p,w);if(mirrorOn())seg(mx(last),mx(p),w);last=p});
+// Зеркало: отражение слева направо относительно середины холста (масло и гуашь не отражаются: у них свой движок)
+const mx=p=>[CW-p[0],p[1]],mirrorOn=()=>$('mirror').checked&&!PT();
+function seg(a,b,w){if(tool!=='brush'){stroke(a,b,w);return}
+ ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
+ ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.globalAlpha=1}
 const GP={mix:.05,dry:.5,sh:1,back:.03};
 function rgba(a){return'rgba('+hx(col)+','+a+')'}
 function steps(a,b,sp,fn){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/sp));for(let i=1;i<=n;i++)fn(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n)}
@@ -741,6 +779,24 @@ function stroke(a,b,w){
  if(tool==='marker'){const d=w*.5,dx=d*.7,dy=-d*.7;ctx.fillStyle=col;ctx.strokeStyle=col;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(a[0]+dx,a[1]+dy);ctx.lineTo(a[0]-dx,a[1]-dy);ctx.lineTo(b[0]-dx,b[1]-dy);ctx.lineTo(b[0]+dx,b[1]+dy);ctx.closePath();ctx.fill();ctx.stroke();return}
  if(tool==='chalk'){const r=w*.7;steps(a,b,3,(x,y)=>{for(let i=0;i<Math.max(6,w*.9);i++){const t=R()*6.283,d=Math.sqrt(R())*r,s=.8+R()*1.6;ctx.fillStyle=rgba(.3+R()*.55);ctx.fillRect(x+Math.cos(t)*d,y+Math.sin(t)*d,s,s)}});return}
  if(tool==='spray'){const r=w*1.4;steps(a,b,4,(x,y)=>{for(let i=0;i<10+w*.4;i++){const t=R()*6.283,d=Math.abs((R()+R()+R()-1.5)/1.5)*r;ctx.fillStyle=rgba(.25+R()*.3);ctx.beginPath();ctx.arc(x+Math.cos(t)*d,y+Math.sin(t)*d,.5+R()*.9,0,7);ctx.fill()}});return}
+ // Пастель: сухие крупинки ложатся только на выступы нитей холста (GR), впадины остаются светлыми
+ if(tool==='pastel'){const r=w*.75;steps(a,b,2.5,(x,y)=>{for(let i=0;i<w*1.1+4;i++){const t=R()*6.283,d=Math.sqrt(R())*r,px=x+Math.cos(t)*d|0,py=y+Math.sin(t)*d|0;
+   if(px<0||py<0||px>=CW||py>=CH)continue;const g=GR[py*CW+px];if(g<.4)continue;ctx.fillStyle=rgba(Math.min(.85,.2+(g-.4)*1.4));ctx.fillRect(px,py,2,2)}});return}
+ // Палец: переносит кусочек уже нарисованного вдоль движения, растирает края и смешивает цвета
+ if(tool==='smudge'){const r=Math.max(4,w*.6);let x0=a[0],y0=a[1];steps(a,b,Math.max(1.5,r*.25),(x,y)=>{ctx.save();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.clip();ctx.globalAlpha=.5;
+   ctx.drawImage(cv,x0-r,y0-r,2*r,2*r,x-r,y-r,2*r,2*r);ctx.restore();x0=x;y0=y});return}
+ // Тушь: перо, медленно толстая линия с каплями, быстро тонкая
+ if(tool==='ink'){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),tw=w*(1.3-Math.min(1,L/(w*1.5+10))*.95);inkW+=(tw-inkW)*.35;
+  ctx.strokeStyle=col;ctx.globalAlpha=.95;ctx.lineWidth=Math.max(1,inkW);ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();
+  if(L<1.5&&R()<.2){ctx.fillStyle=col;ctx.beginPath();ctx.arc(b[0]+(R()-.5)*inkW,b[1]+(R()-.5)*inkW,inkW*(.5+R()*.4),0,7);ctx.fill()}ctx.globalAlpha=1;return}
+ // Неон: цветное свечение и светлая сердцевина
+ if(tool==='neon'){ctx.save();const ln=()=>{ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()};
+  ctx.shadowColor=col;ctx.shadowBlur=w*1.1;ctx.strokeStyle=col;ctx.lineWidth=w*.45;ln();
+  ctx.shadowBlur=w*.4;ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=Math.max(1,w*.14);ln();ctx.restore();return}
+ // Клякса: капля и брызги, чем резче движение, тем дальше летят
+ if(tool==='splat'){const L=Math.hypot(b[0]-a[0],b[1]-a[1]),sp=Math.min(1,L/25),an=Math.atan2(b[1]-a[1],b[0]-a[0]);ctx.fillStyle=col;
+  steps(a,b,Math.max(4,w*.7),(x,y)=>{ctx.beginPath();ctx.arc(x,y,w*(.35+R()*.15),0,7);ctx.fill();const n=2+sp*6|0;
+   for(let i=0;i<n;i++){const t=L>2&&R()<.6?an+(R()-.5)*1.4:R()*6.283,d=w*(.6+R()*1.8*(.5+sp));ctx.beginPath();ctx.arc(x+Math.cos(t)*d,y+Math.sin(t)*d,w*.05+R()*w*.15,0,7);ctx.fill()}});return}
  if(tool==='eraser'){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.lineWidth=w*1.6;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke();ctx.restore()}}
 function hx(h){return[1,3,5].map(i=>parseInt(h.slice(i,i+2),16))}
 function mix(a,b,t){return a.map((v,i)=>Math.round(v+(b[i]-v)*t))}
@@ -836,14 +892,20 @@ var MX=(()=>{const box=$('mixer'),dr=$('mx-drops'),res=$('mx-res'),chk=$('mx-on'
  $('mx-reset').onclick=()=>{drops=[];draw()};
  return{get on(){return chk.checked&&PT()},add(c){drops.push(c);if(drops.length>16)drops.shift();apply()},reset(){drops=[];draw()},mixHex}})();
 ['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,ev=>{if(ev.pointerId!==pid)return;if(drawing&&PT())PE.end();drawing=false;pid=null}));
-function dot(p){if(tool!=='brush'){stroke(p,[p[0]+.1,p[1]],+$('size').value);return}ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(p[0],p[1],+$('size').value/2,0,7);ctx.fill();ctx.globalAlpha=1}
+function dot(p){dot1(p);if(mirrorOn())dot1(mx(p))}
+function dot1(p){if(tool!=='brush'){stroke(p,[p[0]+.1,p[1]],+$('size').value);return}ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(p[0],p[1],+$('size').value/2,0,7);ctx.fill();ctx.globalAlpha=1}
 $('undo').onclick=()=>{const h=hist.pop();if(h){redo.push(shot());restore(h)}};$('redo').onclick=()=>{const r=redo.pop();if(r){hist.push(shot());restore(r)}};
-const TOOLS=[['brush','Кисть'],['gouache','Гуашь'],['oil','Масло'],['water','Акварель'],['pencil','Карандаш'],['marker','Маркер'],['chalk','Мел'],['spray','Спрей'],['eraser','Ластик']];
+const TOOLS=[['brush','Кисть'],['gouache','Гуашь'],['oil','Масло'],['water','Акварель'],['pencil','Карандаш'],['marker','Маркер'],['chalk','Мел'],['spray','Спрей'],['eraser','Ластик'],['pastel','Пастель'],['smudge','Палец'],['ink','Тушь'],['neon','Неон'],['splat','Клякса']];
 function setTool(t){tool=t;document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===t));$('adv').hidden=!PT();buildAdv();if(PT())loadBrush()}
-const TOOL_UI={brush:['🖌️','Кисть: ровная мягкая линия.'],gouache:['🎨','Гуашь: плотная матовая краска, смешивается с тем, что уже на холсте.'],oil:['🖼️','Масло: густая краска с рельефом мазка. Кисть набирает краску сама.'],water:['💧','Акварель: прозрачные слои, цвета просвечивают.'],pencil:['✏️','Карандаш: тонкая сухая линия.'],marker:['🖍️','Маркер: яркий полупрозрачный штрих.'],chalk:['🩶','Мел: зернистый след, как на асфальте.'],spray:['💨','Спрей: облачко мелких точек.'],eraser:['🧽','Ластик: стирает до чистого холста.']};
-TOOLS.forEach(([t,n],i)=>{const b=document.createElement('button');b.dataset.t=t;b.innerHTML='<span class="ic" aria-hidden="true">'+TOOL_UI[t][0]+'</span>'+n+'<kbd aria-hidden="true">'+(i+1)+'</kbd>';b.title=TOOL_UI[t][1]+' Клавиша '+(i+1)+'.';b.setAttribute('aria-keyshortcuts',String(i+1));b.onclick=()=>setTool(t);$('seg').appendChild(b)});
+const TOOL_UI={brush:['🖌️','Кисть: ровная мягкая линия.'],gouache:['🎨','Гуашь: плотная матовая краска, смешивается с тем, что уже на холсте.'],oil:['🖼️','Масло: густая краска с рельефом мазка. Кисть набирает краску сама.'],water:['💧','Акварель: прозрачные слои, цвета просвечивают.'],pencil:['✏️','Карандаш: тонкая сухая линия.'],marker:['🖍️','Маркер: яркий полупрозрачный штрих.'],chalk:['🩶','Мел: зернистый след, как на асфальте.'],spray:['💨','Спрей: облачко мелких точек.'],eraser:['🧽','Ластик: стирает до чистого холста.'],
+ pastel:['🌸','Пастель: мягкая сухая краска, ложится по фактуре холста.'],smudge:['👆','Палец: растирает уже нарисованное, смягчает края и смешивает цвета.'],
+ ink:['🖋️','Тушь: перо. Медленно — толстая линия с каплями, быстро — тонкая. Для резких и точных чувств.'],neon:['✨','Неон: светящаяся линия. Для радости, любви и всего яркого.'],
+ splat:['💥','Клякса: капли и брызги. Чем резче движение, тем дальше летят. Для злости и сильных чувств.']};
+// Клавиши 1–9 только у первых девяти инструментов
+TOOLS.forEach(([t,n],i)=>{const b=document.createElement('button'),k=i<9;b.dataset.t=t;b.innerHTML='<span class="ic" aria-hidden="true">'+TOOL_UI[t][0]+'</span>'+n+(k?'<kbd aria-hidden="true">'+(i+1)+'</kbd>':'');b.title=TOOL_UI[t][1]+(k?' Клавиша '+(i+1)+'.':'');if(k)b.setAttribute('aria-keyshortcuts',String(i+1));b.onclick=()=>setTool(t);$('seg').appendChild(b)});
 {const st=setTool;setTool=function(t){st(t);const h=$('tool-hint');if(h)h.textContent=TOOL_UI[t][1]}}
 setTool('brush');
+$('mirror').onchange=e=>document.body.classList.toggle('mirror-on',e.target.checked);
 $('clear').onclick=()=>{snap();ctx.clearRect(0,0,cv.width,cv.height);HT.fill(0);SH.fill(1);WT.fill(0)};
 function blank(){const d=ctx.getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<d.length;i+=4)if(d[i])return false;return true}
 function render(){const g=$('gal');g.innerHTML='';$('empty').style.display=entries.length?'none':'block';
@@ -906,6 +968,7 @@ function makeStk(src,ar){
   if(h){ev.preventDefault();if(stickers.includes(s))applyS(s)}})}
 function addImg(f){
  if(!f||!/^image\//.test(f.type))return;
+ if(page==='bucket'){BK.stencil(f);return} // на странице ведра картинка становится трафаретом
  if(f.size>3e6){$('msg').textContent='Файл больше 3 МБ.';return}
  const fr=new FileReader();fr.onload=()=>{const src=fr.result,im=new Image();im.onload=()=>{let out=src;const m=Math.max(im.width,im.height);
   if(f.type!=='image/gif'&&m>900){const k=900/m,c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);out=c.toDataURL(f.type==='image/png'?'image/png':'image/jpeg',.85)}
@@ -1000,24 +1063,73 @@ BK=(function(){
   if(!beat&&fl>S.fluxAvg*2.2&&fl>.015&&now-lastHit>120){hit=Math.min(1,fl/(S.fluxAvg*5+.01));lastHit=now}
   if(all>S.loudLong*1.5&&all>.1&&now-lastDrop>2500){drop=Math.min(1,all/S.loudLong-1.1);lastDrop=now}
   lastLoud=all;return{beat,hit,drop,loud:Math.min(1,all*1.8),bass:S.bass,mid:S.mid,high:S.high,cent:S.cent-S.centAvg}}
- function reset(){const A=Math.min(CW,CH)*.36;P={x:A*1.25,y:0,vx:0,vy:A*W0*.95};piv={x:CW/2,y:CH/2};pivT={x:CW/2,y:CH/2};shade=0;prev=null}
+ // Качание в такт: по интервалам между битами оцениваем темп и подстраиваем период маятника под 2, 4 или 8 долей
+ // (ближе всего к исходным 2,4 с). Тогда петли повторяются каждый такт, а толчки на битах приходят в одну и ту же фазу.
+ let W=W0,Wt=W0,bts=[],tempo=0;
+ function trackBeat(now){bts.push(now);if(bts.length>17)bts.shift();
+  const iv=[];for(let i=1;i<bts.length;i++){let d=bts[i]-bts[i-1];if(d<250||d>2000)continue;while(d<400)d*=2;while(d>=800)d/=2;iv.push(d)}
+  if(iv.length<5)return;iv.sort((a,b)=>a-b);tempo=iv[iv.length>>1];
+  let best=2.4,bd=1e9;for(const n of[2,4,8]){const p=n*tempo/1000;if(Math.abs(p-2.4)<bd){bd=Math.abs(p-2.4);best=p}}
+  Wt=2*Math.PI/best;$('bk-bpm').textContent='≈ '+Math.round(60000/tempo)+' BPM'}
+ // Потёки: после крупных брызг капля медленно стекает вниз, замедляется и истончается, на конце остаётся бусинка.
+ let drips=[];
+ function addDrip(x,y,r,c){if(!$('bk-drip').checked||drips.length>80||r<1.6||y>CH-30)return;
+  drips.push({x,y,r:Math.min(7,r*(.45+R()*.25)),v:30+R()*45,c,t:0,max:1.4+R()*2.8})}
+ function runDrips(dt){drips=drips.filter(d=>{d.t+=dt;const y1=Math.min(CH-4,d.y+d.v*dt),n=Math.max(1,Math.ceil((y1-d.y)/(d.r*.5)));
+   dc.fillStyle=d.c;for(let i=1;i<=n;i++){dc.beginPath();dc.arc(d.x,d.y+(y1-d.y)*i/n,d.r,0,7);dc.fill()}
+   d.y=y1;d.x+=(R()-.5)*.3;d.v*=1-dt*.55;d.r*=1-dt*.22;
+   if(d.t<d.max&&d.r>.7&&d.y<CH-4)return true;dc.beginPath();dc.arc(d.x,d.y,d.r*1.35,0,7);dc.fill();return false})}
+ // ===== Трафарет: краска ведра остаётся только внутри картинки, и она постепенно проявляется =====
+ // Каждый кадр ведро рисует в отдельный слой lC, слой обрезается по маске картинки (или окрашивается её цветами)
+ // и только потом ложится на холст. Чтобы картинка проявилась целиком, точка подвеса время от времени
+ // (и на дропах) перескакивает в ту клетку сетки 12×6, где больше всего ещё не закрашено.
+ const lC=document.createElement('canvas');lC.width=CW;lC.height=CH;const lx=lC.getContext('2d');
+ let dc=ctx,stc=null,nextCov=0,nextAim=0;const GX=12,GY=6;
+ function stencil(f){if(!f||!/^image\//.test(f.type))return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{
+   const c=document.createElement('canvas');c.width=CW;c.height=CH;const x=c.getContext('2d'),k=Math.min(CW/im.width,CH/im.height),w=im.width*k,h=im.height*k,ox=(CW-w)/2,oy=(CH-h)/2;
+   x.drawImage(im,ox,oy,w,h);const px=x.getImageData(0,0,CW,CH).data;
+   // Фон картинки: средний цвет по её краю. Прозрачный край (PNG) = рисунок там, где не прозрачно; иначе рисунок там, где цвет отличается от фона
+   let n=0,s=[0,0,0,0];const add=(X,Y)=>{const i=((Y|0)*CW+(X|0))*4;for(let j=0;j<4;j++)s[j]+=px[i+j];n++};
+   for(let t=0;t<=1;t+=.01){add(ox+2+t*(w-5),oy+2);add(ox+2+t*(w-5),oy+h-3);add(ox+2,oy+2+t*(h-5));add(ox+w-3,oy+2+t*(h-5))}
+   const bg=s.map(v=>v/n),clear=bg[3]<128,ink=new Float32Array(CW*CH);
+   for(let i=0;i<CW*CH;i++){const i4=i*4,a=px[i4+3]/255;if(!a)continue;ink[i]=clear?a:a*Math.min(1,Math.hypot(px[i4]-bg[0],px[i4+1]-bg[1],px[i4+2]-bg[2])/160)}
+   stc={ink,px};build();$('bk-img-x').hidden=false;$('bk-stc-opts').hidden=false;st('Трафарет готов. Жми «Запустить ведро»: картинка будет проявляться из краски.')};
+   im.onerror=()=>st('Эту картинку не получилось открыть.');im.src=fr.result};fr.readAsDataURL(f)}
+ function build(){if(!stc)return;const thr=+$('bk-thr').value,cC=document.createElement('canvas');cC.width=CW;cC.height=CH;const cx=cC.getContext('2d'),im=cx.createImageData(CW,CH),d=im.data,px=stc.px,
+   cells=Array.from({length:GX*GY},()=>[]);let tot=0;
+  for(let i=0;i<CW*CH;i++)if(stc.ink[i]>thr){const i4=i*4;d[i4]=px[i4];d[i4+1]=px[i4+1];d[i4+2]=px[i4+2];d[i4+3]=255;cells[((i/CW|0)*GY/CH|0)*GX+((i%CW)*GX/CW|0)].push(i);tot++}
+  cx.putImageData(im,0,0);stc.cC=cC;stc.cells=cells.map(a=>Int32Array.from(a));stc.tot=tot;stc.rem=stc.cells.map(a=>a.length);
+  const g=$('ghost').getContext('2d');g.clearRect(0,0,CW,CH);g.drawImage(cC,0,0);ghost();coverage()}
+ function ghost(){$('ghost').classList.toggle('on',!!stc&&$('bk-ghost').checked)}
+ // Сколько картинки уже закрашено: в каждой клетке проверяем до 80 случайных точек маски
+ function coverage(){if(!stc||!stc.tot)return;const d=ctx.getImageData(0,0,CW,CH).data;let done=0;
+  stc.cells.forEach((a,c)=>{if(!a.length){stc.rem[c]=0;return}const m=Math.min(80,a.length);let p=0;for(let j=0;j<m;j++)if(d[a[R()*a.length|0]*4+3])p++;
+   stc.rem[c]=a.length*(1-p/m);done+=a.length*p/m});
+  const pc=Math.round(done/stc.tot*100);$('bk-fill').textContent=pc>=97?'Картинка проявилась! Можно остановить ведро.':'Проявилось '+pc+'%'}
+ function aim(){let best=-1,bv=-1;stc.rem.forEach((v,c)=>{const s=v*(.6+R()*.8);if(s>bv){bv=s;best=c}});
+  const cx=(best%GX+.2+R()*.6)*CW/GX,cy=((best/GX|0)+.2+R()*.6)*CH/GY;return{x:Math.max(90,Math.min(CW-90,cx)),y:Math.max(90,Math.min(CH-90,cy))}}
+ $('bk-img-btn').onclick=()=>$('bk-img').click();$('bk-img').onchange=e=>{stencil(e.target.files[0]);e.target.value=''};
+ $('bk-img-x').onclick=()=>{stc=null;ghost();$('bk-img-x').hidden=true;$('bk-stc-opts').hidden=true;$('bk-fill').textContent='Можно и перетащить картинку на холст.';st('Трафарет убран, ведро снова льёт по всему холсту.')};
+ $('bk-thr').oninput=()=>{clearTimeout(stencil.t);stencil.t=setTimeout(build,120)};$('bk-ghost').onchange=ghost;
+ function reset(){const A=Math.min(CW,CH)*.36;P={x:A*1.25,y:0,vx:0,vy:A*W0*.95};piv={x:CW/2,y:CH/2};pivT={x:CW/2,y:CH/2};shade=0;prev=null;
+  W=Wt=W0;bts=[];tempo=0;drips=[];$('bk-bpm').textContent='';nextAim=nextCov=0}
  function rgb(){const c=hx(cur),s=shade,j=()=>(R()-.5)*14;return'rgb('+c.map(v=>Math.max(0,Math.min(255,(s>0?v+(255-v)*s:v*(1+s))+j()))|0).join(',')+')'}
  // Каждая капля с мягкой тенью: краска выглядит налитой, с объёмом.
- function blob(x,y,r){ctx.fillStyle=rgb();ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()}
+ function blob(x,y,r){const c=rgb();dc.fillStyle=c;dc.beginPath();dc.arc(x,y,r,0,7);dc.fill();return c}
  function wet(on){ctx.shadowColor=on?'rgba(30,18,30,.32)':'transparent';ctx.shadowBlur=on?3:0;ctx.shadowOffsetX=on?.8:0;ctx.shadowOffsetY=on?1.6:0}
  function splash(x,y,b,r,ring){const ang=Math.atan2(P.vy,P.vx),ch=chaos(),n=5+Math.round(b*(14+ch*22)*(ring?2:1));
-  blob(x,y,r*1.6+b*(5+ch*6));
+  const R0=r*1.6+b*(5+ch*6),c0=blob(x,y,R0);if(R()<.2+b*.3)addDrip(x+(R()-.5)*R0,y+R0*.4,R0,c0);
   for(let i=0;i<n;i++){const a=ring?R()*6.283:ang+(R()-.5)*(2.6+ch*2),d=10+R()*R()*(85+ch*90)*(.5+b)*(ring?1.6:1),dr=1+R()*3.6*(.4+b),ca=Math.cos(a),sa=Math.sin(a);
-   blob(x+ca*d,y+sa*d,dr);blob(x+ca*(d-dr*1.4),y+sa*(d-dr*1.4),dr*.6);if(R()<.5)blob(x+ca*(d-dr*2.6),y+sa*(d-dr*2.6),dr*.35)}}
+   const c=blob(x+ca*d,y+sa*d,dr);if(R()<.06)addDrip(x+ca*d,y+sa*d,dr*1.6,c);blob(x+ca*(d-dr*1.4),y+sa*(d-dr*1.4),dr*.6);if(R()<.5)blob(x+ca*(d-dr*2.6),y+sa*(d-dr*2.6),dr*.35)}}
  // Мелкая пыль брызг от высоких частот (тарелки, хэты).
  function speckle(x,y,h){const k=h*chaos()*6;let n=k|0;if(R()<k-n)n++;for(let i=0;i<n;i++){const a=R()*6.283,d=15+R()*80;blob(x+Math.cos(a)*d,y+Math.sin(a)*d,.6+R()*1.2)}}
  function step(dt,a,first){
   const ch=chaos(),push=+$('bk-push').value,ox=piv.x+P.x,oy=piv.y+P.y,
-   kx=W0*W0,ky=(W0*(1.045+ch*a.mid*.7))**2,c=.07+Math.max(0,.35-a.loud)*.7;
+   kx=W*W,ky=(W*(1.045+ch*a.mid*.7))**2,c=.07+Math.max(0,.35-a.loud)*.7+(stc&&stc.tot?.45:0);
   if(first&&a.beat){const sp=Math.hypot(P.vx,P.vy)||1,imp=a.beat*(.08+.3*push)*(1+ch*.8)*Math.max(sp,160),
    rot=(R()-.5)*ch*a.beat*2.4,ux=P.vx/sp,uy=P.vy/sp,cr=Math.cos(rot),sr=Math.sin(rot);P.vx+=(ux*cr-uy*sr)*imp;P.vy+=(ux*sr+uy*cr)*imp}
   if(first&&a.hit){const g=R()*6.283,m=a.hit*ch*280;P.vx+=Math.cos(g)*m;P.vy+=Math.sin(g)*m}
-  if(first&&a.drop){pivT={x:CW*(.3+R()*.4),y:CH*(.3+R()*.4)};P.vx*=1+ch*.8;P.vy*=1+ch*.8}
+  if(first&&a.drop){pivT=stc&&stc.tot?aim():{x:CW*(.3+R()*.4),y:CH*(.3+R()*.4)};P.vx*=1+ch*.8;P.vy*=1+ch*.8}
   piv.x+=(pivT.x-piv.x)*Math.min(1,dt*1.5);piv.y+=(pivT.y-piv.y)*Math.min(1,dt*1.5);
   P.vx+=(-kx*P.x-c*P.vx)*dt;P.vy+=(-ky*P.y-c*P.vy)*dt;
   // Мягкие края: у границы холста ведро плавно отталкивается, а не бьётся (без прямых линий вдоль края).
@@ -1029,7 +1141,7 @@ BK=(function(){
   let x=piv.x+P.x,y=piv.y+P.y;
   if(x<12||x>CW-12){x=Math.max(12,Math.min(CW-12,x));P.x=x-piv.x;P.vx*=-.2}if(y<12||y>CH-12){y=Math.max(12,Math.min(CH-12,y));P.y=y-piv.y;P.vy*=-.2}
   const flow=(+$('bk-flow').value)*(.15+a.loud*1.1),wob=.8+.35*Math.sin(lt*.0031)+.15*Math.sin(lt*.0117),
-   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900);
+   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900)*(stc&&stc.tot?2:1); // с трафаретом струя толще, иначе картинка проявляется слишком долго
   if(r>.6){const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/(r*.5)));
    for(let i=1;i<=n;i++)blob(ox+dx*i/n,oy+dy*i/n,r*(.85+R()*.3))}
   if(!first)return;
@@ -1046,9 +1158,14 @@ BK=(function(){
   px.fillStyle=cur;px.strokeStyle='rgba(30,22,40,.85)';px.lineWidth=3;px.beginPath();px.arc(x,y,13+flash*5,0,7);px.fill();px.stroke();
   px.strokeStyle='rgba(255,255,255,.7)';px.lineWidth=2;px.beginPath();px.arc(x,y,7+flash*3,3.6,5.2);px.stroke();flash*=.82}
  function loop(t){if(!run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;const a=analyse(t);
-  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat)onBeat(a.beat);if(a.drop)onDrop();if(AN&&window.KT)KT.react(a);
+  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat){onBeat(a.beat);trackBeat(t)}
+  W+=(($('bk-sync').checked?Wt:W0)-W)*Math.min(1,dt*.6);if(a.drop)onDrop();if(AN&&window.KT)KT.react(a);
   const ts=Math.max(-.35,Math.min(.35,a.cent*chaos()*4));shade+=(ts-shade)*.08;
-  wet(true);for(let i=0;i<4;i++)step(dt/4,a,i===0);wet(false);drawBucket();raf=requestAnimationFrame(loop)}
+  const S=!!(stc&&stc.tot);dc=S?lx:ctx;if(S){lx.clearRect(0,0,CW,CH);if(t>nextAim){nextAim=t+3000+R()*2500;pivT=aim()}}
+  wet(!S);for(let i=0;i<4;i++)step(dt/4,a,i===0);runDrips(dt);
+  if(S){lx.globalCompositeOperation=$('bk-imgcol').checked?'source-in':'destination-in';lx.drawImage(stc.cC,0,0);lx.globalCompositeOperation='source-over';
+   wet(true);ctx.drawImage(lC,0,0);if(t>nextCov){nextCov=t+1000;coverage()}}
+  wet(false);dc=ctx;drawBucket();raf=requestAnimationFrame(loop)}
  async function go(){if(run){run=false;cancelAnimationFrame(raf);drawBucket();$('bk-go').textContent='Запустить ведро';st('Ведро остановлено. «Отменить» уберёт весь разлив.');return}
   // Если звук ещё не подключён, сначала предлагаем подключить его (тот же клик, браузер разрешит окно выбора).
   if(!AN)await listen();
@@ -1060,8 +1177,25 @@ BK=(function(){
  if(MODE==='mic')st('Ведро с краской на верёвке. Музыка: «Слушать микрофоном» (поднеси к динамику) или «Свой трек» (аудиофайл с телефона).');
  // Цвет, выбранный в палитре во время работы ведра, попадает в него сразу (он первый в списке последних цветов).
  function pick(c){if(!run)return;ci=0;cur=c;flash=1}
- return{cols,pick,listening:()=>!!AN}})();
+ return{cols,pick,stencil,listening:()=>!!AN,stop(){if(run)go()},running:()=>run}})();
 BK.cols();
+
+// ===== Страницы холста: «Живопись» и «Ведро и музыка» =====
+// Холст один (на нём держатся движок масла, отмена, сохранение), а у каждой страницы своё содержимое:
+// при переключении рисунок, рельеф, история отмены и картинки-стикеры текущей страницы откладываются, а другой — возвращаются.
+var PG=(()=>{const keep={paint:null,bucket:null},LBL={paint:'Холст для рисования',bucket:'Холст ведра: краска льётся под музыку'};
+ function go(p){if(p===page)return;
+  if(drawing){if(PT())PE.end();drawing=false;pid=null}
+  BK.stop();
+  keep[page]={img:ctx.getImageData(0,0,CW,CH),ht:HT.slice(),sh:SH.slice(),hist:hist.slice(-6),redo:[],stk:stickers,has:!blank()||stickers.length>0};
+  stickers.forEach(s=>s.el.remove());stickers=[];sel=null;drag=null;
+  const k=keep[p];keep[p]=null;
+  if(k){ctx.putImageData(k.img,0,0);HT.set(k.ht);SH.set(k.sh);hist=k.hist;redo=k.redo;stickers=k.stk;stickers.forEach(s=>$('st').appendChild(s.el))}
+  else{ctx.clearRect(0,0,CW,CH);HT.fill(0);SH.fill(1);hist=[];redo=[]}
+  WT.fill(0);page=p;document.body.classList.toggle('page-bucket',p==='bucket');cv.setAttribute('aria-label',LBL[p]);
+  ['paint','bucket'].forEach(q=>$('pg-'+q).setAttribute('aria-selected',q===p));$('msg').textContent=''}
+ $('pg-paint').onclick=()=>go('paint');$('pg-bucket').onclick=()=>go('bucket');
+ return{go,otherBusy:()=>{const o=keep[page==='paint'?'bucket':'paint'];return!!(o&&o.has)}}})();
 
 // ===== Котик: мурлычет иногда и по клику, реагирует на музыку из захвата ведра =====
 var KT=(function(){
@@ -1226,7 +1360,7 @@ var KT=(function(){
  const T=[
   {el:'emos',t:'Выбери, что чувствуешь',d:'Нажми на эмоцию. Кисть сразу возьмёт её цвет, а котик что-нибудь скажет.'},
   {el:'.board',t:'Рисуй на холсте',d:'Води пальцем или мышью. Цвета в палитре у холста, а свой оттенок можно выбрать в первом квадратике.'},
-  {el:'.toolbar',t:'Инструменты',d:'Кисть, гуашь, масло, акварель и другие. Тут же размер, «Отменить» и «Очистить». Ниже прячется ведро, которое рисует под музыку.'},
+  {el:'.toolbar',t:'Инструменты',d:'Кисть, гуашь, масло, пастель, тушь, неон и другие. Тут же размер, «Зеркало», «Отменить» и «Очистить». Над холстом есть вторая страница «Ведро и музыка»: там ведро рисует под музыку и может проявить твою картинку.'},
   {el:'.savebar',t:'Сохрани запись',d:'Когда рисунок готов, нажми «Сохранить запись». Пару слов можно написать в поле над холстом. Всё появится во вкладке «Записи». Имя и это обучение меняются в настройках (шестерёнка вверху).'}];
  const tour=$('tour');let ti=0,hl=null;
  function showStep(){const s=T[ti],el=s.el[0]==='.'?document.querySelector(s.el):$(s.el);
@@ -1281,7 +1415,9 @@ var KT=(function(){
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(mod&&(k==='z'||k==='я')&&!e.shiftKey){e.preventDefault();$('undo').click()}
   else if(mod&&(k==='y'||k==='н'||((k==='z'||k==='я')&&e.shiftKey))){e.preventDefault();$('redo').click()}
+  else if(page!=='paint')return; // инструменты, размер и зеркало есть только на странице «Живопись»
   else if(!mod&&!e.altKey&&/^[1-9]$/.test(e.key)){const b=$('seg').children[+e.key-1];if(b)b.click()}
+  else if(!mod&&!e.altKey&&(k==='m'||k==='ь')){const m=$('mirror');m.checked=!m.checked;m.dispatchEvent(new Event('change'));toast(m.checked?'Зеркало включено.':'Зеркало выключено.')}
   else if(!mod&&(e.key==='['||e.key===']'||e.key==='х'||e.key==='ъ')){const s=$('size'),d=(e.key==='['||e.key==='х')?-2:2;s.value=Math.max(+s.min,Math.min(+s.max,+s.value+d));s.dispatchEvent(new Event('input',{bubbles:true}))}
  });
 
@@ -1342,7 +1478,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261213-225058';
+const APP_VER='20261213-231236';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -1352,7 +1488,7 @@ const APP_VER='20261213-225058';
   const x=document.createElement('button');x.className='linkbtn';x.textContent=btn?'Позже':'Ок';x.onclick=()=>bar.hidden=true;bar.appendChild(x);bar.hidden=false}
  // Новый адрес (?v=…) обходит кэш браузера и GitHub, иначе может открыться та же старая страница
  function go(v){SS.set('emo-upd-try',v);SS.set('emo-upd-done','1');location.replace(location.pathname+'?v='+encodeURIComponent(v)+location.hash)}
- const busy=()=>{try{return !blank()||$('note').value.trim()||stickers.length}catch(e){return true}};
+ const busy=()=>{try{return !blank()||$('note').value.trim()||stickers.length||PG.otherBusy()}catch(e){return true}};
  async function check(){
   try{const r=await fetch('version.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)return;const v=String((await r.json()).v||'');
    if(!v||v===APP_VER)return;
