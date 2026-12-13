@@ -719,7 +719,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <ul>
 <li><b>Хаос</b>: насколько трек управляет ведром. На нуле ведро плавно рисует ровные петли, на максимуме мечется по холсту.</li>
 <li><b>Раскачка на битах</b>: насколько сильно толкает каждый бит.</li>
-<li><b>Поток краски</b>: тонкая струйка или щедрая лужа.</li>
+<li><b>Поток краски</b>: тонкая струйка или щедрая лужа. Внутри ведра видно, сколько краски осталось: чем её меньше, тем тоньше струя. На сильных моментах трека ведро доливается.</li>
 <li><b>Чувствительность к битам</b>: если ведро пропускает биты, прибавь; если дёргается от каждого шороха, убавь.</li>
 <li><b>Менять цвет на сильных долях</b>: выключи, чтобы лился один цвет.</li>
 <li><b>Качаться в такт музыке</b>: ведро слушает темп трека (он виден рядом с кнопками, например «≈ 120 BPM») и подстраивает размах под такт. Выключи, чтобы оно качалось в своём ритме.</li>
@@ -1112,7 +1112,7 @@ BK=(function(){
  $('bk-img-x').onclick=()=>{stc=null;ghost();$('bk-img-x').hidden=true;$('bk-stc-opts').hidden=true;$('bk-fill').textContent='Можно и перетащить картинку на холст.';st('Трафарет убран, ведро снова льёт по всему холсту.')};
  $('bk-thr').oninput=()=>{clearTimeout(stencil.t);stencil.t=setTimeout(build,120)};$('bk-ghost').onchange=ghost;
  function reset(){const A=Math.min(CW,CH)*.36;P={x:A*1.25,y:0,vx:0,vy:A*W0*.95};piv={x:CW/2,y:CH/2};pivT={x:CW/2,y:CH/2};shade=0;prev=null;
-  W=Wt=W0;bts=[];tempo=0;drips=[];$('bk-bpm').textContent='';nextAim=nextCov=0}
+  W=Wt=W0;bts=[];tempo=0;drips=[];$('bk-bpm').textContent='';nextAim=nextCov=0;lvl=1;slx=sly=0;lvx=P.vx;lvy=P.vy}
  function rgb(){const c=hx(cur),s=shade,j=()=>(R()-.5)*14;return'rgb('+c.map(v=>Math.max(0,Math.min(255,(s>0?v+(255-v)*s:v*(1+s))+j()))|0).join(',')+')'}
  // Каждая капля с мягкой тенью: краска выглядит налитой, с объёмом.
  function blob(x,y,r){const c=rgb();dc.fillStyle=c;dc.beginPath();dc.arc(x,y,r,0,7);dc.fill();return c}
@@ -1141,7 +1141,7 @@ BK=(function(){
   let x=piv.x+P.x,y=piv.y+P.y;
   if(x<12||x>CW-12){x=Math.max(12,Math.min(CW-12,x));P.x=x-piv.x;P.vx*=-.2}if(y<12||y>CH-12){y=Math.max(12,Math.min(CH-12,y));P.y=y-piv.y;P.vy*=-.2}
   const flow=(+$('bk-flow').value)*(.15+a.loud*1.1),wob=.8+.35*Math.sin(lt*.0031)+.15*Math.sin(lt*.0117),
-   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900)*(stc&&stc.tot?2:1); // с трафаретом струя толще, иначе картинка проявляется слишком долго
+   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900)*(stc&&stc.tot?2:1)*(.4+.6*lvl); // с трафаретом струя толще, иначе картинка проявляется слишком долго; меньше краски в ведре — тоньше струя
   if(r>.6){const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/(r*.5)));
    for(let i=1;i<=n;i++)blob(ox+dx*i/n,oy+dy*i/n,r*(.85+R()*.3))}
   if(!first)return;
@@ -1152,11 +1152,50 @@ BK=(function(){
  function onDrop(){const cs=$('bk-cyc').checked&&RC&&RC.length>1?RC:[col];ci=(ci+1)%cs.length;cur=cs[ci];flash=1.6}
  function onBeat(b){beatN++;flash=1;const bt=$('bk-beat');bt.classList.add('on');setTimeout(()=>bt.classList.remove('on'),90);
   const cs=$('bk-cyc').checked&&RC&&RC.length>1?RC:[col];if(cs.length>1&&(b>.6||beatN%4===0)){ci=(ci+1)%cs.length}cur=cs[ci%cs.length]}
- function drawBucket(){px.clearRect(0,0,CW,CH);if(!run)return;const x=piv.x+P.x,y=piv.y+P.y;
-  px.strokeStyle='rgba(40,30,50,.35)';px.lineWidth=2;px.setLineDash([6,6]);px.beginPath();px.moveTo(piv.x,piv.y);px.lineTo(x,y);px.stroke();px.setLineDash([]);
-  px.fillStyle='rgba(40,30,50,.5)';px.beginPath();px.arc(piv.x,piv.y,4,0,7);px.fill();
-  px.fillStyle=cur;px.strokeStyle='rgba(30,22,40,.85)';px.lineWidth=3;px.beginPath();px.arc(x,y,13+flash*5,0,7);px.fill();px.stroke();
-  px.strokeStyle='rgba(255,255,255,.7)';px.lineWidth=2;px.beginPath();px.arc(x,y,7+flash*3,3.6,5.2);px.stroke();flash*=.82}
+ // ===== Как выглядит ведро: вид сверху на оверлее #pend =====
+ // Металлический обод, дужка, к середине которой привязана верёвка, внутри краска текущего цвета.
+ // Краска плещется (отстаёт от ускорения ведра, на битах волна), по уровню краски видно, сколько осталось:
+ // чем меньше, тем глубже и меньше пятно. Ведро сжимается по ходу движения (наклон), тень на холсте
+ // тем длиннее и бледнее, чем выше ведро (выше всего на краях размаха). Верёвка провисает дугой и дрожит на битах.
+ let lvl=1,slx=0,sly=0,lvx=0,lvy=0,wph=0,idleRaf=0;
+ function rope(ax,ay,bx,by,bend){const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy);if(L<6)return;const cx=(ax+bx)/2-dy/L*bend,cy=(ay+by)/2+dx/L*bend;
+  px.lineCap='round';px.strokeStyle='rgba(74,52,42,.8)';px.lineWidth=2.4;px.beginPath();px.moveTo(ax,ay);px.quadraticCurveTo(cx,cy,bx,by);px.stroke();
+  px.strokeStyle='rgba(235,205,165,.55)';px.lineWidth=1;px.setLineDash([3,3]);px.beginPath();px.moveTo(ax,ay);px.quadraticCurveTo(cx,cy,bx,by);px.stroke();px.setLineDash([])}
+ function hook(x,y){px.strokeStyle='rgba(50,40,55,.75)';px.lineWidth=2.5;px.beginPath();px.arc(x,y,5,0,7);px.stroke();px.fillStyle='rgba(50,40,55,.6)';px.beginPath();px.arc(x,y,1.8,0,7);px.fill()}
+ function shadowAt(x,y,R,h){const o=5+h*16,cx=x+o,cy=y+o*1.3,rr=R*(1.15+h*.55),g=px.createRadialGradient(cx,cy,rr*.15,cx,cy,rr);
+  g.addColorStop(0,'rgba(30,18,30,'+(.34-h*.16)+')');g.addColorStop(1,'rgba(30,18,30,0)');px.fillStyle=g;px.beginPath();px.arc(cx,cy,rr,0,7);px.fill()}
+ // o: R радиус, ang/sq наклон (направление и сжатие), level 0..1, sx/sy сдвиг краски, wv сила волны, fl вспышка, c цвет, ra угол на точку подвеса
+ function pail(x,y,o){const R=o.R,Ri=R*.82;px.save();px.translate(x,y);px.rotate(o.ang);px.scale(o.sq,1);px.rotate(-o.ang);
+  let g=px.createLinearGradient(-R,-R,R,R);g.addColorStop(0,'#f1f2f6');g.addColorStop(.45,'#a7acb8');g.addColorStop(1,'#5d6270');
+  px.fillStyle=g;px.beginPath();px.arc(0,0,R,0,7);px.fill();px.strokeStyle='rgba(30,22,40,.7)';px.lineWidth=1.5;px.stroke();
+  g=px.createRadialGradient(-Ri*.3,-Ri*.3,Ri*.15,0,0,Ri);g.addColorStop(0,'#525866');g.addColorStop(1,'#272a33');px.fillStyle=g;px.beginPath();px.arc(0,0,Ri,0,7);px.fill();
+  if(o.level>.02){const Rp=Ri*(.5+.48*o.level);px.save();px.beginPath();px.arc(0,0,Ri*.97,0,7);px.clip();
+   px.fillStyle=o.c;px.beginPath();px.arc(o.sx,o.sy,Rp,0,7);px.fill();
+   px.strokeStyle='rgba(255,255,255,'+(.3+Math.min(.45,o.wv*.45))+')';px.lineWidth=1.4+o.wv*1.6;px.beginPath();px.arc(o.sx,o.sy,Rp*.68,wph,wph+1.1+o.wv);px.stroke();
+   if(o.fl>.15){px.strokeStyle='rgba(255,255,255,'+Math.min(.5,o.fl*.3)+')';px.lineWidth=1.2;px.beginPath();px.arc(o.sx,o.sy,Rp*Math.max(.2,1-o.fl*.35),0,7);px.stroke()}
+   px.restore()}
+  px.strokeStyle='rgba(255,255,255,.85)';px.lineWidth=1.6;px.beginPath();px.arc(0,0,R*.92,3.5,4.9);px.stroke();
+  // Дужка: ушки по бокам, перпендикулярно верёвке; середина приподнята к точке подвеса
+  const ha=o.ra+Math.PI/2,ex=Math.cos(ha)*R,ey=Math.sin(ha)*R,mx=Math.cos(o.ra)*R*.5,my=Math.sin(o.ra)*R*.5;
+  px.strokeStyle='#3b3e47';px.lineWidth=2.2;px.beginPath();px.moveTo(-ex,-ey);px.quadraticCurveTo(mx*2,my*2,ex,ey);px.stroke();
+  px.fillStyle='#3b3e47';px.beginPath();px.arc(-ex,-ey,2.4,0,7);px.arc(ex,ey,2.4,0,7);px.fill();px.restore();
+  return[x+mx,y+my]}
+ function drawBucket(dt){px.clearRect(0,0,CW,CH);if(!run)return;dt=dt||.016;const x=piv.x+P.x,y=piv.y+P.y,s=Math.hypot(P.vx,P.vy),
+   h=Math.min(1,Math.hypot(P.x,P.y)/(Math.min(CW,CH)*.45)),R=16*(1+h*.22)+flash*1.5;
+  // Краска отстаёт от ускорения ведра и пружинит назад
+  const ax=(P.vx-lvx)/dt,ay=(P.vy-lvy)/dt;lvx=P.vx;lvy=P.vy;const lim=R*.28;
+  slx+=(Math.max(-lim,Math.min(lim,-ax*.0006))-slx)*.25;sly+=(Math.max(-lim,Math.min(lim,-ay*.0006))-sly)*.25;
+  const wv=Math.min(1,Math.hypot(slx,sly)/lim*.6+flash*.5);wph+=dt*(2.5+wv*7);
+  const ra=Math.atan2(piv.y-y,piv.x-x),dx=x-piv.x,dy=y-piv.y,L=Math.hypot(dx,dy)||1,vperp=(-dy*P.vx+dx*P.vy)/L,
+   bend=Math.max(-26,Math.min(26,-vperp*.022))+Math.sin(lt*.045)*flash*6;
+  shadowAt(x,y,R,h);
+  const hd=pail(x,y,{R,ang:Math.atan2(P.vy,P.vx),sq:1-Math.min(.3,s/3200),level:lvl,sx:slx,sy:sly,wv,fl:flash,c:cur,ra});
+  rope(piv.x,piv.y,hd[0],hd[1],bend);hook(piv.x,piv.y);flash*=.82}
+ // Пока ведро не запущено, оно висит на крючке в левом верхнем углу холста и чуть покачивается
+ function drawIdle(t){px.clearRect(0,0,CW,CH);const hx=64,hy=26,Lr=44,th=RM?0:Math.sin(t*.0016)*.13+Math.sin(t*.0041)*.03,x=hx+Math.sin(th)*Lr,y=hy+Math.cos(th)*Lr,R=17;
+  shadowAt(x,y,R,.15);wph+=.02;const hd=pail(x,y,{R,ang:0,sq:1,level:lvl,sx:-th*R*.6,sy:0,wv:Math.abs(th)*2,fl:0,c:col,ra:Math.atan2(hy-y,hx-x)});
+  rope(hx,hy,hd[0],hd[1],th*-14);hook(hx,hy)}
+ function idle(){if(idleRaf||run||page!=='bucket')return;const f=t=>{idleRaf=0;if(run)return;if(page!=='bucket'){px.clearRect(0,0,CW,CH);return}drawIdle(t);if(!RM)idleRaf=requestAnimationFrame(f)};idleRaf=requestAnimationFrame(f)}
  function loop(t){if(!run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;const a=analyse(t);
   if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat){onBeat(a.beat);trackBeat(t)}
   W+=(($('bk-sync').checked?Wt:W0)-W)*Math.min(1,dt*.6);if(a.drop)onDrop();if(AN&&window.KT)KT.react(a);
@@ -1165,8 +1204,10 @@ BK=(function(){
   wet(!S);for(let i=0;i<4;i++)step(dt/4,a,i===0);runDrips(dt);
   if(S){lx.globalCompositeOperation=$('bk-imgcol').checked?'source-in':'destination-in';lx.drawImage(stc.cC,0,0);lx.globalCompositeOperation='source-over';
    wet(true);ctx.drawImage(lC,0,0);if(t>nextCov){nextCov=t+1000;coverage()}}
-  wet(false);dc=ctx;drawBucket();raf=requestAnimationFrame(loop)}
- async function go(){if(run){run=false;cancelAnimationFrame(raf);drawBucket();$('bk-go').textContent='Запустить ведро';st('Ведро остановлено. «Отменить» уберёт весь разлив.');return}
+  // Краска в ведре убывает с потоком; на дропе ведро доливается целиком, а когда почти пусто, подливается раз в 8 долей
+  lvl=Math.max(0,lvl-dt*(.012+(+$('bk-flow').value)*.05)*(.5+a.loud));if(a.drop)lvl=1;else if(a.beat&&lvl<.25&&beatN%8===0){lvl=Math.min(1,lvl+.55);flash=1.4}
+  wet(false);dc=ctx;drawBucket(dt);raf=requestAnimationFrame(loop)}
+ async function go(){if(run){run=false;cancelAnimationFrame(raf);drawBucket();idle();$('bk-go').textContent='Запустить ведро';st('Ведро остановлено. «Отменить» уберёт весь разлив.');return}
   // Если звук ещё не подключён, сначала предлагаем подключить его (тот же клик, браузер разрешит окно выбора).
   if(!AN)await listen();
   snap();reset();cur=col;ci=0;run=true;lt=performance.now();metro=lt;$('bk-go').textContent='Остановить ведро';
@@ -1177,7 +1218,7 @@ BK=(function(){
  if(MODE==='mic')st('Ведро с краской на верёвке. Музыка: «Слушать микрофоном» (поднеси к динамику) или «Свой трек» (аудиофайл с телефона).');
  // Цвет, выбранный в палитре во время работы ведра, попадает в него сразу (он первый в списке последних цветов).
  function pick(c){if(!run)return;ci=0;cur=c;flash=1}
- return{cols,pick,stencil,listening:()=>!!AN,stop(){if(run)go()},running:()=>run}})();
+ return{cols,pick,stencil,idle,listening:()=>!!AN,stop(){if(run)go()},running:()=>run}})();
 BK.cols();
 
 // ===== Страницы холста: «Живопись» и «Ведро и музыка» =====
@@ -1193,7 +1234,7 @@ var PG=(()=>{const keep={paint:null,bucket:null},LBL={paint:'Холст для �
   if(k){ctx.putImageData(k.img,0,0);HT.set(k.ht);SH.set(k.sh);hist=k.hist;redo=k.redo;stickers=k.stk;stickers.forEach(s=>$('st').appendChild(s.el))}
   else{ctx.clearRect(0,0,CW,CH);HT.fill(0);SH.fill(1);hist=[];redo=[]}
   WT.fill(0);page=p;document.body.classList.toggle('page-bucket',p==='bucket');cv.setAttribute('aria-label',LBL[p]);
-  ['paint','bucket'].forEach(q=>$('pg-'+q).setAttribute('aria-selected',q===p));$('msg').textContent=''}
+  ['paint','bucket'].forEach(q=>$('pg-'+q).setAttribute('aria-selected',q===p));$('msg').textContent='';BK.idle()}
  $('pg-paint').onclick=()=>go('paint');$('pg-bucket').onclick=()=>go('bucket');
  return{go,otherBusy:()=>{const o=keep[page==='paint'?'bucket':'paint'];return!!(o&&o.has)}}})();
 
@@ -1478,7 +1519,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261213-231236';
+const APP_VER='20261213-232705';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
