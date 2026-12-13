@@ -532,7 +532,8 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <label>Раскачка на битах <input type="range" id="bk-push" min="0" max="1" step=".01" value=".5"></label>
 <label>Поток краски <input type="range" id="bk-flow" min="0" max="1" step=".01" value=".5"></label>
 <label>Чувствительность к битам <input type="range" id="bk-sens" min="0" max="1" step=".01" value=".5"></label>
-<label><input type="checkbox" id="bk-cyc" checked> Менять цвет на сильных долях</label>
+<label><input type="checkbox" id="bk-cyc" checked> Каждый слой своим цветом (до трёх последних цветов)</label>
+<label><input type="checkbox" id="bk-air" checked> Оставлять воздух (ведро перестанет лить, когда краска покроет ~40% холста)</label>
 <label><input type="checkbox" id="bk-sync" checked> Качаться в такт музыке</label>
 <label><input type="checkbox" id="bk-drip" checked> Потёки краски</label>
 <label><input type="checkbox" id="kt-snd" checked> Котик мурлычет вслух</label>
@@ -656,7 +657,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <p>Там же «Набрать краску», «Очистить кисть» и «Настройки краски»: нажим, густота, жёсткость щетины, сколько краска смешивается и подхватывает цвет с холста.</p>
 
 <h3><span aria-hidden="true">🪣</span> Ведро под музыку</h3>
-<p>Ведро с краской на верёвке качается над холстом и льёт краску в ритм музыки: на битах раскачивается, на сильных моментах брызгает и меняет цвет, а крупные брызги стекают вниз потёками. Ведро слышит темп трека и качается в такт, поэтому петли повторяются каждый такт. Оно живёт на второй странице холста <b>«Ведро и музыка»</b> (переключатель над холстом), у этой страницы свой рисунок. Там же можно выбрать <b>картинку-трафарет</b>: ведро льёт краску только внутри неё, и под музыку картинка постепенно проявляется. Получаются петли и узоры, которые не нарисуешь рукой.</p>
+<p>Ведро с краской на верёвке качается над холстом и льёт краску в ритм музыки: на битах раскачивается, на сильных моментах брызгает, а крупные брызги стекают вниз потёками. Картина складывается слоями: каждый цвет в своей части холста, и ведро вовремя останавливается, оставляя воздух. Ведро слышит темп трека и качается в такт, поэтому петли повторяются каждый такт. Оно живёт на второй странице холста <b>«Ведро и музыка»</b> (переключатель над холстом), у этой страницы свой рисунок. Там же можно выбрать <b>картинку-трафарет</b>: ведро льёт краску только внутри неё, и под музыку картинка постепенно проявляется. Получаются петли и узоры, которые не нарисуешь рукой.</p>
 <button class="b" type="button" id="about-music">Подробно: как рисовать под музыку</button>
 
 <h3><span aria-hidden="true">💾</span> Записи</h3>
@@ -723,7 +724,8 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>Раскачка на битах</b>: насколько сильно толкает каждый бит.</li>
 <li><b>Поток краски</b>: тонкая струйка или щедрая лужа. Внутри ведра видно, сколько краски осталось: чем её меньше, тем тоньше струя. На сильных моментах трека ведро доливается.</li>
 <li><b>Чувствительность к битам</b>: если ведро пропускает биты, прибавь; если дёргается от каждого шороха, убавь.</li>
-<li><b>Менять цвет на сильных долях</b>: выключи, чтобы лился один цвет.</li>
+<li><b>Каждый слой своим цветом</b>: картина строится слоями, как у художников-абстракционистов. Первый слой широкий и главный, каждый следующий тоньше, компактнее и в своей части холста. Цвета берутся из трёх последних выбранных, слой меняется на сильном моменте трека или примерно через 16 тактов. Выключи, чтобы лился один цвет.</li>
+<li><b>Оставлять воздух</b>: ведро перестаёт лить после четырёх слоёв или когда краска покроет около 40% холста, чтобы между линиями осталось место. Сними галочку, чтобы лить дальше.</li>
 <li><b>Качаться в такт музыке</b>: ведро слушает темп трека (он виден рядом с кнопками, например «≈ 120 BPM») и подстраивает размах под такт. Темп находится за 5–10 секунд; если бит на миг пропал, ведро не сбивается и держит ритм. Выключи, чтобы оно качалось в своём ритме.</li>
 <li><b>Потёки краски</b>: крупные брызги медленно стекают вниз, как свежая краска. Выключи для чистых брызг.</li>
 <li><b>Котик мурлычет вслух</b>: в свежих Chrome, Edge и Brave, при захвате вкладки и со своим треком мурлыканье не попадает в анализ, и котик мурлычет вслух. В остальных случаях и с микрофоном он мурлычет молча, чтобы не сбить ритм.</li>
@@ -1109,7 +1111,8 @@ BK=(function(){
   Wt=2*Math.PI/best;$('bk-bpm').textContent='≈ '+Math.round(60000/ms)+' BPM'}
  // Потёки: после крупных брызг капля медленно стекает вниз, замедляется и истончается, на конце остаётся бусинка.
  let drips=[];
- function addDrip(x,y,r,c){if(!$('bk-drip').checked||drips.length>80||r<1.6||y>CH-30)return;
+ // Потёков немного: не больше 10 на слой, иначе вертикальные полосы забивают рисунок
+ function addDrip(x,y,r,c){if(!$('bk-drip').checked||drips.length>30||dripN>=6||r<2.5||y>CH-30)return;dripN++;
   drips.push({x,y,r:Math.min(7,r*(.45+R()*.25)),v:30+R()*45,c,t:0,max:1.4+R()*2.8})}
  function runDrips(dt){drips=drips.filter(d=>{d.t+=dt;const y1=Math.min(CH-4,d.y+d.v*dt),n=Math.max(1,Math.ceil((y1-d.y)/(d.r*.5)));
    dc.fillStyle=d.c;for(let i=1;i<=n;i++){dc.beginPath();dc.arc(d.x,d.y+(y1-d.y)*i/n,d.r,0,7);dc.fill()}
@@ -1154,21 +1157,27 @@ BK=(function(){
  // Каждая капля с мягкой тенью: краска выглядит налитой, с объёмом.
  function blob(x,y,r){const c=rgb();dc.fillStyle=c;dc.beginPath();dc.arc(x,y,r,0,7);dc.fill();return c}
  function wet(on){ctx.shadowColor=on?'rgba(30,18,30,.32)':'transparent';ctx.shadowBlur=on?3:0;ctx.shadowOffsetX=on?.8:0;ctx.shadowOffsetY=on?1.6:0}
- function splash(x,y,b,r,ring){const ang=Math.atan2(P.vy,P.vx),ch=chaos(),n=5+Math.round(b*(14+ch*22)*(ring?2:1));
-  const R0=r*1.6+b*(5+ch*6),c0=blob(x,y,R0);if(R()<.2+b*.3)addDrip(x+(R()-.5)*R0,y+R0*.4,R0,c0);
+ // small: брызги-акцент раз в два такта, их меньше и они ближе к линии
+ function splash(x,y,b,r,ring,small){const ang=Math.atan2(P.vy,P.vx),ch=chaos(),n=small?3+Math.round(b*(5+ch*6)):5+Math.round(b*(10+ch*14)*(ring?2:1));
+  const R0=r*1.6+b*(5+ch*6),c0=blob(x,y,R0);if(R()<(ring?.6:.08+b*.12))addDrip(x+(R()-.5)*R0,y+R0*.4,R0,c0);
   for(let i=0;i<n;i++){const a=ring?R()*6.283:ang+(R()-.5)*(2.6+ch*2),d=10+R()*R()*(85+ch*90)*(.5+b)*(ring?1.6:1),dr=1+R()*3.6*(.4+b),ca=Math.cos(a),sa=Math.sin(a);
-   const c=blob(x+ca*d,y+sa*d,dr);if(R()<.06)addDrip(x+ca*d,y+sa*d,dr*1.6,c);blob(x+ca*(d-dr*1.4),y+sa*(d-dr*1.4),dr*.6);if(R()<.5)blob(x+ca*(d-dr*2.6),y+sa*(d-dr*2.6),dr*.35)}}
+   blob(x+ca*d,y+sa*d,dr);blob(x+ca*(d-dr*1.4),y+sa*(d-dr*1.4),dr*.6);if(R()<.5)blob(x+ca*(d-dr*2.6),y+sa*(d-dr*2.6),dr*.35)}}
  // Мелкая пыль брызг от высоких частот (тарелки, хэты).
  function speckle(x,y,h){const k=h*chaos()*6;let n=k|0;if(R()<k-n)n++;for(let i=0;i<n;i++){const a=R()*6.283,d=15+R()*80;blob(x+Math.cos(a)*d,y+Math.sin(a)*d,.6+R()*1.2)}}
  function step(dt,a,first){
   const ch=chaos(),push=+$('bk-push').value,ox=piv.x+P.x,oy=piv.y+P.y,
    kx=W*W,ky=(W*(1.045+ch*a.mid*.7))**2,c=.07+Math.max(0,.35-a.loud)*.7+(stc&&stc.tot?.45:0);
-  if(first&&a.beat){const sp=Math.hypot(P.vx,P.vy)||1,imp=a.beat*(.08+.3*push)*(1+ch*.8)*Math.max(sp,160),
-   rot=(R()-.5)*ch*a.beat*2.4,ux=P.vx/sp,uy=P.vy/sp,cr=Math.cos(rot),sr=Math.sin(rot);P.vx+=(ux*cr-uy*sr)*imp;P.vy+=(ux*sr+uy*cr)*imp}
-  if(first&&a.hit){const g=R()*6.283,m=a.hit*ch*280;P.vx+=Math.cos(g)*m;P.vy+=Math.sin(g)*m}
-  if(first&&a.drop){pivT=stc&&stc.tot?aim():{x:CW*(.3+R()*.4),y:CH*(.3+R()*.4)};P.vx*=1+ch*.8;P.vy*=1+ch*.8}
-  piv.x+=(pivT.x-piv.x)*Math.min(1,dt*1.5);piv.y+=(pivT.y-piv.y)*Math.min(1,dt*1.5);
-  P.vx+=(-kx*P.x-c*P.vx)*dt;P.vy+=(-ky*P.y-c*P.vy)*dt;
+  // Толчки закручивают траекторию (поворот скорости, всегда в одну сторону в пределах слоя), а не дёргают её в случайную сторону:
+  // так петли остаются плавными и похожими друг на друга, а не рвутся
+  const spin=layer%2?-1:1;
+  if(first&&a.beat){const sp=Math.hypot(P.vx,P.vy)||1,imp=a.beat*(.04+.16*push)*(1+ch*.6)*Math.max(sp,160),
+   rot=spin*ch*a.beat*(.25+R()*.35),ux=P.vx/sp,uy=P.vy/sp,cr=Math.cos(rot),sr=Math.sin(rot);P.vx+=(ux*cr-uy*sr)*imp;P.vy+=(ux*sr+uy*cr)*imp}
+  if(first&&a.hit){const sp=Math.hypot(P.vx,P.vy)||1,m=a.hit*ch*110*spin;P.vx+=-P.vy/sp*m;P.vy+=P.vx/sp*m}
+  if(first&&a.drop){if(stc&&stc.tot)pivT=aim();P.vx*=1+ch*.5;P.vy*=1+ch*.5}
+  const pk=stc&&stc.tot?1.5:.45;piv.x+=(pivT.x-piv.x)*Math.min(1,dt*pk);piv.y+=(pivT.y-piv.y)*Math.min(1,dt*pk);
+  // Каждый следующий слой компактнее: размах сверх своего радиуса гасится, слой держится у своей точки притяжения
+  const Am=Math.min(CW,CH)*Math.max(.3,.5-layer*.06),ex=Math.hypot(P.x,P.y)>Am&&!(stc&&stc.tot)?1.6:0;
+  P.vx+=(-kx*P.x-(c+ex)*P.vx)*dt;P.vy+=(-ky*P.y-(c+ex)*P.vy)*dt;
   // Мягкие края: у границы холста ведро плавно отталкивается, а не бьётся (без прямых линий вдоль края).
   const bx=piv.x+P.x,by=piv.y+P.y,M=90,K=60;
   if(bx<M)P.vx+=(M-bx)*K*dt;else if(bx>CW-M)P.vx-=(bx-CW+M)*K*dt;
@@ -1178,17 +1187,35 @@ BK=(function(){
   let x=piv.x+P.x,y=piv.y+P.y;
   if(x<12||x>CW-12){x=Math.max(12,Math.min(CW-12,x));P.x=x-piv.x;P.vx*=-.2}if(y<12||y>CH-12){y=Math.max(12,Math.min(CH-12,y));P.y=y-piv.y;P.vy*=-.2}
   const flow=(+$('bk-flow').value)*(.15+a.loud*1.1),wob=.8+.35*Math.sin(lt*.0031)+.15*Math.sin(lt*.0117),
-   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900)*(stc&&stc.tot?2:1)*(.4+.6*lvl); // с трафаретом струя толще, иначе картинка проявляется слишком долго; меньше краски в ведре — тоньше струя
+   r=(1.5+flow*15)*wob*(.55+a.bass*1.1)/(1+Math.hypot(P.vx,P.vy)/900)*(stc&&stc.tot?2:1)*(.4+.6*lvl)*layerW()*(flowK<1?.3+.7*flowK:1)*(flowK>0?1:0); // слои всё тоньше, ближе к «воздуху» струя тоньше и иссякает; с трафаретом струя толще, иначе картинка проявляется слишком долго; меньше краски в ведре — тоньше струя
   if(r>.6){const dx=x-ox,dy=y-oy,d=Math.hypot(dx,dy),n=Math.max(1,Math.ceil(d/(r*.5)));
    for(let i=1;i<=n;i++)blob(ox+dx*i/n,oy+dy*i/n,r*(.85+R()*.3))}
-  if(!first)return;
-  if(a.beat)splash(x,y,a.beat,r);
+  if(!first||!flowK)return;
+  // Брызги не на каждом бите, а на сильных и на первой доле такта: ритм виден, но без шума
+  if(a.beat&&beatN%8===1)splash(x,y,a.beat*.6,r,false,true);
   if(a.drop)splash(x,y,1,r*1.5,true);
-  if(a.hit&&ch>.2)splash(x,y,a.hit*ch*.45,r*.6);
-  speckle(x,y,a.high)}
- function onDrop(){const cs=$('bk-cyc').checked&&RC&&RC.length>1?RC:[col];ci=(ci+1)%cs.length;cur=cs[ci];flash=1.6}
- function onBeat(b){beatN++;flash=1;const bt=$('bk-beat');bt.classList.add('on');setTimeout(()=>bt.classList.remove('on'),90);
-  const cs=$('bk-cyc').checked&&RC&&RC.length>1?RC:[col];if(cs.length>1&&(b>.6||beatN%4===0)){ci=(ci+1)%cs.length}cur=cs[ci%cs.length]}
+  speckle(x,y,a.high*.15)}
+ // ===== Композиция: порядок в беспорядке =====
+ // Картина строится слоями, как у живописцев-абстракционистов: один слой = один цвет и своя точка притяжения
+ // (по третям холста). Первый слой широкий и главный, следующие тоньше; цветов не больше трёх.
+ // Слой меняется на дропе или через 12 тактов. Галочка «Оставлять воздух»: по мере заполнения холста
+ // струя тоньше, и когда закрашено ~60%, ведро перестаёт лить, чтобы между линиями осталось дыхание.
+ const FOC=[[.45,.48],[.64,.58],[.34,.6],[.6,.36],[.5,.5]],covC=document.createElement('canvas');covC.width=120;covC.height=60;
+ const covX=covC.getContext('2d',{willReadFrequently:true});
+ let layer=0,layerAt=0,cov0=0,flowK=1,done=false,dripN=0,nextAir=0;
+ const palette=()=>($('bk-cyc').checked&&RC&&RC.length>1?RC:[col]).slice(0,3),layerW=()=>stc&&stc.tot?1:Math.max(.4,Math.pow(.72,layer));
+ function painted(){covX.clearRect(0,0,120,60);covX.drawImage(cv,0,0,120,60);const d=covX.getImageData(0,0,120,60).data;let n=0;for(let i=3;i<d.length;i+=4)n+=d[i];return n/7200/255} // доля холста под краской (средняя непрозрачность уменьшенной копии)
+ function focus(){const f=FOC[layer%FOC.length];return{x:CW*f[0]+(R()-.5)*90,y:CH*f[1]+(R()-.5)*60}}
+ const DONE='Картина готова, между линиями остался воздух. Останови ведро или сними «Оставлять воздух», чтобы лить дальше.';
+ function finish(){flowK=0;if(!done){done=true;st(DONE)}}
+ // С воздухом картина из четырёх слоёв: после четвёртого ведро перестаёт лить
+ function newLayer(t){if(layer>=3&&$('bk-air').checked&&!(stc&&stc.tot)){finish();return}layer++;layerAt=t;dripN=0;const cs=palette();ci=layer%cs.length;cur=cs[ci];lvl=1;flash=1.6;if(!(stc&&stc.tot))pivT=focus()}
+ function air(t){if(t<nextAir||(stc&&stc.tot))return;nextAir=t+1000;
+  if(!$('bk-air').checked){if(done){done=false;layerAt=t;st(listeningMsg())}flowK=1;return}if(done){flowK=0;return}
+  const p=(painted()-cov0)/Math.max(.05,1-cov0);flowK=Math.max(0,Math.min(1,(.42-p)/.16));if(!flowK)finish()}
+ function onDrop(t){if(t-layerAt>20000)newLayer(t);else flash=1.6}
+ function onBeat(b,t){beatN++;flash=1;const bt=$('bk-beat');bt.classList.add('on');setTimeout(()=>bt.classList.remove('on'),90);
+  if(t-layerAt>16*4*(tempo||600))newLayer(t)}
  // ===== Как выглядит ведро: вид сверху на оверлее #pend =====
  // Металлический обод, дужка, к середине которой привязана верёвка, внутри краска текущего цвета.
  // Краска плещется (отстаёт от ускорения ведра, на битах волна), по уровню краски видно, сколько осталось:
@@ -1234,8 +1261,8 @@ BK=(function(){
   rope(hx,hy,hd[0],hd[1],th*-14);hook(hx,hy)}
  function idle(){if(idleRaf||run||page!=='bucket')return;const f=t=>{idleRaf=0;if(run)return;if(page!=='bucket'){px.clearRect(0,0,CW,CH);return}drawIdle(t);if(!RM)idleRaf=requestAnimationFrame(f)};idleRaf=requestAnimationFrame(f)}
  function loop(t){if(!run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;const a=analyse(t);
-  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat)onBeat(a.beat);
-  W+=(($('bk-sync').checked?Wt:W0)-W)*Math.min(1,dt*.6);if(a.drop)onDrop();if(AN&&window.KT)KT.react(a);
+  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat)onBeat(a.beat,t);air(t);
+  W+=(($('bk-sync').checked?Wt:W0)-W)*Math.min(1,dt*.6);if(a.drop)onDrop(t);if(AN&&window.KT)KT.react(a);
   const ts=Math.max(-.35,Math.min(.35,a.cent*chaos()*4));shade+=(ts-shade)*.08;
   const S=!!(stc&&stc.tot);dc=S?lx:ctx;if(S){lx.clearRect(0,0,CW,CH);if(t>nextAim){nextAim=t+3000+R()*2500;pivT=aim()}}
   wet(!S);for(let i=0;i<4;i++)step(dt/4,a,i===0);runDrips(dt);
@@ -1247,7 +1274,7 @@ BK=(function(){
  async function go(){if(run){run=false;cancelAnimationFrame(raf);drawBucket();idle();$('bk-go').textContent='Запустить ведро';st('Ведро остановлено. «Отменить» уберёт весь разлив.');return}
   // Если звук ещё не подключён, сначала предлагаем подключить его (тот же клик, браузер разрешит окно выбора).
   if(!AN)await listen();
-  snap();reset();cur=col;ci=0;run=true;lt=performance.now();metro=lt;$('bk-go').textContent='Остановить ведро';
+  snap();reset();cur=palette()[0];ci=0;layer=0;layerAt=performance.now();dripN=0;flowK=1;done=false;nextAir=layerAt+1000;cov0=painted();if(!(stc&&stc.tot))pivT=focus();run=true;lt=performance.now();metro=lt;$('bk-go').textContent='Остановить ведро';
   if(AN)st(listeningMsg());raf=requestAnimationFrame(loop)}
  $('bk-listen').onclick=()=>listen();$('bk-go').onclick=go;
  $('bk-file-btn').onclick=()=>$('bk-file').click();$('bk-file').onchange=e=>{playFile(e.target.files[0]);e.target.value=''};
@@ -1558,7 +1585,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261213-235907';
+const APP_VER='20261214-001118';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
