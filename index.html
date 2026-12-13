@@ -723,8 +723,10 @@ $('cc').oninput=e=>{setCol(e.target.value);if(window.MX&&MX.on)MX.reset()};
 setCol(col);
 function pos(ev){const r=cv.getBoundingClientRect();return[(ev.clientX-r.left)*cv.width/r.width,(ev.clientY-r.top)*cv.height/r.height]}
 function snap(){hist.push(shot());if(hist.length>16)hist.shift();redo=[]}
-cv.addEventListener('pointerdown',ev=>{cv.setPointerCapture(ev.pointerId);snap();drawing=true;bristles=[];last=pos(ev);if(PT())PE.begin(last,ev);else dot(last)});
-cv.addEventListener('pointermove',ev=>{if(!drawing)return;const p=pos(ev);if(PT()){PE.move(p,ev);last=p;return}
+// Рисует только первый палец (pid); второй палец не начинает новый мазок и не обрывает текущий
+let pid=null;
+cv.addEventListener('pointerdown',ev=>{if(drawing)return;pid=ev.pointerId;try{cv.setPointerCapture(pid)}catch(e){}snap();drawing=true;bristles=[];last=pos(ev);if(PT())PE.begin(last,ev);else dot(last)});
+cv.addEventListener('pointermove',ev=>{if(!drawing||ev.pointerId!==pid)return;const p=pos(ev);if(PT()){PE.move(p,ev);last=p;return}
  const w=+$('size').value*(ev.pressure&&ev.pressure!==.5?.4+ev.pressure:1);
  if(tool!=='brush')stroke(last,p,w);else{ctx.strokeStyle=col;ctx.globalAlpha=.8;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';
  ctx.beginPath();ctx.moveTo(last[0],last[1]);ctx.lineTo(p[0],p[1]);ctx.stroke();ctx.globalAlpha=1}last=p});
@@ -833,7 +835,7 @@ var MX=(()=>{const box=$('mixer'),dr=$('mx-drops'),res=$('mx-res'),chk=$('mx-on'
  chk.onchange=()=>{box.classList.toggle('on',chk.checked);drops=[];draw();$('mx-hint').textContent=chk.checked?'Нажимай цвета в палитре, чтобы добавить капли. Нажми на каплю, чтобы убрать её.':'Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.'};
  $('mx-reset').onclick=()=>{drops=[];draw()};
  return{get on(){return chk.checked&&PT()},add(c){drops.push(c);if(drops.length>16)drops.shift();apply()},reset(){drops=[];draw()},mixHex}})();
-['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{if(drawing&&PT())PE.end();drawing=false}));
+['pointerup','pointercancel','lostpointercapture'].forEach(t=>cv.addEventListener(t,ev=>{if(ev.pointerId!==pid)return;if(drawing&&PT())PE.end();drawing=false;pid=null}));
 function dot(p){if(tool!=='brush'){stroke(p,[p[0]+.1,p[1]],+$('size').value);return}ctx.fillStyle=col;ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(p[0],p[1],+$('size').value/2,0,7);ctx.fill();ctx.globalAlpha=1}
 $('undo').onclick=()=>{const h=hist.pop();if(h){redo.push(shot());restore(h)}};$('redo').onclick=()=>{const r=redo.pop();if(r){hist.push(shot());restore(r)}};
 const TOOLS=[['brush','Кисть'],['gouache','Гуашь'],['oil','Масло'],['water','Акварель'],['pencil','Карандаш'],['marker','Маркер'],['chalk','Мел'],['spray','Спрей'],['eraser','Ластик']];
@@ -850,14 +852,19 @@ function render(){const g=$('gal');g.innerHTML='';$('empty').style.display=entri
   const d=document.createElement('div');const b=document.createElement('b');b.textContent=e.e+' · '+e.t;d.appendChild(b);
   if(e.n){const p=document.createElement('p');p.textContent=e.n;d.appendChild(p)}c.appendChild(d);
   const x=document.createElement('button');x.className='b';x.textContent='Удалить';x.onclick=()=>{entries.splice(i,1);persist();render()};c.appendChild(x);g.appendChild(c)})}
-function persist(){try{localStorage.setItem('emo-entries',JSON.stringify(entries))}catch(e){try{localStorage.setItem('emo-entries',JSON.stringify(entries.map(x=>({...x,stk:[]}))))}catch(e2){}}}
+// Пишет галерею в localStorage. 1 = сохранено, 2 = новая запись (entries[0]) сохранена без картинок, 0 = не хватило места.
+// Картинки убираются только у новой записи (fresh), у старых они остаются.
+function persist(fresh){const k='emo-entries';try{localStorage.setItem(k,JSON.stringify(entries));return 1}catch(e){}
+ const n=fresh&&entries[0];if(n&&n.stk&&n.stk.length){const s=n.stk;n.stk=[];try{localStorage.setItem(k,JSON.stringify(entries));return 2}catch(e){}n.stk=s}return 0}
 $('save').onclick=()=>{const n=$('note').value.trim();
  if(blank()&&!n&&!stickers.length){$('msg').textContent='Нарисуй что-нибудь или напиши заметку.';return}
  const o=document.createElement('canvas');o.width=480;o.height=240;const x=o.getContext('2d');
  x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()||'#fff';x.fillRect(0,0,480,240);x.drawImage(cv,0,0,480,240);x.globalAlpha=.75;x.globalCompositeOperation='multiply';x.drawImage($('tex'),0,0,480,240);x.globalAlpha=1;x.globalCompositeOperation='source-over';
  entries.unshift({e:cur[0],c:cur[1],n,t:new Date().toLocaleString('ru-RU',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}),img:o.toDataURL('image/jpeg',.8),stk:stickers.map(s=>({s:s.src,x:+s.x.toFixed(2),y:+s.y.toFixed(2),w:+s.w.toFixed(2)}))});
- entries=entries.slice(0,30);persist();render();
- ctx.clearRect(0,0,cv.width,cv.height);hist=[];redo=[];HT.fill(0);SH.fill(1);WT.fill(0);clearStk();$('note').value='';$('msg').textContent='Сохранено.'};
+ const ok=persist(true);
+ if(!ok){entries.shift();$('msg').textContent='Не хватает места для записи. Удали старые записи во вкладке «Записи» и попробуй снова.';return}
+ render();
+ ctx.clearRect(0,0,cv.width,cv.height);hist=[];redo=[];HT.fill(0);SH.fill(1);WT.fill(0);clearStk();$('note').value='';$('msg').textContent=ok===2?'Сохранено без картинок: для них не хватило места.':'Сохранено.'};
 try{entries=JSON.parse(localStorage.getItem('emo-entries')||'[]')}catch(e){entries=[]}
 function show(v){['draw','gal'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v)})}
 $('t-draw').onclick=()=>show('draw');$('t-gal').onclick=()=>show('gal');
@@ -930,7 +937,7 @@ BK=(function(){
  const listeningMsg=()=>run?'Слушаю '+SRC[mode]+', ведро качается под биты.':'Слушаю '+SRC[mode]+'. Жми «Запустить ведро».';
  function wire(src,m){AN=AC.createAnalyser();AN.fftSize=1024;AN.smoothingTimeConstant=.35;src.connect(AN);
   fb=new Uint8Array(AN.frequencyBinCount);hist=[];prev=null;quiet=performance.now();warned=false;mode=m;
-  $('bk-listen').textContent='Перестать слушать';st(listeningMsg());meter()}
+  $('bk-listen').textContent='Перестать слушать';st(listeningMsg());cancelAnimationFrame(mraf);meter()}
  const newAC=()=>{AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()};
  async function listen(m){
   if(AN){unlisten();return false}
@@ -962,12 +969,12 @@ BK=(function(){
   if(AC)AC.close();AC=AN=null;mode=null;if(window.KT)KT.stop();$('bk-lvl').style.width='0';
   $('bk-listen').textContent=LBL[MODE];st(run?'Звука больше нет, ведро качается под ровный ритм.':'Звук отключён.')}
  // Индикатор громкости и подсказка, если звук подключён, но приходит тишина.
- let quiet=0,warned=false;
+ let quiet=0,warned=false,mraf=0; // mraf: кадр meter(), один цикл на всё время (иначе при смене источника их становится два)
  function level(){if(!AN)return 0;AN.getByteFrequencyData(fb);let s=0;const m=fb.length>>1;for(let i=0;i<m;i++)s+=fb[i];return s/m/255}
  function meter(){if(!AN)return;const now=performance.now();if(!run&&window.KT)KT.react(analyse(now));const l=run?lastLoud:(window.KT?lastLoud:level());$('bk-lvl').style.width=Math.min(100,l*250)+'%';
   if(l>.01){quiet=now;if(warned){warned=false;st(listeningMsg())}}
   else if(now-quiet>3000&&!warned){warned=true;st(mode==='mic'?'Микрофон почти ничего не слышит. Сделай музыку громче или поднеси телефон к динамику.':mode==='file'?'Трек на паузе.':'Звук подключён, но приходит тишина. Включена ли музыка? Если да, перезапусти и отметь «Поделиться системным звуком».')}
-  requestAnimationFrame(meter)}
+  mraf=requestAnimationFrame(meter)}
  let lastLoud=0;
  // Признаки звука, из которых складывается характер трека:
  //  bass — сила раскачки и толщина струи; mid (медленно) — форма петель (соотношение частот маятника);
@@ -1046,7 +1053,7 @@ BK=(function(){
   // Если звук ещё не подключён, сначала предлагаем подключить его (тот же клик, браузер разрешит окно выбора).
   if(!AN)await listen();
   snap();reset();cur=col;ci=0;run=true;lt=performance.now();metro=lt;$('bk-go').textContent='Остановить ведро';
-  if(AN)st('Слушаю звук компьютера, ведро качается под биты.');raf=requestAnimationFrame(loop)}
+  if(AN)st(listeningMsg());raf=requestAnimationFrame(loop)}
  $('bk-listen').onclick=()=>listen();$('bk-go').onclick=go;
  $('bk-file-btn').onclick=()=>$('bk-file').click();$('bk-file').onchange=e=>{playFile(e.target.files[0]);e.target.value=''};
  $('bk-listen').textContent=LBL[MODE];
@@ -1154,7 +1161,7 @@ var KT=(function(){
  return{react,purr,stop,say,care,emo:n=>{const a=EMO_SAY[n];if(a&&!busy)say(pk(a))},goEat}})();
 // Котик откликается на выбор эмоции и на сохранение записи.
 (function(){const se=setEmo;setEmo=function(e){se(e);KT.emo(e[0])};
- const sv=$('save').onclick;$('save').onclick=function(){sv.call(this);if($('msg').textContent==='Сохранено.')KT.say('Записано. Спасибо, что делишься чувствами. Мрр.')}})();
+ const sv=$('save').onclick;$('save').onclick=function(){sv.call(this);if($('msg').textContent.startsWith('Сохранено'))KT.say('Записано. Спасибо, что делишься чувствами. Мрр.')}})();
 
 /* ---------- Знакомство, обучение, настройки, клавиши, телефон ---------- */
 (()=>{
@@ -1267,8 +1274,10 @@ var KT=(function(){
 
  // 4. Горячие клавиши (только там, где они работают; не мешают вводу текста)
  const typing=t=>t&&(t.closest('input,textarea,select,[contenteditable="true"],.stk')||t.isContentEditable);
+ // Любое открытое окно (знакомство, настройки, Mur, обучение, «О приложении», гайд) выключает горячие клавиши
+ const dlgOpen=()=>[onb,set,mur,tour,about,music].some(d=>!d.hidden);
  document.addEventListener('keydown',e=>{
-  if(!onb.hidden||!set.hidden||typing(e.target)||$('v-draw').hidden)return;
+  if(dlgOpen()||typing(e.target)||$('v-draw').hidden)return;
   const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
   if(mod&&(k==='z'||k==='я')&&!e.shiftKey){e.preventDefault();$('undo').click()}
   else if(mod&&(k==='y'||k==='н'||((k==='z'||k==='я')&&e.shiftKey))){e.preventDefault();$('redo').click()}
@@ -1316,7 +1325,7 @@ var KT=(function(){
  $('fs-rot-x').onclick=()=>{rotOff=true;$('fs-rot').hidden=true};
  document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&isFs())setFs(false)});
  addEventListener('resize',fsLayout);
- document.addEventListener('keydown',e=>{if(typing(e.target)||!onb.hidden||!set.hidden||!mur.hidden)return;
+ document.addEventListener('keydown',e=>{if(typing(e.target)||dlgOpen())return;
   if(e.key==='Escape'&&isFs())setFs(false);else if((e.key==='f'||e.key==='а')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('v-draw').hidden)setFs(!isFs())});
  $('t-gal').addEventListener('click',()=>setFs(false));
 
@@ -1333,7 +1342,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261213-010930';
+const APP_VER='20261213-225058';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
