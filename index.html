@@ -209,6 +209,7 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .bk-sl label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:14px}
 .bk-sl label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
 #bk-cols i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-left:4px;vertical-align:middle;border:1px solid var(--line)}
+#bk-cols i.main{width:18px;height:18px;box-shadow:0 0 0 2px var(--acc)}
 #pend{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #tex{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;mix-blend-mode:multiply;opacity:.75}
 .seg{display:flex;flex-wrap:wrap;gap:6px;width:100%}
@@ -537,7 +538,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <label><input type="checkbox" id="bk-sync" checked> Качаться в такт музыке</label>
 <label><input type="checkbox" id="bk-drip" checked> Потёки краски</label>
 <label><input type="checkbox" id="kt-snd" checked> Котик мурлычет вслух</label>
-<span class="hint">Цвета ведра (последние выбранные): <span id="bk-cols"></span></span>
+<span class="hint">Цвета картины (первый — главный слой): <span id="bk-cols"></span></span>
 </div></details>
 </div>
 <div class="adv" id="adv" hidden><div class="mixer" id="mixer"><label class="mx-on"><input type="checkbox" id="mx-on"> <span aria-hidden="true">🎨</span> Смешивать цвета</label><span class="mx-drops" id="mx-drops" role="group" aria-label="Капли краски в смеси"></span><span class="mx-eq" aria-hidden="true">=</span><span class="mx-res" id="mx-res" role="img" aria-label="Получившийся цвет"></span><button class="b" id="mx-reset">Новая смесь</button><span class="hint mx-hint" id="mx-hint">Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.</span></div><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
@@ -994,7 +995,10 @@ BK=(function(){
  const pc=$('pend'),px=pc.getContext('2d'),R=Math.random,W0=2*Math.PI/2.4;
  let AC=null,AN=null,fb=null,stream=null,run=false,raf=0,lt=0,P=null,hist=[],lastBeat=0,metro=0,beatN=0,ci=0,cur=col,flash=0;
  const st=t=>{$('bk-st').textContent=t};
- function cols(){const el=$('bk-cols');if(!el)return;el.innerHTML='';(RC||[col]).forEach(c=>{const i=document.createElement('i');i.style.background=c;el.appendChild(i)})}
+ // Показываем ровно те цвета, что пойдут в картину: до трёх последних (первый — главный слой) или один, если смена цвета выключена
+ function cols(){const el=$('bk-cols');if(!el)return;el.innerHTML='';const cy=$('bk-cyc').checked&&RC&&RC.length>1;
+  (cy?RC.slice(0,3):[col]).forEach((c,k)=>{const i=document.createElement('i');i.style.background=c;if(!k&&cy)i.className='main';el.appendChild(i)})}
+ $('bk-cyc').addEventListener('change',cols);
  // Источники звука:
  //  screen — весь звук компьютера (Chrome/Edge на Windows: «Весь экран» + «Поделиться системным звуком»);
  //  mic    — микрофон: на телефоне браузер не отдаёт звук других приложений, поэтому слушаем музыку из динамика;
@@ -1585,7 +1589,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261214-001118';
+const APP_VER='20261214-002847';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
