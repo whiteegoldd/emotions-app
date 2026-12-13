@@ -201,8 +201,9 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .bucket summary{cursor:pointer;color:var(--mute);margin:0 0 8px}
 .beat{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
 .beat.on{background:var(--acc);transform:scale(1.4)}
-.lvl{width:60px;height:6px;border-radius:3px;background:var(--line);overflow:hidden;flex:none}
-.lvl i{display:block;height:100%;width:0;background:var(--acc)}
+.eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px;flex:none}
+.eq i{display:block;width:7px;height:2px;border-radius:2px;background:var(--line);transition:height .05s linear}
+#eq-b{background:var(--acc)}#eq-m{background:#c3a6e0}#eq-h{background:#9ccde8}
 .bk-sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px;margin-bottom:10px;align-items:center}
 .bk-sl label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:14px}
 .bk-sl label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
@@ -517,7 +518,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 </div>
 <div class="bucket" id="bucket">
 <div class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></div>
-<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="hint" id="bk-bpm" title="Темп, под который качается ведро"></span><span class="lvl" title="Громкость входящего звука"><i id="bk-lvl"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» → «Поделиться системным звуком».</span></div>
+<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="hint" id="bk-bpm" title="Темп, под который качается ведро"></span><span class="eq" title="Что слышит ведро: бас, середина, верх" aria-hidden="true"><i id="eq-b"></i><i id="eq-m"></i><i id="eq-h"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» и «Поделиться системным звуком», или «Вкладка» с музыкой и «Поделиться звуком вкладки».</span></div>
 <div id="bk-player"></div>
 <div class="tools bk-stencil"><button class="b" id="bk-img-btn" data-tip="Ведро будет лить краску только внутри картинки, и она постепенно проявится"><span aria-hidden="true">🖼</span> Картинка-трафарет</button><input type="file" id="bk-img" accept="image/*" hidden><button class="b" id="bk-img-x" hidden>Убрать трафарет</button><span class="hint" id="bk-fill">Можно и перетащить картинку на холст.</span></div>
 <div class="bk-sl" id="bk-stc-opts" hidden>
@@ -692,11 +693,11 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <ol>
 <li>Над холстом переключись на страницу <b>«Ведро и музыка»</b>.</li>
 <li>Включи музыку где угодно: в браузере, в Spotify, в плеере.</li>
-<li>Нажми <b>«Слушать звук компьютера»</b>. Браузер спросит, чем поделиться: выбери <b>«Весь экран»</b> и обязательно включи галочку <b>«Поделиться системным звуком»</b> (или «звуком вкладки»). Экран никуда не отправляется, приложению нужен только звук.</li>
-<li>Полоска громкости рядом с кнопками начнёт прыгать в такт. Нажми <b>«Запустить ведро»</b>.</li>
+<li>Нажми <b>«Слушать звук компьютера»</b>. Браузер спросит, чем поделиться. Весь звук компьютера: <b>«Весь экран»</b> и галочка <b>«Поделиться системным звуком»</b> (Windows). Только музыка из браузера (Spotify, YouTube; так работает и на Mac): <b>«Вкладка»</b> с музыкой и галочка <b>«Поделиться звуком вкладки»</b>. Экран никуда не отправляется, приложению нужен только звук, а видео берётся самое маленькое, чтобы не нагружать компьютер.</li>
+<li>Три столбика рядом с кнопками (бас, середина, верх) начнут прыгать, а кружок мигать на битах. Нажми <b>«Запустить ведро»</b>.</li>
 <li>Чтобы остановить, нажми <b>«Остановить ведро»</b>. Если результат не понравился, «Отменить» уберёт весь разлив целиком.</li>
 </ol>
-<p class="tip">Если полоска не двигается, скорее всего, не была включена галочка звука. Нажми «Перестать слушать» и попробуй ещё раз.</p>
+<p class="tip">Если столбики не двигаются, скорее всего, не была включена галочка звука. Нажми «Перестать слушать» и попробуй ещё раз.</p>
 
 <h3><span aria-hidden="true">📱</span> На телефоне</h3>
 <ul>
@@ -722,9 +723,10 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>Поток краски</b>: тонкая струйка или щедрая лужа. Внутри ведра видно, сколько краски осталось: чем её меньше, тем тоньше струя. На сильных моментах трека ведро доливается.</li>
 <li><b>Чувствительность к битам</b>: если ведро пропускает биты, прибавь; если дёргается от каждого шороха, убавь.</li>
 <li><b>Менять цвет на сильных долях</b>: выключи, чтобы лился один цвет.</li>
-<li><b>Качаться в такт музыке</b>: ведро слушает темп трека (он виден рядом с кнопками, например «≈ 120 BPM») и подстраивает размах под такт. Выключи, чтобы оно качалось в своём ритме.</li>
+<li><b>Качаться в такт музыке</b>: ведро слушает темп трека (он виден рядом с кнопками, например «≈ 120 BPM») и подстраивает размах под такт. Темп находится за 5–10 секунд; если бит на миг пропал, ведро не сбивается и держит ритм. Выключи, чтобы оно качалось в своём ритме.</li>
 <li><b>Потёки краски</b>: крупные брызги медленно стекают вниз, как свежая краска. Выключи для чистых брызг.</li>
-<li><b>Котик мурлычет вслух</b>: пока ведро слушает звук компьютера, котик мурлычет молча, чтобы не сбить ритм.</li>
+<li><b>Котик мурлычет вслух</b>: в свежих Chrome, Edge и Brave, при захвате вкладки и со своим треком мурлыканье не попадает в анализ, и котик мурлычет вслух. В остальных случаях и с микрофоном он мурлычет молча, чтобы не сбить ритм.</li>
+<li><b>Громкость не важна</b>: ведро само подстраивается под тихую и громкую музыку, крутить громкость компьютера не нужно.</li>
 </ul>
 
 <h3><span aria-hidden="true">✨</span> Советы</h3>
@@ -996,22 +998,31 @@ BK=(function(){
  //  file   — свой аудиофайл: играет прямо в приложении, синхронизация самая точная.
  const canScreen=!!(navigator.mediaDevices&&navigator.mediaDevices.getDisplayMedia)&&!matchMedia('(pointer:coarse)').matches,
   MODE=canScreen?'screen':'mic',LBL={screen:'Слушать звук компьютера',mic:'Слушать микрофоном'},SRC={screen:'звук компьютера',mic:'микрофон',file:'трек'};
- let mode=null,audioEl=null;
+ let mode=null,audioEl=null,ownEx=false; // ownEx: звук самого приложения в захват не попадает (котик может мурлыкать вслух)
  const listeningMsg=()=>run?'Слушаю '+SRC[mode]+', ведро качается под биты.':'Слушаю '+SRC[mode]+'. Жми «Запустить ведро».';
- function wire(src,m){AN=AC.createAnalyser();AN.fftSize=1024;AN.smoothingTimeConstant=.35;src.connect(AN);
-  fb=new Uint8Array(AN.frequencyBinCount);hist=[];prev=null;quiet=performance.now();warned=false;mode=m;
+ // fftSize 2048: полоса ~23 Гц, на бас 30–150 Гц приходится 5–6 полос (было 2–3). Диапазон дБ шире, чтобы громкий звук не упирался в потолок
+ function wire(src,m){AN=AC.createAnalyser();AN.fftSize=2048;AN.smoothingTimeConstant=.25;AN.minDecibels=-95;AN.maxDecibels=-20;src.connect(AN);
+  fb=new Uint8Array(AN.frequencyBinCount);resetAnalysis();quiet=performance.now();warned=false;mode=m;
   $('bk-listen').textContent='Перестать слушать';st(listeningMsg());cancelAnimationFrame(mraf);meter()}
  const newAC=()=>{AC=new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()};
  async function listen(m){
   if(AN){unlisten();return false}
   m=typeof m==='string'?m:MODE;
   if(m==='screen'){
-   try{stream=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'monitor'},audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false},systemAudio:'include',monitorTypeSurfaces:'include',selfBrowserSurface:'exclude',surfaceSwitching:'exclude'})}
-   catch(e){stream=null;st('Захват звука отменён, ведро будет качаться под ровный ритм.');return false}
-   const a=stream.getAudioTracks();
-   if(!a.length){stream.getTracks().forEach(t=>t.stop());stream=null;st('Звук не пришёл: в окне выбора включи «Поделиться системным звуком» (на вкладке «Весь экран»).');return false}
+   // Можно выбрать весь экран (звук компьютера, Windows) или вкладку с музыкой (Spotify в браузере, YouTube; работает и на macOS).
+   // restrictOwnAudio: звук самого приложения (мурлыканье котика) в захват не попадает (свежие Chrome/Edge/Brave, остальные просто не знают этой настройки).
+   // Видео просим маленькое и 1 кадр в секунду: оно нужно только чтобы захват звука не прервался, картинку мы не используем.
+   const AU={echoCancellation:false,noiseSuppression:false,autoGainControl:false,restrictOwnAudio:true,suppressLocalAudioPlayback:false},
+    OPT={audio:AU,systemAudio:'include',monitorTypeSurfaces:'include',selfBrowserSurface:'exclude',surfaceSwitching:'include'},
+    cancel=()=>{stream=null;st('Захват звука отменён, ведро будет качаться под ровный ритм.');return false};
+   try{stream=await navigator.mediaDevices.getDisplayMedia({...OPT,video:{displaySurface:'monitor',frameRate:{ideal:1,max:5},width:{ideal:320},height:{ideal:180}}})}
+   catch(e){if(!e||e.name==='NotAllowedError'||e.name==='AbortError')return cancel();
+    try{stream=await navigator.mediaDevices.getDisplayMedia({...OPT,video:true})}catch(e2){return cancel()}} // браузер не понял настройки видео — просим попроще
+   const a=stream.getAudioTracks(),vt=stream.getVideoTracks()[0],surf=vt&&vt.getSettings?vt.getSettings().displaySurface:'';
+   if(!a.length){stream.getTracks().forEach(t=>t.stop());stream=null;st('Звук не пришёл. В окне выбора: «Весь экран» и галочка «Поделиться системным звуком», или «Вкладка» с музыкой и «Поделиться звуком вкладки».');return false}
    // Видеодорожку НЕ останавливаем: в Chrome на Windows системный звук живёт, пока идёт захват экрана. Просто не используем её.
-   stream.getVideoTracks().forEach(t=>{t.enabled=false;t.onended=unlisten});
+   stream.getVideoTracks().forEach(t=>{t.enabled=false;t.onended=unlisten;try{t.applyConstraints({frameRate:1}).catch(()=>{})}catch(e){}});
+   const as=a[0].getSettings?a[0].getSettings():{};ownEx=as.restrictOwnAudio===true||surf==='browser';SRC.screen=surf==='browser'?'вкладку':'звук компьютера';
    newAC();a[0].onended=unlisten;wire(AC.createMediaStreamSource(new MediaStream(a)),m);return true}
   // Микрофон: без шумоподавления и эхоподавления, иначе браузер «вырежет» музыку как фон.
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){st(isSecureContext?'Этот браузер не даёт доступ к микрофону. Включи свой трек кнопкой «Свой трек».':'Микрофон работает только на защищённой странице (https). Пока можно включить свой трек кнопкой «Свой трек».');return false}
@@ -1029,14 +1040,16 @@ BK=(function(){
   try{await audioEl.play()}catch(e){st('Нажми ▶ в плеере, чтобы трек заиграл.')}}
  function unlisten(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;
   if(audioEl){audioEl.pause();URL.revokeObjectURL(audioEl.src);audioEl.remove();audioEl=null}
-  if(AC)AC.close();AC=AN=null;mode=null;if(window.KT)KT.stop();$('bk-lvl').style.width='0';
+  if(AC)AC.close();AC=AN=null;mode=null;ownEx=false;SRC.screen='звук компьютера';lastA=null;if(window.KT)KT.stop();eqShow(null);
   $('bk-listen').textContent=LBL[MODE];st(run?'Звука больше нет, ведро качается под ровный ритм.':'Звук отключён.')}
  // Индикатор громкости и подсказка, если звук подключён, но приходит тишина.
  let quiet=0,warned=false,mraf=0; // mraf: кадр meter(), один цикл на всё время (иначе при смене источника их становится два)
- function level(){if(!AN)return 0;AN.getByteFrequencyData(fb);let s=0;const m=fb.length>>1;for(let i=0;i<m;i++)s+=fb[i];return s/m/255}
- function meter(){if(!AN)return;const now=performance.now();if(!run&&window.KT)KT.react(analyse(now));const l=run?lastLoud:(window.KT?lastLoud:level());$('bk-lvl').style.width=Math.min(100,l*250)+'%';
+ // Мини-эквалайзер: бас, середина, верх (уже с автогромкостью) — видно, что слышит ведро
+ const EQ=['eq-b','eq-m','eq-h'].map($);
+ function eqShow(a){EQ.forEach((el,i)=>{el.style.height=a?(2+Math.min(1,[a.bass,a.mid,a.high][i])*14)+'px':''})}
+ function meter(){if(!AN)return;const now=performance.now();if(!run){const a=analyse(now);if(window.KT)KT.react(a)}const l=lastLoud;eqShow(lastA);
   if(l>.01){quiet=now;if(warned){warned=false;st(listeningMsg())}}
-  else if(now-quiet>3000&&!warned){warned=true;st(mode==='mic'?'Микрофон почти ничего не слышит. Сделай музыку громче или поднеси телефон к динамику.':mode==='file'?'Трек на паузе.':'Звук подключён, но приходит тишина. Включена ли музыка? Если да, перезапусти и отметь «Поделиться системным звуком».')}
+  else if(now-quiet>3000&&!warned){warned=true;st(mode==='mic'?'Микрофон почти ничего не слышит. Сделай музыку громче или поднеси телефон к динамику.':mode==='file'?'Трек на паузе.':'Звук подключён, но приходит тишина. Включена ли музыка? Если да, перезапусти и отметь «Поделиться системным звуком» (весь экран) или «Поделиться звуком вкладки» (вкладка).')}
   mraf=requestAnimationFrame(meter)}
  let lastLoud=0;
  // Признаки звука, из которых складывается характер трека:
@@ -1044,33 +1057,55 @@ BK=(function(){
  //  high — мелкие брызги от тарелок; hit — резкие атаки (скачок спектра) толкают ведро в случайную сторону;
  //  drop — громкость резко выше долгого среднего: точка подвеса прыгает, кольцо брызг, смена цвета;
  //  cent — «яркость» звука: светлее/темнее оттенок; тихие места — ведро быстрее затухает.
- let prev=null,lastHit=0,lastDrop=0,piv=null,pivT=null,shade=0;
- const S={bass:0,mid:0,high:0,loud:.3,loudLong:.25,fluxAvg:.01,cent:.3,centAvg:.3};
+ let prev=null,lastHit=0,lastDrop=0,piv=null,pivT=null,shade=0,lastA=null,aT=0,lastOn=0;
+ const S0={bass:0,mid:0,high:0,loud:.3,loudLong:.25,fluxAvg:.01,cent:.3,centAvg:.3,lfM:.01,lfV:0,pkLo:.05,pkMid:.05,pkHigh:.05,pkAll:.05},S={...S0};
+ // Биты: атака баса (прирост спектра 30–150 Гц) выше «среднее + k·разброс» за ~1,5 с. Когда темп известен,
+ // бит ждём в ожидаемый момент: атака около него — бит, между долями — акцент (hit), пропущенный бит достраивается (до 4 подряд).
+ let onsets=[],tempo=0,synth=0;
+ function resetAnalysis(){prev=null;aT=0;lastOn=0;lastBeat=0;onsets=[];tempo=0;synth=0;lastA=null;Object.assign(S,S0);Wt=W0;$('bk-bpm').textContent=''}
  const chaos=()=>+$('bk-chaos').value;
  function analyse(now){
   if(!AN){if(now-metro>600){metro=now;return{beat:.4+R()*.4,hit:0,drop:0,loud:.45,bass:.5,mid:.35,high:.15,cent:(R()-.5)*.1}}
    return{beat:0,hit:R()<.01?.6:0,drop:0,loud:.45,bass:.4,mid:.35,high:.15,cent:0}}
+  // Все средние считаются по времени (tau в секундах), а не по кадрам: на слабом компьютере ведро реагирует так же
+  const dt=aT?Math.min(.1,Math.max(.004,(now-aT)/1000)):.016,al=tau=>1-Math.exp(-dt/tau);aT=now;
   AN.getByteFrequencyData(fb);if(!prev)prev=new Uint8Array(fb.length);
-  const bw=AC.sampleRate/2/fb.length,band=(a,b)=>{let s=0,n=0;for(let i=Math.max(1,Math.floor(a/bw));i*bw<b&&i<fb.length;i++){s+=fb[i];n++}return n?s/n/255:0};
-  const lo=band(20,180),mid=band(300,2000),high=band(4000,12000);
+  const bw=AC.sampleRate/2/fb.length,i0=f=>Math.max(1,Math.floor(f/bw)),band=(a,b)=>{let s=0,n=0;for(let i=i0(a);i*bw<b&&i<fb.length;i++){s+=fb[i];n++}return n?s/n/255:0};
+  const lo=band(30,150),mid=band(300,2000),high=band(4000,12000);
+  let lf=0,ln=0;for(let i=i0(30);i*bw<150;i++){const d=fb[i]-prev[i];if(d>0)lf+=d;ln++}lf/=Math.max(1,ln)*255;
   let all=0,fl=0,cw=0;const m=fb.length>>1;for(let i=0;i<m;i++){all+=fb[i];cw+=fb[i]*i;const d=fb[i]-prev[i];if(d>0)fl+=d}prev.set(fb);
   const cent=all?cw/all/m:0;all/=m*255;fl/=m*255;
-  const e=(k,v,a)=>{S[k]+=(v-S[k])*a};
-  e('bass',lo,.25);e('mid',mid,.03);e('high',high,.3);e('loud',all,.2);e('loudLong',all,.004);e('fluxAvg',fl,.03);e('cent',cent,.15);e('centAvg',cent,.008);
-  hist.push(lo);if(hist.length>45)hist.shift();
-  const avg=hist.reduce((a,b)=>a+b,0)/hist.length,k=1.55-(+$('bk-sens').value)*.45;let beat=0,hit=0,drop=0;
-  if(hist.length>10&&lo>avg*k&&lo>.12&&now-lastBeat>260){beat=Math.min(1,(lo-avg)/(avg*.6+.05));lastBeat=now}
-  if(!beat&&fl>S.fluxAvg*2.2&&fl>.015&&now-lastHit>120){hit=Math.min(1,fl/(S.fluxAvg*5+.01));lastHit=now}
-  if(all>S.loudLong*1.5&&all>.1&&now-lastDrop>2500){drop=Math.min(1,all/S.loudLong-1.1);lastDrop=now}
-  lastLoud=all;return{beat,hit,drop,loud:Math.min(1,all*1.8),bass:S.bass,mid:S.mid,high:S.high,cent:S.cent-S.centAvg}}
+  // Автогромкость: делим на огибающую максимумов (сразу вверх, вниз за ~6 с). Тихий и громкий звук дают одинаковую реакцию
+  const pk=(k,v)=>{S[k]=Math.max(v,S[k]*Math.exp(-dt/6),.03);return v/S[k]};
+  const nLo=pk('pkLo',lo),nMid=pk('pkMid',mid),nHigh=pk('pkHigh',high),nAll=pk('pkAll',all);
+  const e=(k,v,tau)=>{S[k]+=(v-S[k])*al(tau)};
+  e('bass',nLo,.06);e('mid',nMid,.55);e('high',nHigh,.05);e('loud',nAll,.075);e('loudLong',all,4);e('fluxAvg',fl,.55);e('cent',cent,.1);e('centAvg',cent,2);
+  // Атака баса: выше «среднее + k·разброс»; k от ползунка чувствительности
+  const sd=Math.sqrt(S.lfV),thr=S.lfM+(2.3-(+$('bk-sens').value)*1.5)*sd,on=lf>thr&&lf>.006&&nLo>.35&&now-lastOn>180,
+   str=on?Math.min(1,(lf-S.lfM)/(sd*4+.004)):0;
+  {const d=lf-S.lfM;S.lfM+=d*al(1.5);S.lfV+=(d*d-S.lfV)*al(1.5)}
+  let beat=0,hit=0,drop=0;
+  if(on){lastOn=now;onsets.push(now);if(onsets.length>24)onsets.shift();estimateTempo()}
+  if(tempo&&onsets.length>=8){const ph=(now-lastBeat)/tempo;
+   if(on&&ph>.82){beat=Math.max(.35,str);lastBeat=now;synth=0}            // атака рядом с ожидаемым битом (или позже) — бит
+   else if(on)hit=str*.8;                                                  // атака между долями — акцент
+   else if(ph>1.15&&synth<4&&nAll>.25){beat=.4;lastBeat+=tempo;synth++}}    // бит пропущен, а музыка играет — достраиваем
+  else if(on&&now-lastBeat>260){beat=Math.max(.3,str);lastBeat=now}         // темп ещё не понятен
+  if(!beat&&!hit&&fl>S.fluxAvg*2.2&&fl>.015&&now-lastHit>120){hit=Math.min(1,fl/(S.fluxAvg*5+.01));lastHit=now}
+  if(all>S.loudLong*1.45&&nAll>.55&&now-lastDrop>2500){drop=Math.min(1,all/S.loudLong-1.1);lastDrop=now}
+  lastLoud=all;return lastA={beat,hit,drop,loud:Math.min(1,S.loud*.65),bass:S.bass,mid:S.mid,high:S.high,cent:S.cent-S.centAvg}}
  // Качание в такт: по интервалам между битами оцениваем темп и подстраиваем период маятника под 2, 4 или 8 долей
  // (ближе всего к исходным 2,4 с). Тогда петли повторяются каждый такт, а толчки на битах приходят в одну и ту же фазу.
- let W=W0,Wt=W0,bts=[],tempo=0;
- function trackBeat(now){bts.push(now);if(bts.length>17)bts.shift();
-  const iv=[];for(let i=1;i<bts.length;i++){let d=bts[i]-bts[i-1];if(d<250||d>2000)continue;while(d<400)d*=2;while(d>=800)d/=2;iv.push(d)}
-  if(iv.length<5)return;iv.sort((a,b)=>a-b);tempo=iv[iv.length>>1];
-  let best=2.4,bd=1e9;for(const n of[2,4,8]){const p=n*tempo/1000;if(Math.abs(p-2.4)<bd){bd=Math.abs(p-2.4);best=p}}
-  Wt=2*Math.PI/best;$('bk-bpm').textContent='≈ '+Math.round(60000/tempo)+' BPM'}
+ let W=W0,Wt=W0;
+ // Темп: гистограмма интервалов между ВСЕМИ парами последних атак (до 2 с), свёрнутых в 400–800 мс (75–150 BPM).
+ // Так восьмые, пропуски и синкопы не сбивают оценку, как сбивали интервалы только между соседними битами.
+ function estimateTempo(){if(onsets.length<8)return;const H=new Float32Array(41);
+  for(let i=0;i<onsets.length;i++)for(let j=i+1;j<onsets.length;j++){let d=onsets[j]-onsets[i];if(d>2000)break;if(d<250)continue;
+   while(d<400)d*=2;while(d>=800)d/=2;const b=(d-400)/10,b0=b|0,f=b-b0;H[b0]+=1-f;H[b0+1]+=f}
+  let best=-1,bv=0;for(let b=0;b<40;b++){const v=H[b]+.5*((H[b-1]||0)+H[b+1]);if(v>bv){bv=v;best=b}}
+  if(best<0||bv<3)return;const t=400+best*10;setTempo(tempo&&Math.abs(t-tempo)<40?tempo*.75+t*.25:t)}
+ function setTempo(ms){tempo=ms;let best=2.4,bd=1e9;for(const n of[2,4,8]){const p=n*ms/1000;if(Math.abs(p-2.4)<bd){bd=Math.abs(p-2.4);best=p}}
+  Wt=2*Math.PI/best;$('bk-bpm').textContent='≈ '+Math.round(60000/ms)+' BPM'}
  // Потёки: после крупных брызг капля медленно стекает вниз, замедляется и истончается, на конце остаётся бусинка.
  let drips=[];
  function addDrip(x,y,r,c){if(!$('bk-drip').checked||drips.length>80||r<1.6||y>CH-30)return;
@@ -1112,7 +1147,8 @@ BK=(function(){
  $('bk-img-x').onclick=()=>{stc=null;ghost();$('bk-img-x').hidden=true;$('bk-stc-opts').hidden=true;$('bk-fill').textContent='Можно и перетащить картинку на холст.';st('Трафарет убран, ведро снова льёт по всему холсту.')};
  $('bk-thr').oninput=()=>{clearTimeout(stencil.t);stencil.t=setTimeout(build,120)};$('bk-ghost').onchange=ghost;
  function reset(){const A=Math.min(CW,CH)*.36;P={x:A*1.25,y:0,vx:0,vy:A*W0*.95};piv={x:CW/2,y:CH/2};pivT={x:CW/2,y:CH/2};shade=0;prev=null;
-  W=Wt=W0;bts=[];tempo=0;drips=[];$('bk-bpm').textContent='';nextAim=nextCov=0;lvl=1;slx=sly=0;lvx=P.vx;lvy=P.vy}
+  drips=[];if(!AN)setTempo(600);W=$('bk-sync').checked?Wt:W0; // без звука ровный ритм 100 BPM; если темп трека уже известен, сразу качаемся в такт
+  nextAim=nextCov=0;lvl=1;slx=sly=0;lvx=P.vx;lvy=P.vy}
  function rgb(){const c=hx(cur),s=shade,j=()=>(R()-.5)*14;return'rgb('+c.map(v=>Math.max(0,Math.min(255,(s>0?v+(255-v)*s:v*(1+s))+j()))|0).join(',')+')'}
  // Каждая капля с мягкой тенью: краска выглядит налитой, с объёмом.
  function blob(x,y,r){const c=rgb();dc.fillStyle=c;dc.beginPath();dc.arc(x,y,r,0,7);dc.fill();return c}
@@ -1197,7 +1233,7 @@ BK=(function(){
   rope(hx,hy,hd[0],hd[1],th*-14);hook(hx,hy)}
  function idle(){if(idleRaf||run||page!=='bucket')return;const f=t=>{idleRaf=0;if(run)return;if(page!=='bucket'){px.clearRect(0,0,CW,CH);return}drawIdle(t);if(!RM)idleRaf=requestAnimationFrame(f)};idleRaf=requestAnimationFrame(f)}
  function loop(t){if(!run)return;const dt=Math.min(.05,(t-lt)/1000);lt=t;const a=analyse(t);
-  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat){onBeat(a.beat);trackBeat(t)}
+  if(!$('bk-cyc').checked||!RC||RC.length<2)cur=col;if(a.beat)onBeat(a.beat);
   W+=(($('bk-sync').checked?Wt:W0)-W)*Math.min(1,dt*.6);if(a.drop)onDrop();if(AN&&window.KT)KT.react(a);
   const ts=Math.max(-.35,Math.min(.35,a.cent*chaos()*4));shade+=(ts-shade)*.08;
   const S=!!(stc&&stc.tot);dc=S?lx:ctx;if(S){lx.clearRect(0,0,CW,CH);if(t>nextAim){nextAim=t+3000+R()*2500;pivT=aim()}}
@@ -1218,7 +1254,9 @@ BK=(function(){
  if(MODE==='mic')st('Ведро с краской на верёвке. Музыка: «Слушать микрофоном» (поднеси к динамику) или «Свой трек» (аудиофайл с телефона).');
  // Цвет, выбранный в палитре во время работы ведра, попадает в него сразу (он первый в списке последних цветов).
  function pick(c){if(!run)return;ci=0;cur=c;flash=1}
- return{cols,pick,stencil,idle,listening:()=>!!AN,stop(){if(run)go()},running:()=>run}})();
+ // Котику нельзя мурлыкать вслух, только если мурлыканье попадёт в анализ: микрофон или захват экрана, который слышит и само приложение.
+ // Свой трек анализируется отдельно от остального звука приложения, там мурлыкать можно.
+ return{cols,pick,stencil,idle,listening:()=>!!AN,purrBlocked:()=>!!AN&&(mode==='mic'||(mode==='screen'&&!ownEx)),stop(){if(run)go()},running:()=>run}})();
 BK.cols();
 
 // ===== Страницы холста: «Живопись» и «Ведро и музыка» =====
@@ -1245,7 +1283,7 @@ var KT=(function(){
  // Звук мурлыканья: низкий шум, пульсирующий ~24 раза в секунду, с «вдохом» и «выдохом».
  // Пока ведро слушает звук компьютера, вслух не мурлычет: иначе мурлыканье попадёт в захват и собьёт биты.
  function sound(ms){
-  const vol=window.purrVol?purrVol():.6;if(!$('kt-snd').checked||BK.listening()||vol<=0)return;
+  const vol=window.purrVol?purrVol():.6;if(!$('kt-snd').checked||BK.purrBlocked()||vol<=0)return;
   try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
   try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){return}
   const len=ms/1000,sr=ac.sampleRate,b=ac.createBuffer(1,Math.floor(sr*len),sr),d=b.getChannelData(0);
@@ -1519,7 +1557,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261213-232705';
+const APP_VER='20261213-235001';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
