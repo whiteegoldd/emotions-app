@@ -201,9 +201,10 @@ textarea{width:100%;min-height:96px;border:1px solid var(--line);border-radius:1
 .bucket summary{cursor:pointer;color:var(--mute);margin:0 0 8px}
 .beat{width:14px;height:14px;border-radius:50%;background:var(--line);flex:none}
 .beat.on{background:var(--acc);transform:scale(1.4)}
-.eq{display:inline-flex;align-items:flex-end;gap:3px;height:16px;flex:none}
-.eq i{display:block;width:7px;height:2px;border-radius:2px;background:var(--line);transition:height .05s linear}
-#eq-b{background:var(--acc)}#eq-m{background:#c3a6e0}#eq-h{background:#9ccde8}
+/* Мини-эквалайзер: дорожки видны всегда, заливка снизу по --h (0–100%) */
+.eq{display:inline-flex;align-items:flex-end;gap:5px;height:38px;padding:5px 8px;border-radius:10px;background:rgba(255,255,255,.06);border:1px solid var(--line);flex:none}
+.eq i{--h:0%;--c:var(--acc);display:block;width:14px;height:100%;border-radius:3px;background:linear-gradient(to top,var(--c) var(--h),rgba(255,255,255,.1) var(--h))}
+#eq-m{--c:#c3a6e0}#eq-h{--c:#9ccde8}
 .bk-sl{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px 16px;margin-bottom:10px;align-items:center}
 .bk-sl label{display:flex;flex-direction:column;gap:2px;color:var(--mute);font-size:14px}
 .bk-sl label:has(input[type=checkbox]){flex-direction:row;align-items:center;gap:8px}
@@ -518,7 +519,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 </div>
 <div class="bucket" id="bucket">
 <div class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></div>
-<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="hint" id="bk-bpm" title="Темп, под который качается ведро"></span><span class="eq" title="Что слышит ведро: бас, середина, верх" aria-hidden="true"><i id="eq-b"></i><i id="eq-m"></i><i id="eq-h"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» и «Поделиться системным звуком», или «Вкладка» с музыкой и «Поделиться звуком вкладки».</span></div>
+<div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="hint" id="bk-bpm" title="Темп, под который качается ведро"></span><span class="eq" data-tip="Что слышит ведро: бас, середина, верх" aria-hidden="true"><i id="eq-b"></i><i id="eq-m"></i><i id="eq-h"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» и «Поделиться системным звуком», или «Вкладка» с музыкой и «Поделиться звуком вкладки».</span></div>
 <div id="bk-player"></div>
 <div class="tools bk-stencil"><button class="b" id="bk-img-btn" data-tip="Ведро будет лить краску только внутри картинки, и она постепенно проявится"><span aria-hidden="true">🖼</span> Картинка-трафарет</button><input type="file" id="bk-img" accept="image/*" hidden><button class="b" id="bk-img-x" hidden>Убрать трафарет</button><span class="hint" id="bk-fill">Можно и перетащить картинку на холст.</span></div>
 <div class="bk-sl" id="bk-stc-opts" hidden>
@@ -1046,7 +1047,7 @@ BK=(function(){
  let quiet=0,warned=false,mraf=0; // mraf: кадр meter(), один цикл на всё время (иначе при смене источника их становится два)
  // Мини-эквалайзер: бас, середина, верх (уже с автогромкостью) — видно, что слышит ведро
  const EQ=['eq-b','eq-m','eq-h'].map($);
- function eqShow(a){EQ.forEach((el,i)=>{el.style.height=a?(2+Math.min(1,[a.bass,a.mid,a.high][i])*14)+'px':''})}
+ function eqShow(a){EQ.forEach((el,i)=>el.style.setProperty('--h',a?Math.round(Math.min(1,[a.bass,a.mid,a.high][i])*100)+'%':'0%'))}
  function meter(){if(!AN)return;const now=performance.now();if(!run){const a=analyse(now);if(window.KT)KT.react(a)}const l=lastLoud;eqShow(lastA);
   if(l>.01){quiet=now;if(warned){warned=false;st(listeningMsg())}}
   else if(now-quiet>3000&&!warned){warned=true;st(mode==='mic'?'Микрофон почти ничего не слышит. Сделай музыку громче или поднеси телефон к динамику.':mode==='file'?'Трек на паузе.':'Звук подключён, но приходит тишина. Включена ли музыка? Если да, перезапусти и отметь «Поделиться системным звуком» (весь экран) или «Поделиться звуком вкладки» (вкладка).')}
@@ -1557,7 +1558,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261213-235001';
+const APP_VER='20261213-235907';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
