@@ -562,6 +562,30 @@ body.fs .rail{align-self:center}
  body.fs.rot .board{flex-wrap:wrap;align-content:flex-start}
  body.fs.rot .rail{order:2;flex:0 0 calc(100% - 92px);margin-left:92px;flex-direction:row;overflow-x:auto;overflow-y:hidden}
 }
+/* ---------- Вкладка «Художники» ---------- */
+.achips{margin-bottom:18px}
+.agrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.acard{display:flex;flex-direction:column;background:var(--surf);border:1px solid var(--line2);border-top:3px solid var(--c);border-radius:var(--r3);padding:16px 18px 14px}
+.acard header{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.aav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;flex:none;font:800 15px Onest,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--c) 30%,transparent);border:1px solid color-mix(in srgb,var(--c) 60%,transparent)}
+.acard h2{font-size:17px;margin:0;line-height:1.25}
+.ameta{margin:2px 0 0;color:var(--mute);font-size:12.5px}
+.apl{display:flex;gap:5px;margin:0 0 10px}
+.apl i{width:22px;height:22px;border-radius:6px;border:1px solid rgba(255,255,255,.18)}
+.acard>p{margin:0 0 10px;color:var(--mute);font-size:14px;line-height:1.55}
+.acard h3{font-size:13px;margin:4px 0 4px;color:var(--ink);text-transform:none}
+.acard .atip{display:flex;gap:8px;align-items:flex-start;color:var(--ink);background:var(--surf2);border:1px solid var(--line2);border-radius:var(--r2);padding:9px 11px;font-size:13.5px}
+.atip .ic{color:var(--c);flex:none;vertical-align:0}
+.aact{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:auto;padding-top:6px}
+.aact .main{min-height:40px;padding:0 16px;font-size:14px;box-shadow:none}
+.anote{margin:18px 0 0;max-width:760px}
+/* Полоска палитры художника над холстом */
+.apal{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 10px;padding:6px 6px 6px 12px;border:1px solid var(--line2);border-radius:var(--r2);background:rgba(0,0,0,.18)}
+.apal .apl-t{font-size:13px;color:var(--mute);margin-right:4px}
+.apal .sw{width:26px;height:26px}
+.apal .apl-x{margin-left:auto;min-height:32px;padding:4px 8px;color:var(--mute)}
+body.page-bucket .apal{display:none}
+@media (max-width:640px){.agrid{grid-template-columns:1fr}.apal .sw{width:34px;height:34px}.tabs{overflow-x:auto;scrollbar-width:none}.tab{flex:none}}
 </style>
 </head>
 <body>
@@ -599,7 +623,7 @@ body.fs .rail{align-self:center}
 </svg></div></div><div class="ground gfront" aria-hidden="true"><svg viewBox="0 -30 1200 280" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg"><g class="drift3"><g fill="#eda0c0"><rect x="-100" y="246" width="1400" height="80"/><circle cx="-20" cy="234.7" r="32"/><circle cx="42" cy="238.7" r="35"/><circle cx="104" cy="242.7" r="32"/><circle cx="166" cy="246.7" r="35"/><circle cx="228" cy="238.7" r="32"/><circle cx="290" cy="242.7" r="35"/><circle cx="352" cy="246.7" r="32"/><circle cx="414" cy="238.7" r="35"/><circle cx="476" cy="242.7" r="32"/><circle cx="538" cy="246.7" r="35"/><circle cx="600" cy="238.7" r="32"/><circle cx="662" cy="242.7" r="35"/><circle cx="724" cy="246.7" r="32"/><circle cx="786" cy="238.7" r="35"/><circle cx="848" cy="242.7" r="32"/><circle cx="910" cy="246.7" r="35"/><circle cx="972" cy="238.7" r="32"/><circle cx="1034" cy="242.7" r="35"/><circle cx="1096" cy="246.7" r="32"/><circle cx="1158" cy="238.7" r="35"/><circle cx="1220" cy="242.7" r="32"/><circle cx="-48.5" cy="227.1" r="5.8"/><circle cx="-42.6" cy="215.8" r="7"/><circle cx="-32.5" cy="208" r="8.3"/><circle cx="-20" cy="205.2" r="9.6"/><circle cx="-7.5" cy="208" r="10.9"/><circle cx="2.6" cy="215.8" r="8.3"/><circle cx="8.5" cy="227.1" r="9.6"/><circle cx="10.9" cy="230.4" r="9.1"/><circle cx="17.3" cy="218" r="10.5"/><circle cx="28.4" cy="209.5" r="11.9"/><circle cx="42" cy="206.5" r="9.1"/><circle cx="55.6" cy="209.5" r="10.5"/><circle cx="66.7" cy="218" r="11.9"/><circle cx="73.1" cy="230.4" r="9.1"/><circle cx="75.5" cy="235.1" r="10.9"/><circle cx="81.4" cy="223.8" r="8.3"/><circle cx="91.5" cy="216" r="9.6"/><circle cx="104" cy="213.2" r="10.9"/><circle cx="116.5" cy="216" r="8.3"/><circle cx="126.6" cy="223.8" r="9.6"/><circle cx="132.5" cy="235.1" r="10.9"/><circle cx="134.9" cy="238.4" r="10.5"/><circle cx="141.3" cy="226" r="11.9"/><circle cx="152.4" cy="217.5" r="9.1"/><circle cx="166" cy="214.5" r="10.5"/><circle cx="179.6" cy="217.5" r="11.9"/><circle cx="190.7" cy="226" r="9.1"/><circle cx="197.1" cy="238.4" r="10.5"/><circle cx="199.5" cy="231.1" r="8.3"/><circle cx="205.4" cy="219.8" r="9.6"/><circle cx="215.5" cy="212" r="10.9"/><circle cx="228" cy="209.2" r="8.3"/><circle cx="240.5" cy="212" r="9.6"/><circle cx="250.6" cy="219.8" r="10.9"/><circle cx="256.5" cy="231.1" r="8.3"/><circle cx="258.9" cy="234.4" r="11.9"/><circle cx="265.3" cy="222" r="9.1"/><circle cx="276.4" cy="213.5" r="10.5"/><circle cx="290" cy="210.5" r="11.9"/><circle cx="303.6" cy="213.5" r="9.1"/><circle cx="314.7" cy="222" r="10.5"/><circle cx="321.1" cy="234.4" r="11.9"/><circle cx="323.5" cy="239.1" r="9.6"/><circle cx="329.4" cy="227.8" r="10.9"/><circle cx="339.5" cy="220" r="8.3"/><circle cx="352" cy="217.2" r="9.6"/><circle cx="364.5" cy="220" r="10.9"/><circle cx="374.6" cy="227.8" r="8.3"/><circle cx="380.5" cy="239.1" r="9.6"/><circle cx="382.9" cy="230.4" r="9.1"/><circle cx="389.3" cy="218" r="10.5"/><circle cx="400.4" cy="209.5" r="11.9"/><circle cx="414" cy="206.5" r="9.1"/><circle cx="427.6" cy="209.5" r="10.5"/><circle cx="438.7" cy="218" r="11.9"/><circle cx="445.1" cy="230.4" r="9.1"/><circle cx="447.5" cy="235.1" r="10.9"/><circle cx="453.4" cy="223.8" r="8.3"/><circle cx="463.5" cy="216" r="9.6"/><circle cx="476" cy="213.2" r="10.9"/><circle cx="488.5" cy="216" r="8.3"/><circle cx="498.6" cy="223.8" r="9.6"/><circle cx="504.5" cy="235.1" r="10.9"/><circle cx="506.9" cy="238.4" r="10.5"/><circle cx="513.3" cy="226" r="11.9"/><circle cx="524.4" cy="217.5" r="9.1"/><circle cx="538" cy="214.5" r="10.5"/><circle cx="551.6" cy="217.5" r="11.9"/><circle cx="562.7" cy="226" r="9.1"/><circle cx="569.1" cy="238.4" r="10.5"/><circle cx="571.5" cy="231.1" r="8.3"/><circle cx="577.4" cy="219.8" r="9.6"/><circle cx="587.5" cy="212" r="10.9"/><circle cx="600" cy="209.2" r="8.3"/><circle cx="612.5" cy="212" r="9.6"/><circle cx="622.6" cy="219.8" r="10.9"/><circle cx="628.5" cy="231.1" r="8.3"/><circle cx="630.9" cy="234.4" r="11.9"/><circle cx="637.3" cy="222" r="9.1"/><circle cx="648.4" cy="213.5" r="10.5"/><circle cx="662" cy="210.5" r="11.9"/><circle cx="675.6" cy="213.5" r="9.1"/><circle cx="686.7" cy="222" r="10.5"/><circle cx="693.1" cy="234.4" r="11.9"/><circle cx="695.5" cy="239.1" r="9.6"/><circle cx="701.4" cy="227.8" r="10.9"/><circle cx="711.5" cy="220" r="8.3"/><circle cx="724" cy="217.2" r="9.6"/><circle cx="736.5" cy="220" r="10.9"/><circle cx="746.6" cy="227.8" r="8.3"/><circle cx="752.5" cy="239.1" r="9.6"/><circle cx="754.9" cy="230.4" r="9.1"/><circle cx="761.3" cy="218" r="10.5"/><circle cx="772.4" cy="209.5" r="11.9"/><circle cx="786" cy="206.5" r="9.1"/><circle cx="799.6" cy="209.5" r="10.5"/><circle cx="810.7" cy="218" r="11.9"/><circle cx="817.1" cy="230.4" r="9.1"/><circle cx="819.5" cy="235.1" r="10.9"/><circle cx="825.4" cy="223.8" r="8.3"/><circle cx="835.5" cy="216" r="9.6"/><circle cx="848" cy="213.2" r="10.9"/><circle cx="860.5" cy="216" r="8.3"/><circle cx="870.6" cy="223.8" r="9.6"/><circle cx="876.5" cy="235.1" r="10.9"/><circle cx="878.9" cy="238.4" r="10.5"/><circle cx="885.3" cy="226" r="11.9"/><circle cx="896.4" cy="217.5" r="9.1"/><circle cx="910" cy="214.5" r="10.5"/><circle cx="923.6" cy="217.5" r="11.9"/><circle cx="934.7" cy="226" r="9.1"/><circle cx="941.1" cy="238.4" r="10.5"/><circle cx="943.5" cy="231.1" r="8.3"/><circle cx="949.4" cy="219.8" r="9.6"/><circle cx="959.5" cy="212" r="10.9"/><circle cx="972" cy="209.2" r="8.3"/><circle cx="984.5" cy="212" r="9.6"/><circle cx="994.6" cy="219.8" r="10.9"/><circle cx="1000.5" cy="231.1" r="8.3"/><circle cx="1002.9" cy="234.4" r="11.9"/><circle cx="1009.3" cy="222" r="9.1"/><circle cx="1020.4" cy="213.5" r="10.5"/><circle cx="1034" cy="210.5" r="11.9"/><circle cx="1047.6" cy="213.5" r="9.1"/><circle cx="1058.7" cy="222" r="10.5"/><circle cx="1065.1" cy="234.4" r="11.9"/><circle cx="1067.5" cy="239.1" r="9.6"/><circle cx="1073.4" cy="227.8" r="10.9"/><circle cx="1083.5" cy="220" r="8.3"/><circle cx="1096" cy="217.2" r="9.6"/><circle cx="1108.5" cy="220" r="10.9"/><circle cx="1118.6" cy="227.8" r="8.3"/><circle cx="1124.5" cy="239.1" r="9.6"/><circle cx="1126.9" cy="230.4" r="9.1"/><circle cx="1133.3" cy="218" r="10.5"/><circle cx="1144.4" cy="209.5" r="11.9"/><circle cx="1158" cy="206.5" r="9.1"/><circle cx="1171.6" cy="209.5" r="10.5"/><circle cx="1182.7" cy="218" r="11.9"/><circle cx="1189.1" cy="230.4" r="9.1"/><circle cx="1191.5" cy="235.1" r="10.9"/><circle cx="1197.4" cy="223.8" r="8.3"/><circle cx="1207.5" cy="216" r="9.6"/><circle cx="1220" cy="213.2" r="10.9"/><circle cx="1232.5" cy="216" r="8.3"/><circle cx="1242.6" cy="223.8" r="9.6"/><circle cx="1248.5" cy="235.1" r="10.9"/></g><g fill="#cf7fa4" opacity=".35"><ellipse cx="-15.2" cy="252.3" rx="27.2" ry="11.2"/><ellipse cx="47.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="108.8" cy="260.3" rx="27.2" ry="11.2"/><ellipse cx="171.3" cy="266" rx="29.8" ry="12.3"/><ellipse cx="232.8" cy="256.3" rx="27.2" ry="11.2"/><ellipse cx="295.3" cy="262" rx="29.8" ry="12.3"/><ellipse cx="356.8" cy="264.3" rx="27.2" ry="11.2"/><ellipse cx="419.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="480.8" cy="260.3" rx="27.2" ry="11.2"/><ellipse cx="543.3" cy="266" rx="29.8" ry="12.3"/><ellipse cx="604.8" cy="256.3" rx="27.2" ry="11.2"/><ellipse cx="667.3" cy="262" rx="29.8" ry="12.3"/><ellipse cx="728.8" cy="264.3" rx="27.2" ry="11.2"/><ellipse cx="791.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="852.8" cy="260.3" rx="27.2" ry="11.2"/><ellipse cx="915.3" cy="266" rx="29.8" ry="12.3"/><ellipse cx="976.8" cy="256.3" rx="27.2" ry="11.2"/><ellipse cx="1039.3" cy="262" rx="29.8" ry="12.3"/><ellipse cx="1100.8" cy="264.3" rx="27.2" ry="11.2"/><ellipse cx="1163.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="1224.8" cy="260.3" rx="27.2" ry="11.2"/></g><g fill="#f6c4d9" opacity=".55"><circle cx="-27" cy="222.5" r="16"/><circle cx="-37.6" cy="214.8" r="7"/><circle cx="34.3" cy="225.4" r="17.5"/><circle cx="22.7" cy="217" r="7.7"/><circle cx="97" cy="230.5" r="16"/><circle cx="86.4" cy="222.8" r="7"/><circle cx="158.3" cy="233.4" r="17.5"/><circle cx="146.7" cy="225" r="7.7"/><circle cx="221" cy="226.5" r="16"/><circle cx="210.4" cy="218.8" r="7"/><circle cx="282.3" cy="229.4" r="17.5"/><circle cx="270.7" cy="221" r="7.7"/><circle cx="345" cy="234.5" r="16"/><circle cx="334.4" cy="226.8" r="7"/><circle cx="406.3" cy="225.4" r="17.5"/><circle cx="394.7" cy="217" r="7.7"/><circle cx="469" cy="230.5" r="16"/><circle cx="458.4" cy="222.8" r="7"/><circle cx="530.3" cy="233.4" r="17.5"/><circle cx="518.7" cy="225" r="7.7"/><circle cx="593" cy="226.5" r="16"/><circle cx="582.4" cy="218.8" r="7"/><circle cx="654.3" cy="229.4" r="17.5"/><circle cx="642.7" cy="221" r="7.7"/><circle cx="717" cy="234.5" r="16"/><circle cx="706.4" cy="226.8" r="7"/><circle cx="778.3" cy="225.4" r="17.5"/><circle cx="766.7" cy="217" r="7.7"/><circle cx="841" cy="230.5" r="16"/><circle cx="830.4" cy="222.8" r="7"/><circle cx="902.3" cy="233.4" r="17.5"/><circle cx="890.7" cy="225" r="7.7"/><circle cx="965" cy="226.5" r="16"/><circle cx="954.4" cy="218.8" r="7"/><circle cx="1026.3" cy="229.4" r="17.5"/><circle cx="1014.7" cy="221" r="7.7"/><circle cx="1089" cy="234.5" r="16"/><circle cx="1078.4" cy="226.8" r="7"/><circle cx="1150.3" cy="225.4" r="17.5"/><circle cx="1138.7" cy="217" r="7.7"/><circle cx="1213" cy="230.5" r="16"/><circle cx="1202.4" cy="222.8" r="7"/></g></g></svg></div>
 
 <main>
-<div class="tabs" role="tablist"><button class="tab" role="tab" id="t-draw" aria-selected="true">Рисовать</button><button class="tab" role="tab" id="t-gal" aria-selected="false">Записи <span id="cnt"></span></button>
+<div class="tabs" role="tablist"><button class="tab" role="tab" id="t-draw" aria-selected="true">Рисовать</button><button class="tab" role="tab" id="t-gal" aria-selected="false">Записи <span id="cnt"></span></button><button class="tab" role="tab" id="t-art" aria-selected="false">Художники</button>
 <button class="iconbtn" id="set-btn" aria-label="Настройки" data-tip="Настройки: имя и обучение"><span class="ic" data-ic="gear"></span></button></div>
 <section id="v-draw">
 <h1 id="hello">Как ты сейчас?</h1>
@@ -622,6 +646,7 @@ body.fs .rail{align-self:center}
 <button class="b ib" id="clear" aria-label="Очистить холст" data-tip="Очистить холст (можно отменить)"><span class="ic" data-ic="trash"></span></button>
 </div>
 </div>
+<div class="apal" id="apal" hidden></div>
 <div class="board">
 <div class="seg rail" id="seg" role="group" aria-label="Инструмент"></div>
 <div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="ghost" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span class="ic" data-ic="expand"></span></button></div>
@@ -660,6 +685,13 @@ body.fs .rail{align-self:center}
 <h1>Мои записи</h1>
 <div class="gal" id="gal"></div>
 <p class="hint" id="empty">Пока пусто. Нарисуй первую эмоцию.</p>
+</section>
+<section id="v-art" hidden>
+<h1>Художники и чувства</h1>
+<p class="lead">Как великие художники передавали то же, что чувствуешь ты. Выбери эмоцию, прочитай про художника и попробуй порисовать в его манере.</p>
+<div class="emos achips" id="achips" role="tablist" aria-label="Эмоция"></div>
+<div class="agrid" id="agrid"></div>
+<p class="hint anote">Как подбирали художников: по словам самих авторов (дневники, письма, интервью) и по тому, как их работы описывают музеи и исследователи. В исследовании ArtEmis (2021) люди оставили 455 тысяч эмоциональных откликов на 80 тысяч картин: тёмные работы с темами боли и смерти чаще вызывали тяжёлые чувства. Но одна и та же картина у разных людей может вызвать разное, и это нормально.</p>
 </section>
 </main>
 
@@ -776,6 +808,9 @@ body.fs .rail{align-self:center}
 
 <h3><span class="ic" data-ic="save"></span> Записи</h3>
 <p>Нажми <b>«Сохранить запись»</b>, и рисунок вместе с эмоцией и словами попадёт во вкладку <b>«Записи»</b>. Там видно, какие чувства были в разные дни. Записи можно пересматривать и удалять.</p>
+
+<h3><span class="ic" data-ic="book"></span> Художники</h3>
+<p>Во вкладке <b>«Художники»</b> для каждой эмоции по три известных художника, которые лучше всех её передавали: короткая биография, почему именно эта эмоция (с примером картины) и подсказка, как порисовать похоже. Кнопка <b>«Рисовать в этом стиле»</b> ставит инструмент, размер кисти и цвета художника, а над холстом появляется его палитра. Подбор проверен по словам самих художников и описаниям музеев.</p>
 
 <h3><span class="ic" data-ic="cat"></span> Котик</h3>
 <ul>
@@ -1092,8 +1127,8 @@ $('save').onclick=()=>{const n=$('note').value.trim();
  render();
  ctx.clearRect(0,0,cv.width,cv.height);hist=[];redo=[];HT.fill(0);SH.fill(1);WT.fill(0);clearStk();$('note').value='';$('msg').textContent=ok===2?'Сохранено без картинок: для них не хватило места.':'Сохранено.'};
 try{entries=JSON.parse(localStorage.getItem('emo-entries')||'[]')}catch(e){entries=[]}
-function show(v){['draw','gal'].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v)})}
-$('t-draw').onclick=()=>show('draw');$('t-gal').onclick=()=>show('gal');
+function show(v){["draw","gal","art"].forEach(k=>{$('v-'+k).hidden=k!==v;$('t-'+k).setAttribute('aria-selected',k===v)})}
+$('t-draw').onclick=()=>show('draw');$('t-gal').onclick=()=>show('gal');$('t-art').onclick=()=>show('art');
 const _r=render;render=function(){_r();$('cnt').textContent=entries.length?'('+entries.length+')':''};
 const sky=$('sky'),sx=sky.getContext('2d'),RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 let W,H,stars=[],met=null,nextM=3000,lastT=0;
@@ -1673,6 +1708,7 @@ var KT=(function(){
 
  // Всплывающее сообщение (для нижней панели телефона)
  const tst=document.createElement('div');tst.className='toast';tst.setAttribute('role','status');document.body.appendChild(tst);let tt;
+window.toast=m=>toast(m);
  function toast(m){tst.textContent=m;tst.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>tst.classList.remove('on'),2200)}
 
  // 4. Горячие клавиши (только там, где они работают; не мешают вводу текста)
@@ -1732,7 +1768,7 @@ var KT=(function(){
  addEventListener('resize',fsLayout);
  document.addEventListener('keydown',e=>{if(typing(e.target)||dlgOpen())return;
   if(e.key==='Escape'&&isFs())setFs(false);else if((e.key==='f'||e.key==='а')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!$('v-draw').hidden)setFs(!isFs())});
- $('t-gal').addEventListener('click',()=>setFs(false));
+ $('t-gal').addEventListener('click',()=>setFs(false));$('t-art').addEventListener('click',()=>setFs(false));
 
  // Первый запуск
  if(!LS.get('emo-onboarded'))openDlg(onb,matchMedia('(pointer:coarse)').matches?$('onb-go'):$('onb-name'));
@@ -1747,7 +1783,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261214-011205';
+const APP_VER='20261214-012003';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -1795,9 +1831,135 @@ const APP_VER='20261214-011205';
  const upd=()=>{vis=!bigOn&&$('v-draw').hidden===false;sync()};
  new IntersectionObserver(es=>{bigOn=es[es.length-1].isIntersecting;upd()},{threshold:.35}).observe(big.querySelector('.kbox'));
  phone.addEventListener?phone.addEventListener('change',upd):phone.addListener(upd);
- $('t-draw').addEventListener('click',()=>setTimeout(upd));$('t-gal').addEventListener('click',()=>setTimeout(upd));
+ $('t-draw').addEventListener('click',()=>setTimeout(upd));$('t-gal').addEventListener('click',()=>setTimeout(upd));$('t-art').addEventListener('click',()=>setTimeout(upd));
  upd();syncSay();
 })();
+// ===== Вкладка «Художники»: по три художника на каждую эмоцию =====
+// Подбор проверен по словам самих авторов и описаниям музеев (дневник Мунка, «Заметки живописца» Матисса,
+// заявления Агнес Мартин, карточка Орсе о «Гладильщицах» Дега и т.п.). Картинок нет: многие работы ещё под авторским правом,
+// вместо них ссылка на статью. «Рисовать в этом стиле» ставит инструмент, размер и палитру художника (полоска #apal над холстом).
+const ART=(function(){
+ const A={
+ 'Радость':[
+  {n:'Анри Матисс',y:'1869–1954',c:'Франция',s:'фовизм',tool:'gouache',sz:26,pal:['#E63B2E','#F2B705','#2E7DD1','#2FA36B','#F28AB2'],
+   bio:'Один из основателей фовизма: чистый яркий цвет и упрощённые формы. В старости, после тяжёлой операции, не мог подолгу стоять у мольберта и стал вырезать фигуры из раскрашенной бумаги.',
+   why:'Матисс писал, что мечтает об искусстве равновесия, чистоты и спокойствия, которое даёт отдых душе, как хорошее кресло. В «Радости жизни» (1905–1906) люди танцуют и отдыхают среди цветных деревьев.',
+   tip:'Крупные пятна чистого цвета без смешивания. Не бойся ставить красный рядом с зелёным.'},
+  {n:'Пьер Огюст Ренуар',y:'1841–1919',c:'Франция',s:'импрессионизм',tool:'oil',sz:14,pal:['#F4B58B','#E8A0A8','#9CCDE8','#F7DC6F','#6DAE5B'],
+   bio:'Импрессионист, писал парижан на прогулках, танцах и пикниках. В старости, с тяжёлым артритом, продолжал работать: кисть вкладывали ему в руку.',
+   why:'Ему приписывают мысль, что в мире и так хватает неприятного, поэтому искусство может быть просто красивым. «Бал в Мулен де ла Галетт» (1876) полон солнечных бликов, танца и разговоров.',
+   tip:'Короткие мягкие мазки, солнечные блики светлыми пятнами поверх.'},
+  {n:'Жоан Миро',y:'1893–1983',c:'Испания',s:'сюрреализм',tool:'ink',sz:8,pal:['#1F1B1D','#D1342F','#F2B705','#3B5BA5','#3FA796'],
+   bio:'Каталонский художник. Придумал свой язык из звёзд, глаз, птиц и закорючек, похожих на детские рисунки.',
+   why:'Его картины устроены как игра: в «Карнавале Арлекина» (1924–1925) десятки чудных существ веселятся, поют и кувыркаются.',
+   tip:'Тушью тонкие линии и спирали, потом несколько ярких пятен.'}],
+ 'Грусть':[
+  {n:'Пабло Пикассо',y:'1881–1973',c:'Испания, Франция',s:'голубой период',tool:'brush',sz:16,pal:['#1E2F63','#3B5BA5','#4F8FD6','#9CCDE8','#BDB7B0'],
+   bio:'Один из самых влиятельных художников XX века, соавтор кубизма. В 1901–1904 годах, после гибели близкого друга Карлоса Касагемаса, писал почти только синим.',
+   why:'«Голубой период» — бедные, слепые и одинокие люди в холодных синих тонах. Тёплых цветов почти нет, и грусть передаёт сам цвет. Пример — «Старый гитарист» (1903–1904).',
+   tip:'Только синие оттенки и один серый. Вытянутые плавные линии.'},
+  {n:'Эдвард Хоппер',y:'1882–1967',c:'США',s:'реализм',tool:'brush',sz:22,pal:['#1F5D50','#3FA796','#F7DC6F','#8E1F2F','#1E2F63'],
+   bio:'Американский реалист: заправки, кафе, гостиничные номера, люди у окон. Писал медленно, долго обдумывая каждую картину.',
+   why:'«Полуночники» (1942) — ночное кафе, где люди сидят рядом, но не вместе. Хоппер считал, что тему одиночества в его работах преувеличивают, но признавал, что, вероятно, бессознательно писал одиночество большого города.',
+   tip:'Большие простые плоскости, резкий свет из окна, одна маленькая фигура.'},
+  {n:'Исаак Левитан',y:'1860–1900',c:'Россия',s:'пейзаж настроения',tool:'water',sz:30,pal:['#6B6B6B','#BDB7B0','#4F8FD6','#1F5D50','#C49A6C'],
+   bio:'Русский пейзажист, ученик Саврасова и друг Чехова. Страдал от приступов тоски и болезни сердца, умер в 39 лет.',
+   why:'В картине «Над вечным покоем» (1894) маленькая церковь стоит у обрыва под огромным серым небом. Левитан передавал грусть одной природой, без людей.',
+   tip:'Акварелью широкое серое небо на полхолста, внизу тёмная полоса земли.'}],
+ 'Злость':[
+  {n:'Франсиско Гойя',y:'1746–1828',c:'Испания',s:'романтизм',tool:'ink',sz:18,pal:['#1F1B1D','#4A2E22','#8A5A3B','#8E1F2F','#EDE6DD'],
+   bio:'Придворный художник испанских королей, который стал одним из самых мрачных и честных свидетелей своего времени. После тяжёлой болезни оглох.',
+   why:'Офорты «Бедствия войны» и «Мрачные картины», написанные прямо на стенах его дома (1819–1823), полны ярости и ужаса. Самая известная — «Сатурн, пожирающий своего сына».',
+   tip:'Тёмный фон, резкие тёмные мазки и одно светлое пятно — лицо или руки.'},
+  {n:'Кете Кольвиц',y:'1867–1945',c:'Германия',s:'графика, экспрессионизм',tool:'chalk',sz:20,pal:['#1F1B1D','#6B6B6B','#BDB7B0','#8E1F2F'],
+   bio:'Немецкая художница-график и скульптор. Рисовала голод, бедность и войну. Её младший сын Петер погиб в октябре 1914 года, в первые месяцы Первой мировой.',
+   why:'В серии «Крестьянская война» — сжатые кулаки и поднятые руки, праведный гнев. Её плакат «Нет войне!» (1924) до сих пор несут на мирных маршах.',
+   tip:'Мелом только чёрный и серый, сильный нажим, крупные руки и лица.'},
+  {n:'Жан-Мишель Баския',y:'1960–1988',c:'США',s:'неоэкспрессионизм',tool:'marker',sz:12,pal:['#1F1B1D','#D1342F','#F2B705','#4F8FD6','#FFFFFF'],
+   bio:'Начинал с граффити на улицах Нью-Йорка, к двадцати с небольшим стал звездой мира искусства. Умер в 27 лет.',
+   why:'Писал гнев на расизм и насилие. «Порча (Смерть Майкла Стюарта)» (1983) — о молодом художнике, погибшем после задержания полицией. Резкие линии, короны, зачёркнутые слова.',
+   tip:'Маркером грубые контуры, зачёркивай и обводи, яркие пятна поверх.'}],
+ 'Спокойствие':[
+  {n:'Клод Моне',y:'1840–1926',c:'Франция',s:'импрессионизм',tool:'water',sz:26,pal:['#9CCDE8','#3FA796','#C3A6E0','#E8A0A8','#B7D9A0'],
+   bio:'Основатель импрессионизма: название движения пошло от его картины «Впечатление. Восходящее солнце». Последние тридцать лет писал свой сад с прудом в Живерни.',
+   why:'Огромные «Кувшинки» Моне подарил Франции после Первой мировой. Их выставили в овальных залах музея Оранжери, где зритель стоит в кольце воды и света. Моне хотел сделать место спокойного созерцания.',
+   tip:'Акварелью горизонтальные слои воды, сверху маленькие розовые и белые пятна.'},
+  {n:'Ян Вермеер',y:'1632–1675',c:'Нидерланды',s:'золотой век',tool:'oil',sz:16,pal:['#F7DC6F','#3B5BA5','#EDE6DD','#8A5A3B','#C49A6C'],
+   bio:'Голландский мастер из Делфта. Написал всего около 35 картин, после смерти был почти забыт, его заново открыли в XIX веке.',
+   why:'Тихие комнаты, свет из окна, человек занят простым делом. В «Молочнице» (около 1658) есть только льющееся молоко и тишина.',
+   tip:'Свет слева из окна: одна сторона светлая, другая в мягкой тени. Синий и жёлтый.'},
+  {n:'Агнес Мартин',y:'1912–2004',c:'Канада, США',s:'минимализм',tool:'pencil',sz:4,pal:['#F4B58B','#9CCDE8','#EDE6DD','#E8A0A8','#BDB7B0'],
+   bio:'Родилась в Канаде, работала в США. Много лет жила в пустыне Нью-Мексико и писала почти только сетки и полосы бледных цветов.',
+   why:'Сама называла свои работы изображением невинной любви и обычного счастья. Музеи пишут, что бледные полосы будто дышат и предлагают зрителю замедлиться.',
+   tip:'Карандашом ровные горизонтальные линии через весь холст, между ними бледные полосы.'}],
+ 'Тревога':[
+  {n:'Эдвард Мунк',y:'1863–1944',c:'Норвегия',s:'экспрессионизм',tool:'brush',sz:14,pal:['#EE8A3C','#D1342F','#1E2F63','#3B5BA5','#F2B705'],
+   bio:'Норвежский экспрессионист. Рано потерял мать и сестру; всю жизнь писал болезнь, страх, ревность и одиночество.',
+   why:'«Крик» (1893) вырос из записи в его дневнике: на закате он ощутил, как сквозь природу проходит бесконечный крик. Мунк писал, что сколько себя помнил, страдал от глубокой тревоги, и пытался выразить её в искусстве.',
+   tip:'Волнистые линии по всему холсту, огненное небо, маленькая фигура.'},
+  {n:'Джорджо де Кирико',y:'1888–1978',c:'Италия',s:'метафизическая живопись',tool:'brush',sz:20,pal:['#1F5D50','#EE8A3C','#C49A6C','#1F1B1D','#F7DC6F'],
+   bio:'Итальянский художник, основатель метафизической живописи, которой потом вдохновлялись сюрреалисты.',
+   why:'Пустые площади, аркады и длинные тени. Музеи описывают его работы 1910-х, например «Тайну и меланхолию улицы» (1914), как пропитанные беспокойством: всё замерло перед чем-то непонятным.',
+   tip:'Пустое пространство, длинные чёрные тени по диагонали, тёмно-зелёное небо.'},
+  {n:'Эгон Шиле',y:'1890–1918',c:'Австрия',s:'экспрессионизм',tool:'pencil',sz:5,pal:['#4A2E22','#8A5A3B','#D1342F','#EE8A3C','#6DAE5B'],
+   bio:'Австрийский экспрессионист, ученик и друг Климта. Умер в 28 лет от испанского гриппа, через три дня после жены.',
+   why:'Изломанные напряжённые фигуры и нервная линия: тела будто не могут найти себе места. Тревога показана через позу.',
+   tip:'Карандашом угловатый контур с резкими изломами, немного рыжего и красного.'}],
+ 'Любовь':[
+  {n:'Густав Климт',y:'1862–1918',c:'Австрия',s:'модерн',tool:'brush',sz:12,pal:['#F2B705','#C49A6C','#E86A92','#6DAE5B','#1F1B1D'],
+   bio:'Лидер Венского сецессиона. Использовал в картинах сусальное золото, как в старинных мозаиках.',
+   why:'«Поцелуй» (1907–1908) — пара, укутанная в общее золотое покрывало. Одна из самых узнаваемых картин о любви, хранится в Бельведере в Вене.',
+   tip:'Золото крупными пятнами, поверх мелкие круги и квадратики-узоры.'},
+  {n:'Марк Шагал',y:'1887–1985',c:'Россия, Франция',s:'модернизм',tool:'water',sz:20,pal:['#3B5BA5','#E86A92','#D1342F','#6DAE5B','#F7DC6F'],
+   bio:'Родился под Витебском, жил и работал в Париже. Его картины похожи на сны: летающие люди, скрипачи, козы, деревянные домики.',
+   why:'«День рождения» (1915) написан за несколько недель до свадьбы с Беллой: влюблённые парят под потолком. Летящие влюблённые остались его главной темой на всю жизнь.',
+   tip:'Фигуры, которые летят и не стоят на земле. Синий фон и яркие пятна.'},
+  {n:'Мэри Кассат',y:'1844–1926',c:'США, Франция',s:'импрессионизм',tool:'pastel',sz:18,pal:['#F4B58B','#E8A0A8','#9CCDE8','#B7D9A0','#EDE6DD'],
+   bio:'Американская художница, большую часть жизни прожила в Париже. Дега пригласил её выставляться вместе с импрессионистами.',
+   why:'Её главная тема — нежность матери и ребёнка, например «Купание ребёнка» (1893). Любовь в тихих бытовых жестах.',
+   tip:'Пастелью мягкие тёплые тона кожи и близкие объятия.'}],
+ 'Усталость':[
+  {n:'Жан-Франсуа Милле',y:'1814–1875',c:'Франция',s:'реализм',tool:'pastel',sz:20,pal:['#C49A6C','#8A5A3B','#F7DC6F','#3B5BA5','#D1342F'],
+   bio:'Сын крестьянина. Переехал в деревню Барбизон и всю жизнь писал сельский труд.',
+   why:'В «Сборщицах колосьев» (1857) три женщины, согнувшись, подбирают остатки урожая. Тяжесть работы видна в наклоне спин.',
+   tip:'Земляные коричневые тона, низкий горизонт, согнутые фигуры.'},
+  {n:'Илья Репин',y:'1844–1930',c:'Россия',s:'реализм, передвижники',tool:'oil',sz:16,pal:['#C49A6C','#F4B58B','#9CCDE8','#8A5A3B','#6B6B6B'],
+   bio:'Один из главных русских реалистов, член товарищества передвижников. Над большими картинами работал годами.',
+   why:'«Бурлаки на Волге» (1870–1873): одиннадцать человек тянут баржу по жаре, и у каждого своя усталость.',
+   tip:'Цепочка фигур по диагонали, выгоревшие песочные цвета, светлое небо.'},
+  {n:'Эдгар Дега',y:'1834–1917',c:'Франция',s:'импрессионизм',tool:'pastel',sz:16,pal:['#EDE6DD','#C49A6C','#F4B58B','#6B6B6B','#8A5A3B'],
+   bio:'Импрессионист, известный балеринами за кулисами. Любил писать людей не на сцене, а в минуты отдыха и усталости.',
+   why:'В «Гладильщицах» (1884–1886) одна женщина зевает, другая всем весом налегает на утюг. Музей Орсе, где хранится картина, описывает их как уставших.',
+   tip:'Пастелью приглушённые тёплые цвета, тяжёлые опущенные плечи.'}]};
+ const wiki=n=>'https://ru.wikipedia.org/w/index.php?search='+encodeURIComponent(n);
+ let sel=null;
+ const chips=$('achips'),grid=$('agrid'),ap=$('apal');
+ EMO.forEach(e=>{const b=document.createElement('button');b.className='emo';b.type='button';b.setAttribute('role','tab');b.style.setProperty('--c',e[1]);b.dataset.n=e[0];
+  b.innerHTML='<i></i>'+e[0];b.onclick=()=>pick(e[0]);chips.appendChild(b)});
+ function pick(n){sel=n;const e=EMO.find(x=>x[0]===n);chips.querySelectorAll('button').forEach(b=>{b.setAttribute('aria-selected',b.dataset.n===n);b.setAttribute('aria-pressed',b.dataset.n===n)});
+  grid.style.setProperty('--c',e[1]);grid.innerHTML='';
+  A[n].forEach((a,i)=>{const c=document.createElement('article');c.className='acard';
+   const ini=a.n.split(' ').map(w=>w[0]).filter(ch=>/[А-ЯЁ]/.test(ch)).slice(0,2).join('');
+   c.innerHTML='<header><span class="aav" aria-hidden="true">'+ini+'</span><div><h2>'+a.n+'</h2><p class="ameta">'+a.y+' · '+a.c+' · '+a.s+'</p></div></header>'
+    +'<div class="apl" role="img" aria-label="Палитра художника">'+a.pal.map(p=>'<i style="background:'+p+'"></i>').join('')+'</div>'
+    +'<p>'+a.bio+'</p><h3>Почему '+n.toLowerCase()+'</h3><p>'+a.why+'</p>'
+    +'<p class="atip"><span class="ic">'+ic(IC[a.tool]?a.tool:'palette')+'</span>'+a.tip+'</p>'
+    +'<div class="aact"><button class="b main" type="button">Рисовать в этом стиле</button><a class="linkbtn" href="'+wiki(a.n)+'" target="_blank" rel="noopener">Подробнее</a></div>';
+   c.querySelector('.main').onclick=()=>use(n,a);grid.appendChild(c)})}
+ // Рисовать в стиле: эмоция художника, его инструмент, размер и палитра; полоска палитры над холстом
+ function use(n,a){const e=EMO.find(x=>x[0]===n);$('t-draw').click();if(page!=='paint')$('pg-paint').click();
+  setEmo(e);setTool(a.tool);const s=$('size');s.value=a.sz;s.dispatchEvent(new Event('input'));
+  [...a.pal].reverse().forEach(p=>setCol(p));
+  ap.innerHTML='<span class="apl-t">Палитра: '+a.n+'</span>'+a.pal.map(p=>'<button type="button" class="sw" data-c="'+p+'" style="background:'+p+'" aria-label="Цвет '+p+'"></button>').join('')
+   +'<button type="button" class="linkbtn apl-x" aria-label="Убрать палитру художника">'+ic('close')+'</button>';
+  ap.hidden=false;ap.querySelectorAll('.sw').forEach(b=>b.onclick=()=>setCol(b.dataset.c));ap.querySelector('.apl-x').onclick=()=>{ap.hidden=true};
+  setCol(a.pal[0]);const h=$('tool-hint');if(h)h.textContent='Как у художника: '+a.tip;
+  document.querySelector('.studio').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'});
+  if(window.toast)toast('Инструмент и палитра: '+a.n+'.')}
+ // При открытии вкладки показываем художников той эмоции, что выбрана в дневнике
+ $('t-art').addEventListener('click',()=>pick(cur[0]));
+ pick(cur[0]);
+ return{A,pick}})();
 </script>
 </body>
 </html>
