@@ -643,6 +643,7 @@ body.page-bucket .apal{display:none}
 .vw-pic{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;box-shadow:0 6px 30px rgba(0,0,0,.5)}
 .vw-pic .tw,.vw-pic .tw>img:first-child{width:100%;height:100%}
 .vw-pic img{user-select:none;-webkit-user-drag:none;pointer-events:none}
+.vw-lo{position:absolute;left:10px;top:10px;right:10px;margin:0;max-width:520px;padding:8px 12px;border-radius:var(--r2);background:rgba(13,11,20,.8);border:1px solid var(--line2);color:var(--mute);font-size:13px;line-height:1.45;pointer-events:none}
 .vw-nav{position:absolute;top:50%;translate:0 -50%;width:44px;height:44px;border-radius:50%;border:1px solid var(--line2);background:rgba(13,11,20,.7);color:#fff;display:grid;place-items:center;cursor:pointer}
 .vw-nav:hover{background:rgba(13,11,20,.9)}
 .vw-prev{left:10px}.vw-next{right:10px}
@@ -939,6 +940,7 @@ body.vw-open{overflow:hidden}
 <div class="vw-top"><span class="vw-dot" id="vw-dot" aria-hidden="true"></span><h2 id="vw-t"></h2><span class="vw-meta" id="vw-meta"></span><span class="vw-pos" id="vw-pos"></span><button class="iconbtn" id="vw-x" type="button" aria-label="Закрыть"><span class="ic" data-ic="close"></span></button></div>
 <div class="vw-stage" id="vw-stage" tabindex="0" aria-label="Рисунок. Колесо мыши или два пальца — увеличить, перетаскивание — двигать">
 <div class="vw-pic" id="vw-pic"></div>
+<p class="vw-lo" id="vw-lo" hidden>Эта запись сохранена до обновления, поэтому у неё есть только маленькая копия, и крупнее она не станет. Новые рисунки сохраняются в полном качестве.</p>
 <button class="vw-nav vw-prev" id="vw-prev" type="button" aria-label="Предыдущая запись"><span class="ic" data-ic="chevL"></span></button>
 <button class="vw-nav vw-next" id="vw-next" type="button" aria-label="Следующая запись"><span class="ic" data-ic="chevR"></span></button>
 <div class="vw-zoom"><button type="button" id="vw-zo" aria-label="Уменьшить"><span class="ic" data-ic="minus"></span></button><span id="vw-zl" aria-live="polite">100%</span><button type="button" id="vw-zi" aria-label="Увеличить"><span class="ic" data-ic="plus"></span></button><button type="button" id="vw-z1" aria-label="Весь рисунок"><span class="ic" data-ic="fit"></span></button></div>
@@ -1897,7 +1899,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261214-022326';
+const APP_VER='20261214-022717';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
@@ -2129,7 +2131,7 @@ window.GAL=(function(){
  function big(id){try{const o=document.createElement('canvas');o.width=CW;o.height=CH;const x=o.getContext('2d');
   x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--paper').trim()||'#fff';x.fillRect(0,0,CW,CH);x.drawImage(cv,0,0);
   x.globalAlpha=.75;x.globalCompositeOperation='multiply';x.drawImage($('tex'),0,0);
-  o.toBlob(b=>{if(b)tx('readwrite',s=>s.put(b,id)).catch(()=>{})},'image/jpeg',.9)}catch(e){}}
+  o.toBlob(b=>{if(b)tx('readwrite',s=>s.put(b,id)).catch(()=>{})},'image/png')}catch(e){}}
 
  // --- Категории (полоска чипов)
  const bar=$('gcats'),form=$('gc-form'),gbar=$('gc-bar');
@@ -2172,16 +2174,16 @@ window.GAL=(function(){
 
  // --- Просмотр
  const vw=$('vw'),st=$('vw-stage'),pic=$('vw-pic');
- let V=[],cur=null,s=1,tX=0,tY=0,W=0,H=0,lastF=null,url=null;
- function fit(){const r=st.getBoundingClientRect();W=Math.min(r.width,r.height*2);H=W/2;pic.style.width=W+'px';pic.style.height=H+'px'}
+ let lo=false,V=[],cur=null,s=1,tX=0,tY=0,W=0,H=0,lastF=null,url=null;
+ function fit(){const r=st.getBoundingClientRect();W=Math.min(r.width,r.height*2,lo?600:1e9);H=W/2;pic.style.width=W+'px';pic.style.height=H+'px'}
  function clamp(){const r=st.getBoundingClientRect(),w=W*s,h=H*s;
   tX=w<=r.width?(r.width-w)/2:Math.min(0,Math.max(r.width-w,tX));tY=h<=r.height?(r.height-h)/2:Math.min(0,Math.max(r.height-h,tY))}
  function apply(){clamp();pic.style.transform='translate('+tX+'px,'+tY+'px) scale('+s+')';$('vw-zl').textContent=Math.round(s*100)+'%';st.classList.toggle('zoomed',s>1.01)}
- function zoomAt(ns,px,py){ns=Math.max(1,Math.min(6,ns));tX=px-(px-tX)*ns/s;tY=py-(py-tY)*ns/s;s=ns;apply()}
+ function zoomAt(ns,px,py){ns=Math.max(1,Math.min(lo?2.5:6,ns));tX=px-(px-tX)*ns/s;tY=py-(py-tY)*ns/s;s=ns;apply()}
  const ctr=()=>{const r=st.getBoundingClientRect();return[r.width/2,r.height/2]};
  function reset(){s=1;fit();apply()}
  function show(e){cur=e;const i=V.indexOf(e);pic.innerHTML='';pic.appendChild(thumb(e,'tw'));
-  iget(e.id).then(b=>{if(!b||cur!==e)return;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);pic.querySelector('img').src=url});
+  lo=!e.id;$('vw-lo').hidden=true;iget(e.id).then(b=>{if(cur!==e)return;if(!b){lo=true;$('vw-lo').hidden=false;reset();return}lo=false;if(url)URL.revokeObjectURL(url);url=URL.createObjectURL(b);pic.querySelector('img').src=url;reset()});
   $('vw-t').textContent=e.e;$('vw-dot').style.background=e.c;$('vw-meta').textContent=e.t;
   $('vw-pos').textContent=V.length>1?(i+1)+' из '+V.length:'';
   const n=$('vw-note');n.textContent=e.n||'Без заметки.';n.classList.toggle('empty',!e.n);
