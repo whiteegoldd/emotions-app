@@ -453,6 +453,113 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 .toast{position:fixed;left:50%;transform:translate(-50%,10px);bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:40;background:#fff6fb;color:#3a2638;font:600 14px Onest,sans-serif;padding:10px 16px;border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.4);opacity:0;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){.toast,.say{transition:none}}
+/* ================= Дизайн-система: раскладка «мастерская» =================
+   Единые размеры: скругления --r1/--r2/--r3, высота контролов --ctl, поверхности --surf (панель) и --surf2 (контрол).
+   Иконки — svg.i из набора IC в скрипте. Порядок важен: блок стоит в конце и переопределяет старые правила. */
+:root{--r1:8px;--r2:12px;--r3:16px;--ctl:38px;--surf:rgba(24,19,42,.8);--surf2:rgba(255,255,255,.05);--line2:rgba(255,255,255,.11)}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none;display:block}
+.ic{display:inline-flex;vertical-align:-4px}
+.ic svg.i{width:18px;height:18px}
+/* Типографика */
+h1{font-size:clamp(30px,5vw,40px);letter-spacing:-.025em;margin:14px 0 6px}
+.lead{margin:0 0 26px;font-size:15px}
+h2.step{font-size:15px;margin:28px 0 12px}
+#v-draw>h2.step:first-of-type{margin-top:0}
+h2.step span{width:22px;height:22px;font-size:12px}
+.hint{font-size:13px}
+/* Кнопки */
+button.b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--ctl);padding:0 14px;border-radius:10px;border-color:var(--line2);background:var(--surf2);font-size:14px}
+button.b:hover:not(:disabled){background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.22)}
+button.b.ib{width:var(--ctl);padding:0}
+button.main{background:var(--acc);color:#2a1630;border-color:transparent;font-weight:700;min-height:48px;padding:0 26px;border-radius:var(--r2);box-shadow:0 8px 24px rgba(232,160,192,.22)}
+button.main:hover:not(:disabled){background:#f2b6d1;border-color:transparent}
+.savebar{margin-top:20px}.savebar .main{font-size:16px;padding:0 28px}
+@media (prefers-reduced-motion:no-preference){button.b,.rail button,.emo,.pg{transition:background .15s,border-color .15s,color .15s}}
+textarea{background:var(--surf2);border-color:var(--line2);border-radius:var(--r2);padding:14px 16px}
+textarea:focus{border-color:rgba(232,160,192,.6);outline:none;box-shadow:0 0 0 3px rgba(232,160,192,.16)}
+/* Эмоции: выбранная подсвечивается своим цветом */
+.emo{border-width:1px;border-color:var(--line2);background:var(--surf2);padding:0 14px 0 10px;font-size:14px;min-height:38px}
+.emo i{width:12px;height:12px;box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 25%,transparent)}
+.emo[aria-pressed="true"]{background:color-mix(in srgb,var(--c) 22%,transparent);border-color:color-mix(in srgb,var(--c) 75%,transparent);box-shadow:none}
+/* Мастерская: строка действий сверху, инструменты слева, холст, палитра справа */
+.studio{background:var(--surf);border:1px solid var(--line2);border-radius:20px;padding:10px 12px 12px;box-shadow:0 24px 60px rgba(0,0,0,.28)}
+.studio .toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 10px}
+.studio .pages{margin:0;padding:3px;border-radius:var(--r2);border-color:var(--line2);background:rgba(0,0,0,.2)}
+.studio .pg{min-height:32px;padding:0 12px;font-size:14px;display:inline-flex;align-items:center;gap:7px;border-radius:9px}
+.toolbar .size{display:flex;align-items:center;gap:8px;flex:0 1 230px;min-width:0;margin-left:auto;height:var(--ctl);padding:0 12px 0 5px;border:1px solid var(--line2);border-radius:10px;background:var(--surf2)}
+.szdot{width:28px;height:28px;display:grid;place-items:center;flex:none}
+.szdot i{display:block;border-radius:50%;background:var(--dot,#F2B705);width:var(--d,8px);height:var(--d,8px);box-shadow:0 0 0 1px rgba(255,255,255,.4)}
+.toolbar .size input{flex:1;min-width:50px;accent-color:var(--acc)}
+.mirror.ib{position:relative;display:grid;place-items:center;flex:none;width:var(--ctl);height:var(--ctl);border:1px solid var(--line2);border-radius:10px;background:var(--surf2);color:var(--ink)}
+.mirror.ib input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.mirror.ib:hover{background:rgba(255,255,255,.09)}
+.mirror.ib:has(input:checked){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mirror.ib:has(input:focus-visible){outline:3px solid var(--acc);outline-offset:2px}
+.studio .acts{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;flex:none}
+.sep{width:1px;height:22px;background:var(--line2);margin:0 2px}
+.studio .board{gap:12px}
+.rail{display:grid;grid-template-columns:repeat(2,40px);grid-auto-rows:40px;gap:4px;flex:none;width:auto;padding:4px;border-radius:14px;background:rgba(0,0,0,.2);border:1px solid var(--line2);align-self:flex-start}
+.rail button{width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:10px;background:none;color:var(--mute);min-height:0;cursor:pointer}
+.rail button:hover{background:rgba(255,255,255,.08);color:var(--ink)}
+.rail button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.rail button .nm{display:none}
+.rail [data-tip]::after{left:calc(100% + 10px);top:50%;bottom:auto;transform:translateY(-50%);white-space:nowrap}
+.studio .stage{border-radius:14px;border-color:rgba(0,0,0,.3);box-shadow:0 12px 32px rgba(0,0,0,.35)}
+.studio .pal{padding:2px;gap:6px;grid-template-rows:repeat(14,24px);grid-auto-columns:24px}
+.studio .sw,.studio #cc{width:24px;height:24px}
+.sw{border:1px solid rgba(255,255,255,.2)}
+.sw[aria-pressed="true"]{box-shadow:0 0 0 2px #1c1730,0 0 0 4px var(--ink)}
+.studio .tool-hint{margin:10px 2px 0;min-height:1.3em}
+.fs-btn{width:36px;height:36px;border-radius:10px}
+button.fs-turn{display:none} /* button.b ставит inline-flex, а кнопка поворота нужна только во весь экран на телефоне */
+/* Остальные панели в том же стиле */
+.bucket,.adv{background:var(--surf);border:1px solid var(--line2);border-radius:var(--r3);padding:6px 16px 10px;margin:12px 0 0}
+.adv{padding:12px 16px 4px}
+.bk-title{display:inline-flex;align-items:center;gap:8px}
+.tabs{border-bottom-color:var(--line2)}
+.iconbtn{width:40px;height:40px;border-color:var(--line2);background:var(--surf2)}
+.card{border-color:var(--line2);border-radius:var(--r3);border-top-width:4px;background:var(--surf)}
+.dlg{border-color:var(--line2)}
+.guide h3 .ic{color:var(--acc)}
+.dlg .b .ic,.guide .b .ic{color:var(--acc)}
+.mbar button .ic svg.i{width:22px;height:22px}
+/* Планшет и узкий компьютер */
+@media (min-width:641px) and (max-width:1024px){.rail button{width:44px;height:44px}.rail{grid-template-columns:repeat(2,44px);grid-auto-rows:44px}}
+/* Телефон: инструменты — лента с подписями над холстом, палитра лентой сверху */
+@media (max-width:640px){
+ :root{--ctl:42px}
+ .studio{padding:8px;border-radius:var(--r3);margin:0 -4px}
+ .studio .toolbar label.size{flex:1 1 140px;margin-left:0}
+ .studio .toolbar label.mirror{flex:none}
+ .studio .acts .b{flex:none}
+ .studio .pages{flex:1 1 100%;display:flex}.studio .pg{flex:1;justify-content:center}
+ .rail{display:flex;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;align-self:stretch;margin:0 0 10px;padding:4px;width:auto}
+ .rail::-webkit-scrollbar{display:none}
+ .rail button{flex:none;width:60px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+ .rail button .nm{display:block;font:600 11px Onest,sans-serif}
+ .studio .pal{margin:0 -8px 8px;padding:6px 8px}
+ .studio .sw,.studio #cc{width:36px;height:36px}
+}
+/* Телефон боком: инструменты столбиком с прокруткой */
+@media (max-height:500px) and (min-width:641px){
+ .rail{grid-template-columns:40px;max-height:calc(100dvh - 120px);overflow-y:auto;scrollbar-width:none}
+ .studio .pal{grid-template-rows:repeat(7,36px);grid-auto-columns:36px}
+}
+/* Весь экран: панель «мастерской» не должна быть контейнером для fixed-элементов и не рисуется */
+body.fs .studio{background:none;border:0;box-shadow:none;padding:0;backdrop-filter:none}
+body.fs .toolbar .pages{display:none}
+body.fs .toolbar .size{margin-left:0;flex:none;width:200px}
+body.fs .acts .b.ib{width:40px;min-height:40px;padding:0}
+body.fs .board .stage{width:min(calc(100% - 250px),calc((100vh - var(--fs-top,56px) - 20px) * 2));width:min(calc(100% - 250px),calc((100dvh - var(--fs-top,56px) - 20px) * 2))}
+body.fs .rail{align-self:center}
+@media (orientation:portrait){
+ body.fs .board .stage{width:100%}
+ body.fs .rail{display:flex;flex-direction:row;overflow-x:auto;align-self:stretch;order:-1;flex:none;grid-template-columns:none}
+ body.fs .rail button{flex:none}
+ /* Холст повёрнут: по ширине места нет, инструменты лентой под холстом */
+ body.fs.rot .board{flex-wrap:wrap;align-content:flex-start}
+ body.fs.rot .rail{order:2;flex:0 0 calc(100% - 92px);margin-left:92px;flex-direction:row;overflow-x:auto;overflow-y:hidden}
+}
 </style>
 </head>
 <body>
@@ -500,29 +607,32 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <h2 class="step"><span aria-hidden="true">2</span>Запиши пару слов</h2>
 <textarea id="note" placeholder="Что случилось? Напиши пару слов…" aria-label="Заметка"></textarea>
 <h2 class="step"><span aria-hidden="true">3</span>Нарисуй это</h2>
-<div class="pages" role="tablist" aria-label="Страница холста"><button class="pg" role="tab" id="pg-paint" aria-selected="true"><span aria-hidden="true">🖌️</span> Живопись</button><button class="pg" role="tab" id="pg-bucket" aria-selected="false"><span aria-hidden="true">🪣</span> Ведро и музыка</button></div>
+<div class="studio">
+<div class="tools toolbar">
+<div class="pages" role="tablist" aria-label="Страница холста"><button class="pg" role="tab" id="pg-paint" aria-selected="true"><span class="ic" data-ic="brush"></span> Живопись</button><button class="pg" role="tab" id="pg-bucket" aria-selected="false"><span class="ic" data-ic="bucket"></span> Ведро и музыка</button></div>
+<label class="size" data-tip="Размер кисти: клавиши [ и ]"><span class="szdot" id="szdot" aria-hidden="true"><i></i></span><input type="range" id="size" min="3" max="48" value="14" aria-label="Размер кисти"></label>
+<label class="mirror ib" data-tip="Зеркало: рисунок отражается слева направо (клавиша M). Кроме масла и гуаши"><input type="checkbox" id="mirror" aria-label="Зеркало"><span class="ic" data-ic="mirror"></span></label>
+<div class="acts">
+<button class="b ib" id="undo" aria-label="Отменить" data-tip="Отменить (Ctrl+Z)" aria-keyshortcuts="Control+Z"><span class="ic" data-ic="undo"></span></button>
+<button class="b ib" id="redo" aria-label="Повторить" data-tip="Повторить (Ctrl+Y)" aria-keyshortcuts="Control+Y"><span class="ic" data-ic="redo"></span></button>
+<span class="sep" aria-hidden="true"></span>
+<button class="b ib" id="addimg" aria-label="Картинка или GIF" data-tip="Вставить картинку или GIF поверх холста"><span class="ic" data-ic="image"></span></button><input type="file" id="file" accept="image/*" multiple hidden>
+<button class="b ib" id="clear" aria-label="Очистить холст" data-tip="Очистить холст (можно отменить)"><span class="ic" data-ic="trash"></span></button>
+</div>
+</div>
 <div class="board">
-<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="ghost" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span aria-hidden="true">⤢</span></button></div>
+<div class="seg rail" id="seg" role="group" aria-label="Инструмент"></div>
+<div class="stage" id="stage"><canvas id="cv" width="1200" height="600" aria-label="Холст для рисования"></canvas><canvas id="tex" width="1200" height="600" aria-hidden="true"></canvas><canvas id="ghost" width="1200" height="600" aria-hidden="true"></canvas><canvas id="pend" width="1200" height="600" aria-hidden="true"></canvas><div class="st" id="st"></div><button class="fs-btn" id="fs-btn" aria-label="Холст на весь экран" aria-pressed="false" data-tip="Холст на весь экран (F)"><span class="ic" data-ic="expand"></span></button></div>
 <div class="fs-rot" id="fs-rot" role="status" hidden><span>Поверни телефон боком или <button class="linkbtn" id="fs-rot-go">поверни холст</button></span><button class="linkbtn" id="fs-rot-x" aria-label="Скрыть подсказку">✕</button></div>
 <div class="pal" id="pal" role="group" aria-label="Цвета"><input type="color" id="cc" aria-label="Свой цвет" value="#f2b705"></div>
 </div>
-<div class="tools toolbar">
-<div class="seg" id="seg" role="group" aria-label="Инструмент"></div>
 <p class="hint tool-hint" id="tool-hint" aria-live="polite"></p>
-<label class="size" data-tip="Размер кисти: клавиши [ и ]">Размер <input type="range" id="size" min="3" max="48" value="14"></label>
-<label class="mirror" data-tip="Всё, что рисуешь, отражается слева направо (клавиша M). Кроме масла и гуаши"><input type="checkbox" id="mirror"> <span aria-hidden="true">🦋</span> Зеркало</label>
-<div class="acts">
-<button class="b" id="undo" data-tip="Отменить последний шаг (Ctrl+Z)" aria-keyshortcuts="Control+Z"><span aria-hidden="true">↶</span> Отменить</button>
-<button class="b" id="redo" data-tip="Вернуть отменённое (Ctrl+Y)" aria-keyshortcuts="Control+Y"><span aria-hidden="true">↷</span> Повторить</button>
-<button class="b" id="clear" data-tip="Стереть весь холст (можно отменить)"><span aria-hidden="true">🗑</span> Очистить</button>
-<button class="b" id="addimg" data-tip="Вставить картинку или GIF поверх холста"><span aria-hidden="true">🖼</span> Картинка / GIF</button><input type="file" id="file" accept="image/*" multiple hidden>
-</div>
 </div>
 <div class="bucket" id="bucket">
-<div class="bk-head"><span class="bk-title"><span aria-hidden="true">🪣</span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></div>
+<div class="bk-head"><span class="bk-title"><span class="ic" data-ic="bucket"></span> Ведро под музыку</span><span class="hint">краска льётся в ритм трека</span></div>
 <div class="tools"><button class="b" id="bk-listen">Слушать звук компьютера</button><button class="b" id="bk-file-btn">Свой трек</button><input type="file" id="bk-file" accept="audio/*" hidden><button class="b" id="bk-go">Запустить ведро</button><span class="beat" id="bk-beat" aria-hidden="true"></span><span class="hint" id="bk-bpm" title="Темп, под который качается ведро"></span><span class="eq" data-tip="Что слышит ведро: бас, середина, верх" aria-hidden="true"><i id="eq-b"></i><i id="eq-m"></i><i id="eq-h"></i></span><button class="linkbtn bk-help" type="button" id="bk-help">Как это работает?</button><span class="hint" id="bk-st" role="status">Ведро с краской на верёвке. Для музыки: «Слушать звук компьютера» → «Весь экран» и «Поделиться системным звуком», или «Вкладка» с музыкой и «Поделиться звуком вкладки».</span></div>
 <div id="bk-player"></div>
-<div class="tools bk-stencil"><button class="b" id="bk-img-btn" data-tip="Ведро будет лить краску только внутри картинки, и она постепенно проявится"><span aria-hidden="true">🖼</span> Картинка-трафарет</button><input type="file" id="bk-img" accept="image/*" hidden><button class="b" id="bk-img-x" hidden>Убрать трафарет</button><span class="hint" id="bk-fill">Можно и перетащить картинку на холст.</span></div>
+<div class="tools bk-stencil"><button class="b" id="bk-img-btn" data-tip="Ведро будет лить краску только внутри картинки, и она постепенно проявится"><span class="ic" data-ic="image"></span> Картинка-трафарет</button><input type="file" id="bk-img" accept="image/*" hidden><button class="b" id="bk-img-x" hidden>Убрать трафарет</button><span class="hint" id="bk-fill">Можно и перетащить картинку на холст.</span></div>
 <div class="bk-sl" id="bk-stc-opts" hidden>
 <label>Порог (что в картинке считать рисунком) <input type="range" id="bk-thr" min=".05" max=".95" step=".01" value=".3"></label>
 <label><input type="checkbox" id="bk-imgcol" checked> Цвета из картинки (иначе цвета палитры)</label>
@@ -541,7 +651,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <span class="hint">Цвета картины (первый — главный слой): <span id="bk-cols"></span></span>
 </div></details>
 </div>
-<div class="adv" id="adv" hidden><div class="mixer" id="mixer"><label class="mx-on"><input type="checkbox" id="mx-on"> <span aria-hidden="true">🎨</span> Смешивать цвета</label><span class="mx-drops" id="mx-drops" role="group" aria-label="Капли краски в смеси"></span><span class="mx-eq" aria-hidden="true">=</span><span class="mx-res" id="mx-res" role="img" aria-label="Получившийся цвет"></span><button class="b" id="mx-reset">Новая смесь</button><span class="hint mx-hint" id="mx-hint">Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.</span></div><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
+<div class="adv" id="adv" hidden><div class="mixer" id="mixer"><label class="mx-on"><input type="checkbox" id="mx-on"> <span class="ic" data-ic="palette"></span> Смешивать цвета</label><span class="mx-drops" id="mx-drops" role="group" aria-label="Капли краски в смеси"></span><span class="mx-eq" aria-hidden="true">=</span><span class="mx-res" id="mx-res" role="img" aria-label="Получившийся цвет"></span><button class="b" id="mx-reset">Новая смесь</button><span class="hint mx-hint" id="mx-hint">Включи и нажимай цвета в палитре: каждый добавит каплю краски. Жёлтый + синий = зелёный.</span></div><div class="tools"><button class="b" id="load">Набрать краску</button><button class="b" id="clean">Очистить кисть</button><label class="hint"><input type="checkbox" id="auto" checked> Набирать краску на каждый мазок</label></div><details><summary>Настройки краски</summary><div id="sl"></div></details></div>
 <div class="row savebar"><button class="b main" id="save">Сохранить запись</button><span class="hint" id="msg" role="status"></span></div>
 </section>
 <section id="v-gal" hidden>
@@ -553,10 +663,10 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 
 <!-- Быстрые действия на телефоне: в зоне большого пальца -->
 <nav class="mbar" id="mbar" aria-label="Быстрые действия">
-<button id="mb-undo" aria-label="Отменить"><span aria-hidden="true">↶</span><small>Отменить</small></button>
-<button id="mb-redo" aria-label="Повторить"><span aria-hidden="true">↷</span><small>Повторить</small></button>
-<button id="mb-mode" aria-pressed="false"><span aria-hidden="true" id="mb-mode-i">✏️</span><small id="mb-mode-t">Рисую</small></button>
-<button id="mb-save" class="mb-main"><span aria-hidden="true">💾</span><small>Сохранить</small></button>
+<button id="mb-undo" aria-label="Отменить"><span class="ic" data-ic="undo"></span><small>Отменить</small></button>
+<button id="mb-redo" aria-label="Повторить"><span class="ic" data-ic="redo"></span><small>Повторить</small></button>
+<button id="mb-mode" aria-pressed="false"><span class="ic" data-ic="pencil" id="mb-mode-i"></span><small id="mb-mode-t">Рисую</small></button>
+<button id="mb-save" class="mb-main"><span class="ic" data-ic="save"></span><small>Сохранить</small></button>
 </nav>
 
 <!-- Знакомство при первом запуске -->
@@ -603,11 +713,11 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <input id="set-name" maxlength="30" autocomplete="given-name" placeholder="Можно оставить пустым">
 <button class="b main" type="submit">Сохранить</button>
 </form>
-<label class="set-range" for="purr-vol"><span><span aria-hidden="true">🐾</span> Громкость мурлыканья</span><b id="purr-val">60%</b></label>
+<label class="set-range" for="purr-vol"><span><span class="ic" data-ic="paw"></span> Громкость мурлыканья</span><b id="purr-val">60%</b></label>
 <input type="range" id="purr-vol" min="0" max="1" step="0.05" value="0.6" aria-describedby="purr-hint">
 <p class="hint set-hint" id="purr-hint">На нуле котик мурлычет беззвучно.</p>
-<button class="b" id="set-about"><span aria-hidden="true">📖</span> О приложении</button>
-<button class="b" id="set-music"><span aria-hidden="true">🪣</span> Как рисовать под музыку</button>
+<button class="b" id="set-about"><span class="ic" data-ic="book"></span> О приложении</button>
+<button class="b" id="set-music"><span class="ic" data-ic="bucket"></span> Как рисовать под музыку</button>
 <button class="b" id="set-tour">Показать обучение снова</button>
 <button class="b" id="set-mur">🌿 Про приложение Mur</button>
 <label class="set-chk"><input type="checkbox" id="mur-off"> Котику не напоминать про Mur</label>
@@ -623,21 +733,22 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <p class="lead2">Это тихий дневник эмоций. Не нужно подбирать слова: можно выбрать цвет чувства, нарисовать его как получится и, если захочется, дописать пару слов. Рядом всегда сидит котик: мурлычет, поддерживает и иногда бегает к миске.</p>
 <p>Аккаунт не нужен. Всё хранится только на этом устройстве, в этом браузере. После первого открытия приложение работает и без интернета.</p>
 
-<h3><span aria-hidden="true">😊</span> 1. Что ты чувствуешь</h3>
+<h3><span class="ic" data-ic="smile"></span> 1. Что ты чувствуешь</h3>
 <p>Семь эмоций: радость, грусть, злость, спокойствие, тревога, любовь, усталость. У каждой свой цвет: нажми на эмоцию, и кисть сразу возьмёт её цвет, а котик скажет что-нибудь тёплое. Правильных ответов нет, можно выбрать ту, что ближе всего.</p>
 
-<h3><span aria-hidden="true">✍️</span> 2. Пара слов</h3>
+<h3><span class="ic" data-ic="pencil"></span> 2. Пара слов</h3>
 <p>Поле для заметки: что случилось, о чём думается, что хочется запомнить. Можно оставить пустым и только рисовать.</p>
 
-<h3><span aria-hidden="true">🖼️</span> 3. Холст и палитра</h3>
+<h3><span class="ic" data-ic="image"></span> 3. Холст и палитра</h3>
 <ul>
 <li><b>Палитра</b> стоит рядом с холстом. Первый квадратик открывает выбор любого своего оттенка.</li>
-<li><b>Весь экран:</b> кнопка <b>⤢</b> в углу холста или клавиша <b>F</b>, выход по <b>✕</b> или <b>Esc</b>. Котик и миска остаются поверх холста. На телефоне холст можно повернуть боком.</li>
+<li><b>Весь экран:</b> кнопка со стрелками в углу холста или клавиша <b>F</b>, выход по <b>✕</b> или <b>Esc</b>. Котик и миска остаются поверх холста. На телефоне холст можно повернуть боком.</li>
 <li><b>На телефоне</b> внизу панель: «Отменить», «Повторить», «Рисую / Листаю» и «Сохранить». В режиме «Листаю» палец по холсту прокручивает страницу и ничего не рисует.</li>
 </ul>
 
-<h3><span aria-hidden="true">🖌️</span> Инструменты</h3>
+<h3><span class="ic" data-ic="brush"></span> Инструменты</h3>
 <ul>
+<li>Инструменты стоят столбиком слева от холста (на телефоне лентой над ним). Наведи на иконку, чтобы увидеть название и клавишу.</li>
 <li><b>Кисть</b>: ровная мягкая линия.</li>
 <li><b>Гуашь</b>: плотная матовая краска, мешается с тем, что уже на холсте.</li>
 <li><b>Масло</b>: густая краска со щетиной и рельефом мазка. Свежий мазок смешивается с непросохшим.</li>
@@ -647,24 +758,24 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>Ластик</b>: стирает до чистого холста.</li>
 <li><b>Пастель</b>: мягкая сухая краска, ложится по фактуре холста. <b>Палец</b>: растирает уже нарисованное и смешивает цвета.</li>
 <li><b>Тушь</b>: перо, медленно толстая линия с каплями, быстро тонкая. <b>Неон</b>: светящаяся линия. <b>Клякса</b>: капли и брызги, чем резче движение, тем дальше летят.</li>
-<li><b>Зеркало</b> 🦋: всё, что рисуешь, отражается на другую половину холста. Удобно для бабочек, лиц и узоров (кроме масла и гуаши).</li>
+<li><b>Зеркало</b> (кнопка с треугольниками над холстом): всё, что рисуешь, отражается на другую половину холста. Удобно для бабочек, лиц и узоров (кроме масла и гуаши).</li>
 <li><b>Размер</b>, <b>«Отменить»</b>, <b>«Повторить»</b>, <b>«Очистить»</b> (тоже можно отменить).</li>
-<li><b>«Картинка / GIF»</b> кладёт картинку поверх холста: её можно двигать, тянуть за уголок, чтобы изменить размер, и убрать крестиком. Картинки сохраняются в запись.</li>
+<li><b>Картинка</b> (кнопка с рамкой над холстом) кладёт картинку поверх холста: её можно двигать, тянуть за уголок, чтобы изменить размер, и убрать крестиком. Картинки сохраняются в запись.</li>
 </ul>
 <p class="tip">На компьютере есть горячие клавиши: <b>1–9</b> выбирают инструмент, <b>[</b> и <b>]</b> меняют размер, <b>M</b> включает зеркало, <b>Ctrl+Z</b> отменяет, <b>Ctrl+Y</b> возвращает.</p>
 
-<h3><span aria-hidden="true">🧪</span> Смешивание красок</h3>
+<h3><span class="ic" data-ic="flask"></span> Смешивание красок</h3>
 <p>У масла и гуаши под инструментами есть галочка <b>«Смешивать цвета»</b>. Включи её и нажимай цвета в палитре: каждый добавит каплю в смесь, как на настоящей палитре. Жёлтый и синий дадут зелёный, красный и жёлтый оранжевый, белый осветлит. Лишнюю каплю можно убрать нажатием, «Новая смесь» начинает заново.</p>
 <p>Там же «Набрать краску», «Очистить кисть» и «Настройки краски»: нажим, густота, жёсткость щетины, сколько краска смешивается и подхватывает цвет с холста.</p>
 
-<h3><span aria-hidden="true">🪣</span> Ведро под музыку</h3>
+<h3><span class="ic" data-ic="bucket"></span> Ведро под музыку</h3>
 <p>Ведро с краской на верёвке качается над холстом и льёт краску в ритм музыки: на битах раскачивается, на сильных моментах брызгает, а крупные брызги стекают вниз потёками. Картина складывается слоями: каждый цвет в своей части холста, и ведро вовремя останавливается, оставляя воздух. Ведро слышит темп трека и качается в такт, поэтому петли повторяются каждый такт. Оно живёт на второй странице холста <b>«Ведро и музыка»</b> (переключатель над холстом), у этой страницы свой рисунок. Там же можно выбрать <b>картинку-трафарет</b>: ведро льёт краску только внутри неё, и под музыку картинка постепенно проявляется. Получаются петли и узоры, которые не нарисуешь рукой.</p>
 <button class="b" type="button" id="about-music">Подробно: как рисовать под музыку</button>
 
-<h3><span aria-hidden="true">💾</span> Записи</h3>
+<h3><span class="ic" data-ic="save"></span> Записи</h3>
 <p>Нажми <b>«Сохранить запись»</b>, и рисунок вместе с эмоцией и словами попадёт во вкладку <b>«Записи»</b>. Там видно, какие чувства были в разные дни. Записи можно пересматривать и удалять.</p>
 
-<h3><span aria-hidden="true">🐱</span> Котик</h3>
+<h3><span class="ic" data-ic="cat"></span> Котик</h3>
 <ul>
 <li>Нажми на котика, и он замурлычет. Иногда мурлычет сам.</li>
 <li>Время от времени говорит заботливые слова, отзывается на выбранную эмоцию и радуется сохранённой записи. Ночью может напомнить про сон.</li>
@@ -673,11 +784,11 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li>Пока рисуешь и большой котик за краем экрана, маленький котик сидит в углу и повторяет все его реакции.</li>
 </ul>
 
-<h3><span aria-hidden="true">🌿</span> Если накрывает тревога: Mur</h3>
+<h3><span class="ic" data-ic="leaf"></span> Если накрывает тревога: Mur</h3>
 <p>У подруги этого приложения есть своё: <b>Mur</b>. Оно помогает справляться с тревогой: там можно записывать мысли и пробовать практики, например дыхательные. Здесь мы выражаем чувства цветом, а в Mur их можно спокойно разобрать. Котик изредка и мягко о нём напомнит, это можно выключить в настройках.</p>
 <a class="b main mur-link" id="about-mur" target="_blank" rel="noopener">Открыть Mur</a>
 
-<h3><span aria-hidden="true">⚙️</span> Настройки</h3>
+<h3><span class="ic" data-ic="gear"></span> Настройки</h3>
 <p>Шестерёнка вверху: имя, громкость мурлыканья, это описание, гайд по музыке, короткое обучение и напоминания про Mur.</p>
 <p class="tip">На айфоне приложение можно поставить на экран «Домой»: в Safari нажми «Поделиться» → «На экран „Домой“». Оно будет открываться как обычное приложение и обновляться само.</p>
 </div>
@@ -688,11 +799,11 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <!-- Гайд: рисуем под музыку (ведро с краской) -->
 <div class="ov" id="music" hidden>
 <div class="dlg wide" role="dialog" aria-modal="true" aria-labelledby="music-t">
-<h2 id="music-t"><span aria-hidden="true">🪣</span> Рисуем под музыку</h2>
+<h2 id="music-t"><span class="ic" data-ic="bucket"></span> Рисуем под музыку</h2>
 <div class="guide" tabindex="0">
 <p class="lead2">Над холстом висит ведро с краской на верёвке. Оно качается как маятник и льёт краску тонкой струйкой. Музыка его раскачивает: бас толкает, сильные моменты встряхивают, а тихие места успокаивают. Ты просто слушаешь и смотришь, как появляется рисунок.</p>
 
-<h3><span aria-hidden="true">💻</span> На компьютере</h3>
+<h3><span class="ic" data-ic="laptop"></span> На компьютере</h3>
 <ol>
 <li>Над холстом переключись на страницу <b>«Ведро и музыка»</b>.</li>
 <li>Включи музыку где угодно: в браузере, в Spotify, в плеере.</li>
@@ -702,13 +813,13 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 </ol>
 <p class="tip">Если столбики не двигаются, скорее всего, не была включена галочка звука. Нажми «Перестать слушать» и попробуй ещё раз.</p>
 
-<h3><span aria-hidden="true">📱</span> На телефоне</h3>
+<h3><span class="ic" data-ic="phone"></span> На телефоне</h3>
 <ul>
 <li><b>«Свой трек»</b>: выбери аудиофайл на телефоне. Он заиграет прямо в приложении, а ведро будет качаться под него. Работает и в наушниках.</li>
 <li><b>«Слушать микрофоном»</b>: поднеси телефон к колонке, и ведро услышит музыку через микрофон. В наушниках этот способ не сработает: телефон не даёт приложениям слушать чужой звук.</li>
 </ul>
 
-<h3><span aria-hidden="true">🖼</span> Картинка-трафарет</h3>
+<h3><span class="ic" data-ic="image"></span> Картинка-трафарет</h3>
 <p>Нажми <b>«Картинка-трафарет»</b> или перетащи картинку на холст. Ведро будет лить краску только внутри рисунка, и картинка постепенно проявится из петель и брызг, обычно примерно за один трек. Рядом видно, сколько уже проявилось. Ведро само перескакивает туда, где ещё пусто.</p>
 <ul>
 <li><b>Порог</b>: что в картинке считать рисунком. Если проявляется лишний фон, прибавь; если пропадают светлые детали, убавь.</li>
@@ -716,10 +827,10 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li>Лучше всего подходят контрастные картинки: силуэты, крупные формы, рисунки на светлом или прозрачном фоне. Мелкие детали фотографии ведро передаст только в общих чертах.</li>
 </ul>
 
-<h3><span aria-hidden="true">🎨</span> Цвета</h3>
+<h3><span class="ic" data-ic="palette"></span> Цвета</h3>
 <p>Ведро берёт пять последних выбранных цветов палитры. На сильных долях они сменяют друг друга. Цвет, нажатый в палитре прямо во время работы, сразу льётся из ведра.</p>
 
-<h3><span aria-hidden="true">🎚️</span> Настройки ведра</h3>
+<h3><span class="ic" data-ic="sliders"></span> Настройки ведра</h3>
 <ul>
 <li><b>Хаос</b>: насколько трек управляет ведром. На нуле ведро плавно рисует ровные петли, на максимуме мечется по холсту.</li>
 <li><b>Раскачка на битах</b>: насколько сильно толкает каждый бит.</li>
@@ -733,7 +844,7 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 <li><b>Громкость не важна</b>: ведро само подстраивается под тихую и громкую музыку, крутить громкость компьютера не нужно.</li>
 </ul>
 
-<h3><span aria-hidden="true">✨</span> Советы</h3>
+<h3><span class="ic" data-ic="neon"></span> Советы</h3>
 <ul>
 <li>Лучше всего ведро чувствует треки с заметным басом и чётким ритмом.</li>
 <li>Без звука ведро тоже работает: качается под ровный ритм, как метроном.</li>
@@ -746,6 +857,47 @@ body.fs .kitten:not(.mini) .say{font-size:13px;max-width:min(260px,60vw)}
 </div>
 
 <script>
+// ===== Иконки: один набор тонких линейных SVG (24×24, обводка 1.8) вместо эмодзи =====
+// В разметке: <span class="ic" data-ic="имя"></span> — заполняется при загрузке; в скрипте: ic('имя')
+const IC={
+ brush:'M18.4 3.6a2 2 0 0 1 2.8 2.8L12 15.6 8.4 12zM8 13l3 3c0 2.5-2 4.5-5 4.5H3c1.5-1 2-2.2 2-4a3 3 0 0 1 3-3.5z',
+ gouache:'M7 9h10l-1 11H8zM6 5h12v4H6zM11 13v3',
+ palette:'M12 3a9 9 0 1 0 0 18c1.3 0 2-.8 2-1.8 0-1.4-1.3-1.7-1.3-3 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.4 17 3 12 3zM7.5 11.5h.01M9.5 7.5h.01M14.5 7.5h.01M17 11h.01',
+ water:'M12 3.5s-6 6.6-6 10.8a6 6 0 0 0 12 0C18 10.1 12 3.5 12 3.5zM9.5 15a2.5 2.5 0 0 0 2.5 2.5',
+ pencil:'M4 20l1-4L16 5l3 3L8 19zM14 7l3 3',
+ marker:'M5 19l-1 2h4l1-1M7 17l9.5-9.5a2.1 2.1 0 0 1 3 3L10 20H7zM14.5 9.5l3 3',
+ chalk:'M5 15l8-8 4 4-8 8a2.8 2.8 0 0 1-4-4zM9 11l4 4',
+ spray:'M8 10h7v10H8zM9 10V7h5v3M18 5h.01M20 7h.01M20 3h.01M22 5h.01M17.5 8.5h.01',
+ eraser:'M4 16l8.5-8.5a2 2 0 0 1 2.8 0l3.2 3.2a2 2 0 0 1 0 2.8L13 19H7zM9.5 10.5l5.5 5.5M13 19h7',
+ pastel:'M5 19l9-9 3 3-9 9H5zM14 10l2.5-2.5a1.4 1.4 0 0 1 2 2L16 12M8.5 15.5l3 3',
+ smudge:'M9 12V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1a1.5 1.5 0 0 1 3 0v3.5a6 6 0 0 1-6 6h-1a5 5 0 0 1-4-2l-2.6-3.6a1.5 1.5 0 0 1 2.3-1.9L9 14.5',
+ ink:'M12 3l5 7-5 11-5-11zM12 10v5',
+ neon:'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
+ splat:'M12 5c1.5 0 1.8 2.2 3 2.6 1.3.4 3-.9 3.8.3.8 1.2-1 2.4-.8 3.8.2 1.3 2.4 2 1.8 3.3-.6 1.3-2.6.4-3.6 1.2-1 .9-.5 3.3-2 3.5-1.4.2-1.7-2-3-2.3-1.3-.3-3 1.2-3.9.1-.9-1 .8-2.5.5-3.8-.3-1.3-2.6-1.8-2.2-3.1.4-1.4 2.6-.7 3.6-1.6C9.6 7.2 10.4 5 12 5z',
+ undo:'M9 14L4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+ redo:'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
+ trash:'M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3',
+ image:'M4 5h16v14H4zM4 16l5-5 4 4 3-3 4 4M15.5 9h.01',
+ mirror:'M12 3v18M9 7L4 17h5zM15 7l5 10h-5z',
+ expand:'M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7',
+ close:'M6 6l12 12M18 6L6 18',
+ bucket:'M5 8h14l-1.5 11a2 2 0 0 1-2 1.7h-7a2 2 0 0 1-2-1.7zM5 8a7 3 0 0 1 14 0M19 9c1.6 1.4 1.6 3.6 1 5.5',
+ save:'M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6',
+ hand:'M8 13V5.5a1.5 1.5 0 0 1 3 0V11V4.5a1.5 1.5 0 0 1 3 0V11V6a1.5 1.5 0 0 1 3 0v5.5V9a1.5 1.5 0 0 1 3 0v5a7 7 0 0 1-7 7h-1.5a6 6 0 0 1-4.6-2.2L4.6 14.4a1.6 1.6 0 0 1 2.4-2z',
+ music:'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0zM20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0z',
+ gear:'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1',
+ refresh:'M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7',
+ leaf:'M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7',
+ cat:'M5 20v-8L4 4l5 4h6l5-4-1 8v8zM9.5 13h.01M14.5 13h.01M11 16h2',
+ paw:'M12 13c-3 0-5 3-5 5s2 2 5 2 5 0 5-2-2-5-5-5zM5 9.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M8.5 5.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M12.5 5.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M16 9.5a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0',
+ laptop:'M5 5h14v10H5zM2 19h20',
+ book:'M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21a2 2 0 0 1 2-2h13v2',
+ phone:'M7 3h10v18H7zM11 18h2',
+ smile:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM8.5 14a4 4 0 0 0 7 0M9 9.5h.01M15 9.5h.01',
+ sliders:'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
+ flask:'M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4a2 2 0 0 0 1.8-3l-5-9V3M7.5 14h9'};
+const ic=n=>'<svg class="i" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="'+IC[n]+'"/></svg>';
+document.querySelectorAll('[data-ic]').forEach(s=>{s.innerHTML=ic(s.dataset.ic);s.setAttribute('aria-hidden','true')});
 const EMO=[["Радость","#F2B705"],["Грусть","#3B5BA5"],["Злость","#D1342F"],["Спокойствие","#3FA796"],["Тревога","#7A5C9E"],["Любовь","#E86A92"],["Усталость","#8A8F99"]];
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 let cur=EMO[0],drawing=false,last=null,hist=[],entries=[],tool='brush',bristles=[],col='#F2B705';
@@ -908,8 +1060,12 @@ const TOOL_UI={brush:['🖌️','Кисть: ровная мягкая лини�
  ink:['🖋️','Тушь: перо. Медленно — толстая линия с каплями, быстро — тонкая. Для резких и точных чувств.'],neon:['✨','Неон: светящаяся линия. Для радости, любви и всего яркого.'],
  splat:['💥','Клякса: капли и брызги. Чем резче движение, тем дальше летят. Для злости и сильных чувств.']};
 // Клавиши 1–9 только у первых девяти инструментов
-TOOLS.forEach(([t,n],i)=>{const b=document.createElement('button'),k=i<9;b.dataset.t=t;b.innerHTML='<span class="ic" aria-hidden="true">'+TOOL_UI[t][0]+'</span>'+n+(k?'<kbd aria-hidden="true">'+(i+1)+'</kbd>':'');b.title=TOOL_UI[t][1]+(k?' Клавиша '+(i+1)+'.':'');if(k)b.setAttribute('aria-keyshortcuts',String(i+1));b.onclick=()=>setTool(t);$('seg').appendChild(b)});
+TOOLS.forEach(([t,n],i)=>{const b=document.createElement('button'),k=i<9;b.dataset.t=t;b.type='button';b.innerHTML=ic(IC[t]?t:'palette')+'<span class="nm">'+n+'</span>'; // иконка из набора IC (масло — палитра); подпись видна только на телефоне
+ b.setAttribute('aria-label',n);b.dataset.tip=n+(k?' · клавиша '+(i+1):'');if(k)b.setAttribute('aria-keyshortcuts',String(i+1));b.onclick=()=>setTool(t);$('seg').appendChild(b)});
 {const st=setTool;setTool=function(t){st(t);const h=$('tool-hint');if(h)h.textContent=TOOL_UI[t][1]}}
+// Кружок у ползунка размера: показывает толщину и цвет кисти
+function szDot(){const d=$('szdot');if(!d)return;d.style.setProperty('--d',Math.max(3,Math.min(26,+$('size').value*.55))+'px');d.style.setProperty('--dot',col)}
+$('size').addEventListener('input',szDot);{const sc=setCol;setCol=function(c){sc(c);szDot()}}szDot();
 setTool('brush');
 $('mirror').onchange=e=>document.body.classList.toggle('mirror-on',e.target.checked);
 $('clear').onclick=()=>{snap();ctx.clearRect(0,0,cv.width,cv.height);HT.fill(0);SH.fill(1);WT.fill(0)};
@@ -1470,8 +1626,8 @@ var KT=(function(){
  // 2. Обучение: 4 шага, только про то, что реально есть
  const T=[
   {el:'emos',t:'Выбери, что чувствуешь',d:'Нажми на эмоцию. Кисть сразу возьмёт её цвет, а котик что-нибудь скажет.'},
-  {el:'.board',t:'Рисуй на холсте',d:'Води пальцем или мышью. Цвета в палитре у холста, а свой оттенок можно выбрать в первом квадратике.'},
-  {el:'.toolbar',t:'Инструменты',d:'Кисть, гуашь, масло, пастель, тушь, неон и другие. Тут же размер, «Зеркало», «Отменить» и «Очистить». Над холстом есть вторая страница «Ведро и музыка»: там ведро рисует под музыку и может проявить твою картинку.'},
+  {el:'stage',t:'Рисуй на холсте',d:'Води пальцем или мышью. Цвета в палитре у холста, а свой оттенок можно выбрать в первом квадратике.'},
+  {el:'.studio',t:'Инструменты',d:'Слева от холста кисть, гуашь, масло, пастель, тушь, неон и другие: наведи на иконку, чтобы увидеть название. Сверху размер кисти, «Зеркало», «Отменить», «Повторить», картинка и «Очистить». Над холстом есть вторая страница «Ведро и музыка»: там ведро рисует под музыку и может проявить твою картинку.'},
   {el:'.savebar',t:'Сохрани запись',d:'Когда рисунок готов, нажми «Сохранить запись». Пару слов можно написать в поле над холстом. Всё появится во вкладке «Записи». Имя и это обучение меняются в настройках (шестерёнка вверху).'}];
  const tour=$('tour');let ti=0,hl=null;
  function showStep(){const s=T[ti],el=s.el[0]==='.'?document.querySelector(s.el):$(s.el);
@@ -1538,7 +1694,7 @@ var KT=(function(){
  $('mb-save').onclick=()=>{$('save').click();toast($('msg').textContent||'Сохранено.')};
  const mb=$('mb-mode');
  function setMode(scroll){document.body.classList.toggle('scrollmode',scroll);mb.setAttribute('aria-pressed',scroll);
-  $('mb-mode-i').textContent=scroll?'👆':'✏️';$('mb-mode-t').textContent=scroll?'Листаю':'Рисую';
+  $('mb-mode-i').innerHTML=ic(scroll?'hand':'pencil');$('mb-mode-t').textContent=scroll?'Листаю':'Рисую';
   mb.setAttribute('aria-label',scroll?'Сейчас прокрутка, нажми, чтобы рисовать':'Сейчас рисование, нажми, чтобы листать')}
  mb.onclick=()=>{const s=!document.body.classList.contains('scrollmode');setMode(s);toast(s?'Листаю: холст не рисует, страницу можно прокручивать.':'Рисую: пальцем по холсту остаются мазки.')};
  setMode(false);
@@ -1550,7 +1706,7 @@ var KT=(function(){
  const isFs=()=>document.body.classList.contains('fs');
  // Кнопка «Повернуть холст» в полоске инструментов (видна только в полноэкранном режиме при вертикальном экране)
  const turn=document.createElement('button');turn.className='b fs-turn';turn.id='fs-turn';turn.setAttribute('aria-pressed','false');
- turn.innerHTML='<span aria-hidden="true">⟳</span>&nbsp;Повернуть холст';tb.insertBefore(turn,tb.firstChild);
+ turn.innerHTML='<span class="ic" data-ic="refresh"></span>&nbsp;Повернуть холст';tb.insertBefore(turn,tb.firstChild);
  const portrait=()=>innerHeight>innerWidth;
  function setRot(on){document.body.classList.toggle('rot',on);turn.setAttribute('aria-pressed',on);turn.lastChild.textContent=' '+(on?'Вернуть холст':'Повернуть холст');fsLayout()}
  turn.onclick=()=>setRot(!document.body.classList.contains('rot'));
@@ -1565,7 +1721,7 @@ var KT=(function(){
   $('fs-rot').hidden=rotOff||!(portrait()&&matchMedia('(pointer:coarse)').matches)}
  function setFs(on){if(on===isFs())return;document.body.classList.toggle('fs',on);fsBtn.setAttribute('aria-pressed',on);
   fsBtn.setAttribute('aria-label',on?'Выйти из полноэкранного режима':'Холст на весь экран');fsBtn.dataset.tip=on?'Выйти (Esc или F)':'Холст на весь экран (F)';
-  fsBtn.firstElementChild.textContent=on?'✕':'⤢';
+  fsBtn.firstElementChild.innerHTML=ic(on?'close':'expand');
   if(on){setMode(false);fsLayout();const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
   else{document.body.classList.remove('rot');turn.setAttribute('aria-pressed','false');document.body.style.removeProperty('--fs-top');$('fs-rot').hidden=true;if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});$('stage').scrollIntoView({block:'center'})}}
  fsBtn.onclick=()=>setFs(!isFs());
@@ -1589,7 +1745,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261214-002847';
+const APP_VER='20261214-010713';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};
