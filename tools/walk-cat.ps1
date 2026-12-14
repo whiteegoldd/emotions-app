@@ -1,95 +1,83 @@
+# Гуляющий котик (вид сбоку, мордой вправо). Переписывает в index.html всё от <g class="walk"...> до <g class="hwrap">.
+# Стиль как у сидящего котика: чистая иллюстрация без фильтра.
+# Голова увеличена в 1,3 раза вокруг шеи (внутренняя группа в .shead), чтобы пропорции были как у сидящего. Обводка сделана «подложкой»: каждая часть рисуется
+# сначала цветом обводки с толстым штрихом, потом заливкой. Так на стыках частей (колено, суставы хвоста) нет лишних линий.
+# Точки вращения лап и звеньев хвоста те же, что раньше: анимации catwalk/forebend/hindbend/tailwave/headbob не менялись.
 $p='C:\Users\ratmi\Desktop\emotions-app\emotions-app\index.html'
 $t=[IO.File]::ReadAllText($p)
-$i=$t.IndexOf('<g class="walk">'); $j=$t.IndexOf('<g class="hwrap">',$i)
+$i=$t.IndexOf('<g class="walk"'); $j=$t.IndexOf('<g class="hwrap">',$i)
 if($i -lt 0 -or $j -lt 0){ throw 'walk not found' }
 
-$CB='#d9d2de'; $CL='#ece7f0'; $CF='#c9c0d1'; $CFL='#d6cfdc'; $CP='#9d90b0'; $CD='#857898'
+$CB='#d9d2de'; $CW='#f4f0f6'; $CF='#c3b9cd'; $CFL='#cfc6d8'; $CP='#9d90b0'; $CD='#857898'; $OL='#6f6383'
 
-function N($v){ [string]::Format([Globalization.CultureInfo]::InvariantCulture,'{0}',$v) }
-# Сдвиг x-координат пути (только абсолютные M/C/L/Q пары; относительные q не трогаем)
-function Shift($d,$dx){
-  $sb=New-Object Text.StringBuilder; $abs=$true
-  foreach($tok in [regex]::Split($d,'(\s+|,)')){
-    if($tok -match '^[A-Za-z]$'){ $abs = ($tok -cmatch '^[A-Z]$'); $script:k=0; [void]$sb.Append($tok); continue }
-    [void]$sb.Append($tok)
-  }
-  $sb.ToString()
-}
+function O($d){ "<path d=`"$d`" fill=`"$OL`" stroke=`"$OL`" stroke-width=`"4`" stroke-linejoin=`"round`"/>" }
+function F($d,$c){ "<path d=`"$d`" fill=`"$c`"/>" }
 
 # Передняя лапа: плечо (pivot у лопатки) + предплечье с лапкой (pivot у локтя)
-function Fore($dx,$cls,$up,$low){
+function Fore($dx,$cls,$up,$low,$paw,$st){
   $sx=146+$dx; $ex=147+$dx
-  "<g class=`"leg fore $cls`" style=`"transform-origin:$($sx)px 122px`">"+
-  "<path fill=`"$up`" d=`"M$(138+$dx) 116 C$(135+$dx) 130 $(139+$dx) 146 $(141+$dx) 155 L$(154+$dx) 155 C$(157+$dx) 144 $(158+$dx) 130 $(155+$dx) 116 Z`"/>"+
-  "<g class=`"low`" style=`"transform-origin:$($ex)px 150px`">"+
-  "<path fill=`"$low`" d=`"M$(141.5+$dx) 147 C$(141+$dx) 161 $(142.5+$dx) 175 $(142.5+$dx) 183 C$(141.5+$dx) 189 $(147+$dx) 191 $(154+$dx) 190.5 C$(158+$dx) 190 $(158+$dx) 186.5 $(153.5+$dx) 185 C$(152.5+$dx) 176 $(152.5+$dx) 161 $(153+$dx) 147 Z`"/>"+
-  "</g></g>"
+  $u="M$(138+$dx) 116 C$(135+$dx) 130 $(139+$dx) 146 $(141+$dx) 155 L$(154+$dx) 155 C$(157+$dx) 144 $(158+$dx) 130 $(155+$dx) 116 Z"
+  $l="M$(141.5+$dx) 147 C$(141+$dx) 161 $(142.5+$dx) 175 $(142.5+$dx) 183 C$(141.5+$dx) 189 $(147+$dx) 191 $(154+$dx) 190.5 C$(158+$dx) 190 $(158+$dx) 186.5 $(153.5+$dx) 185 C$(152.5+$dx) 176 $(152.5+$dx) 161 $(153+$dx) 147 Z"
+  $pw="M$(142.3+$dx) 182 C$(141.5+$dx) 189 $(147+$dx) 191 $(154+$dx) 190.5 C$(158+$dx) 190 $(158+$dx) 186.5 $(153.5+$dx) 185 L$(153+$dx) 182 Z"
+  "<g class=`"leg fore $cls`" style=`"transform-origin:$($sx)px 122px`">"+(O $u)+
+  "<g class=`"low`" style=`"transform-origin:$($ex)px 150px`">"+(O $l)+(F $l $low)+(F $pw $paw)+
+  "<path d=`"M$(150+$dx) 187 v3 M$(154+$dx) 186.5 v3`" stroke=`"$OL`" stroke-width=`"1`" stroke-linecap=`"round`" opacity=`".6`"/></g>"+
+  (F $u $up)+"<path d=`"M$(140+$dx) 128 q5 1 9 0 M$(140.5+$dx) 136 q5 1 9 0`" stroke=`"$st`" stroke-width=`"2.6`" stroke-linecap=`"round`" fill=`"none`"/></g>"
 }
-# Задняя лапа: пушистые «штанишки» от бедра до скакательного сустава (pivot у бедра) + плюсна с лапкой (pivot у пятки)
-function Hind($dx,$cls,$up,$low){
+# Задняя лапа: бедро до скакательного сустава (pivot у бедра) + плюсна с лапкой (pivot у пятки)
+function Hind($dx,$cls,$up,$low,$paw,$st){
   $hx=68+$dx; $kx=62+$dx
-  "<g class=`"leg hind $cls`" style=`"transform-origin:$($hx)px 124px`">"+
-  "<path fill=`"$up`" d=`"M$(52+$dx) 118 C$(47+$dx) 132 $(49+$dx) 146 $(53+$dx) 158 q-3 3 0 6 q-1 4 4 6 L$(64+$dx) 172 C$(68+$dx) 166 $(71+$dx) 158 $(76+$dx) 149 C$(83+$dx) 139 $(85+$dx) 127 $(80+$dx) 116 Z`"/>"+
-  "<g class=`"low`" style=`"transform-origin:$($kx)px 168px`">"+
-  "<path fill=`"$low`" d=`"M$(56.5+$dx) 164 C$(56.5+$dx) 174 $(58+$dx) 182 $(58+$dx) 185.5 C$(58+$dx) 190 $(65+$dx) 191 $(70+$dx) 190.5 C$(73+$dx) 190 $(72.5+$dx) 186.5 $(68.5+$dx) 185 C$(66.5+$dx) 179 $(66.5+$dx) 172 $(67+$dx) 164 Z`"/>"+
-  "</g></g>"
+  $u="M$(52+$dx) 118 C$(47+$dx) 132 $(49+$dx) 146 $(53+$dx) 158 C$(54+$dx) 166 $(58+$dx) 171 $(64+$dx) 172 C$(68+$dx) 166 $(71+$dx) 158 $(76+$dx) 149 C$(83+$dx) 139 $(85+$dx) 127 $(80+$dx) 116 Z"
+  $l="M$(56.5+$dx) 164 C$(56.5+$dx) 174 $(58+$dx) 182 $(58+$dx) 185.5 C$(58+$dx) 190 $(65+$dx) 191 $(70+$dx) 190.5 C$(73+$dx) 190 $(72.5+$dx) 186.5 $(68.5+$dx) 185 C$(66.5+$dx) 179 $(66.5+$dx) 172 $(67+$dx) 164 Z"
+  $pw="M$(58+$dx) 182 L$(58+$dx) 185.5 C$(58+$dx) 190 $(65+$dx) 191 $(70+$dx) 190.5 C$(73+$dx) 190 $(72.5+$dx) 186.5 $(68.5+$dx) 185 L$(67.6+$dx) 182 Z"
+  "<g class=`"leg hind $cls`" style=`"transform-origin:$($hx)px 124px`">"+(O $u)+
+  "<g class=`"low`" style=`"transform-origin:$($kx)px 168px`">"+(O $l)+(F $l $low)+(F $pw $paw)+
+  "<path d=`"M$(64+$dx) 187 v3 M$(68+$dx) 186.5 v3`" stroke=`"$OL`" stroke-width=`"1`" stroke-linecap=`"round`" opacity=`".6`"/></g>"+
+  (F $u $up)+"<path d=`"M$(50+$dx) 132 q7 0 11 5 M$(50.5+$dx) 142 q7 0 11 5 M$(53+$dx) 152 q6 0 9 4`" stroke=`"$st`" stroke-width=`"2.8`" stroke-linecap=`"round`" fill=`"none`"/></g>"
 }
 
-# Хвост: 4 звена, вложены друг в друга (каждое вращается вокруг стыка с предыдущим, углы складываются — получается волна).
-# Края рваные: клочки шерсти разной длины сверху и снизу (снизу длиннее — шерсть свисает).
-function TSeg($x0,$x1,$c0,$c1,$h0,$h1,$seed,$tip){
-  $ci=[Globalization.CultureInfo]::InvariantCulture
-  $pts=New-Object Collections.Generic.List[string]; $i=0
-  for($x=$x0; $x -ge $x1; $x-=2.6){ $k=($x0-$x)/($x0-$x1); $c=$c0+($c1-$c0)*$k; $h=$h0+($h1-$h0)*$k
-    $sp= if($i%2){ (($i*7+$seed)%4)*0.9+0.6 } else { 0 }
-    $pts.Add(([math]::Round($x+($i%2)*0.8,1)).ToString($ci)+' '+([math]::Round($c-$h-$sp,1)).ToString($ci)); $i++ }
-  if($tip){ # рваный кончик: несколько длинных прядей
-    $cE=$c1; foreach($q in @(@(-4,-5),@(-7,-1.5),@(-5,1.5),@(-8,4.5),@(-4,7))){ $pts.Add(([math]::Round($x1+$q[0],1)).ToString($ci)+' '+([math]::Round($cE+$q[1],1)).ToString($ci)) } }
-  $i=0
-  for($x=$x1; $x -le $x0; $x+=2.6){ $k=($x0-$x)/($x0-$x1); $c=$c0+($c1-$c0)*$k; $h=$h0+($h1-$h0)*$k
-    $sp= if($i%2){ (($i*5+$seed)%5)*1.0+1.0 } else { 0 }
-    $pts.Add(([math]::Round($x-($i%2)*0.9,1)).ToString($ci)+' '+([math]::Round($c+$h+$sp,1)).ToString($ci)); $i++ }
-  'M'+($pts -join ' L')+' Z'
-}
+# Хвост: 4 звена-«капсулы», вложены друг в друга (каждое вращается вокруг стыка с предыдущим, углы складываются — волна).
+# Порядок внутри звена: обводка, следующее звено, заливка: заливка родителя закрывает обводку ребёнка на стыке.
 function TS($cls,$a,$ox,$oy,$i){ "<g class=`"ts $cls`" style=`"--a:$($a)deg;--i:$i;transform-origin:$($ox)px $($oy)px`">" }
-$sTail = (TS 'stail' 3 57 118 0)+
- '<path fill="'+$CP+'" d="'+(TSeg 59 41 117.5 118 6 9 1 $false)+'"/>'+
- (TS 't2' 6 44 118 1)+'<path fill="'+$CP+'" d="'+(TSeg 46 28 118 119.5 8.5 11 3 $false)+'"/>'+
- '<path d="M44 114 q-7 -2 -14 0 M44 122 q-7 2 -14 1" stroke="'+$CD+'" stroke-width="1" stroke-linecap="round" fill="none" opacity=".5"/>'+
- (TS 't3' 9 31 119.5 2)+'<path fill="'+$CD+'" d="'+(TSeg 33 15 119.5 120.5 10.5 11.5 2 $false)+'"/>'+
- '<path d="M31 113 q-8 -2 -15 1 M31 120 q-8 0 -16 2 M31 127 q-7 2 -14 3" stroke="#6f6384" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/>'+
- (TS 't4' 13 18 120.5 3)+'<path fill="'+$CD+'" d="'+(TSeg 20 4 120.5 119.5 11 6 4 $true)+'"/>'+
- '<path d="M18 116 q-6 -1 -12 1 M18 123 q-7 1 -13 3" stroke="#6f6384" stroke-width="1" stroke-linecap="round" fill="none" opacity=".45"/>'+
- '</g></g></g></g>'
-$sBody = '<g class="sbody">'+
- '<path fill="'+$CB+'" d="M56 116 C66 108 84 108 98 110 C114 112 128 106 142 104 C154 102 162 108 164 118 C167 130 163 142 154 149 q-4 4 -9 2 q-4 4 -9 1 q-4 4 -9 1 C118 151 106 148 96 146 q-4 3 -8 1 q-4 3 -8 1 C66 152 50 148 45 136 C42 124 46 117 56 116 Z"/>'+
- '<path fill="'+$CL+'" d="M152 114 C162 117 166 130 162 141 C159 146 154 149 149 150 q-4 4 -9 2 q-4 3 -9 1 q-4 2 -8 -1 C126 143 138 140 144 134 C149 129 151 121 152 114 Z"/>'+
- '<path fill="'+$CP+'" d="M68 112 C84 106 104 110 120 109 C130 108 138 106 142 107 C138 120 118 128 96 127 C80 126 70 120 68 112 Z"/>'+
- '<path fill="'+$CD+'" opacity=".5" d="M84 109 C96 104 114 105 126 108 C118 113 100 115 84 109 Z"/>'+
- '<path fill="'+$CP+'" opacity=".35" d="M58 122 C70 124 80 134 78 148 C72 140 64 132 52 128 Z"/>'+
- '<path fill="'+$CP+'" d="M46 130 C45 120 50 115 60 115 C68 116 70 123 64 129 C58 135 49 136 46 130 Z"/>'+
+function Cap($x0,$y0,$x1,$y1,$w,$c){ "<path d=`"M$x0 $y0 L$x1 $y1`" stroke=`"$c`" stroke-width=`"$w`" stroke-linecap=`"round`"/>" }
+function Ring($x,$y,$h){ "<path d=`"M$x $($y-$h) q-1.5 $h 0 $(2*$h)`" stroke=`"$CP`" stroke-width=`"3.4`" fill=`"none`"/>" }
+$sTail = (TS 'stail' 3 57 118 0)+(Cap 59 117.5 43 118 15 $OL)+
+  (TS 't2' 6 44 118 1)+(Cap 44 118 30 119 14 $OL)+
+   (TS 't3' 9 31 119.5 2)+(Cap 31 119.5 17 120 13 $OL)+
+    (TS 't4' 13 18 120.5 3)+(Cap 18 120.5 6 120 12 $OL)+(Cap 18 120.5 6 120 8 $CB)+(Cap 10 120.2 6 120 8 $CD)+'</g>'+
+   (Cap 31 119.5 17 120 9 $CB)+(Ring 26 119.7 4.3)+(Ring 20 119.9 4.2)+'</g>'+
+  (Cap 44 118 30 119 10 $CB)+(Ring 39 118.4 4.8)+(Ring 33 118.8 4.6)+'</g>'+
+ (Cap 59 117.5 43 118 11 $CB)+(Ring 52 117.7 5.3)+(Ring 46 117.9 5.1)+'</g>'
+
+$bd='M56 114 C70 106 90 108 104 108 C120 108 134 102 146 102 C158 102 165 110 165 122 C165 136 158 146 148 150 C134 154 118 150 104 149 C90 148 76 152 62 150 C50 148 44 138 45 128 C46 120 50 116 56 114 Z'
+$sBody = '<g class="sbody">'+(O $bd)+(F $bd $CB)+
+ (F 'M150 108 C160 111 164 123 162 135 C160 143 155 147 149 149 C146 138 147 122 150 108 Z' $CW)+
+ (F 'M104 147 C116 149 130 151 142 149 C130 143 116 143 104 147 Z' '#e6e0ea')+
+ '<path d="M74 109.5 q3 6 0 12 M87 108.5 q3 7 0 13 M100 108.2 q3 7 0 13 M113 107.8 q3 7 0 12.5 M126 105.5 q3 6 0 11 M138 103.5 q2.5 5 0 9" stroke="'+$CP+'" stroke-width="4" stroke-linecap="round" fill="none"/>'+
+ '<path d="M52 122 q7 1 10 7 M48 131 q7 0 10 6" stroke="'+$CP+'" stroke-width="3" stroke-linecap="round" fill="none"/>'+
  '</g>'
 
-$sHead = '<g class="shead">'+
- '<path fill="'+$CF+'" d="M155 89 Q156 77 159 70 Q165 77 169 84 Z"/>'+
- '<path fill="'+$CB+'" d="M147 100 q-6 6 -2 12 q-3 5 2 8 L162 121 L164 104 Z"/>'+
- '<path fill="'+$CB+'" d="M150 101 C148 88 156 80 166 80 C176 80 182 85 184 91 C188 93 190 97 189 100.5 C188 103.5 185 105.5 181 106.5 C178 110.5 172 113 166 113 C159 114 153 111 150 106 Z"/>'+
- '<path fill="'+$CL+'" d="M184 93 C188 95 190 98 189 101 C188 104 185 106 181 107 C178 111 172 113 166 113 C170 108 174 104 177 99 C179 96 181 94 184 93 Z"/>'+
- '<path fill="'+$CB+'" d="M161 85 Q166 73 171 67 Q175 76 178 85 Z"/>'+
- '<path fill="#f0a9c4" d="M164.5 83 Q168 75 171 71 Q173 77 175 83 Z"/>'+
- '<path d="M160 84 q3 -3 6 -1 M167 81.5 q3 -2 5 0" stroke="#b3a9bc" stroke-width="2" stroke-linecap="round" fill="none"/>'+
- '<circle cx="175" cy="101" r="4.5" fill="#f0a9c4" opacity=".55"/>'+
- '<g class="seye"><ellipse cx="177" cy="92.5" rx="2.7" ry="3.4" fill="#2a2236"/><circle cx="178" cy="91.3" r="1" fill="#fff"/></g>'+
- '<path class="shappy" d="M174 93 q3 -3 6 0" stroke="#2a2236" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
+$earF='M155 89 Q156 77 159 70 Q165 77 169 84 Z'
+$neck='M147 100 C144 106 144 114 148 120 L162 121 L164 104 Z'
+$head='M150 101 C148 88 156 80 166 80 C176 80 182 85 184 91 C188 93 190 97 189 100.5 C188 103.5 185 105.5 181 106.5 C178 110.5 172 113 166 113 C162 113.5 158 113 155 111 L151 112 L152 108 C151 106 150 104 150 101 Z'
+$earN='M161 85 Q166 73 171 67 Q175 76 178 85 Z'
+$sHead = '<g class="shead"><g transform="translate(156 110) scale(1.3) translate(-156 -110)">'+(O $earF)+(O $neck)+(O $head)+(O $earN)+
+ (F $earF $CF)+(F $neck $CB)+(F $head $CB)+(F $earN $CB)+
+ (F 'M164.5 83 Q168 75 171 71 Q173 77 175 83 Z' '#f0a9c4')+
+ '<path d="M168 76 l1.5 5 M171 75 l0.5 5" stroke="'+$CW+'" stroke-width="1.1" stroke-linecap="round"/>'+
+ (F 'M184 92 C188 94 190 98 189 101 C188 104 185 106 181 107 C178 111 172 113 167 112.5 C171 108 175 104 177.5 99.5 C179.5 96 181.5 93.5 184 92 Z' $CW)+
+ '<path d="M160 84 q2.5 -3 5.5 -1.5 M166.5 82 q2.5 -2.5 5 -0.5 M157 96 l6 1.5 M157 101 l6 0" stroke="'+$CP+'" stroke-width="2.4" stroke-linecap="round" fill="none"/>'+
+ '<ellipse cx="174.5" cy="102" rx="4" ry="2.6" fill="#f0a9c4" opacity=".6"/>'+
+ '<g class="seye"><path d="M173.2 93 C174.2 89.8 178 88.6 180.8 90.8 C180.4 94 176.2 95.6 173.2 93 Z" fill="#3a3150" stroke="#2a2236" stroke-width="1"/><ellipse cx="177.6" cy="92.3" rx="1" ry="2.3" fill="#15111c"/><circle cx="178.6" cy="91.2" r=".8" fill="#fff"/></g>'+
+ '<path class="shappy" d="M173.5 93 q3.5 -3 7 0" stroke="#2a2236" stroke-width="1.8" fill="none" stroke-linecap="round"/>'+
  '<path d="M186.5 98 q2 -0.5 2.5 1.5 q-1.5 1.5 -3 0 z" fill="#e88aa8"/>'+
- '<path d="M187.5 101 q-1 2.5 -4 2" stroke="#7a5c6e" stroke-width="1.1" fill="none" stroke-linecap="round"/>'+
- '<path d="M183 101 l13 -3 M183 103 l13 1.5" stroke="#f6f2f8" stroke-width=".8" stroke-linecap="round"/>'+
- '</g>'
+ '<path d="M187.5 101 q-1 2.5 -4 2" stroke="#6a5a78" stroke-width="1.1" fill="none" stroke-linecap="round"/>'+
+ '<path d="M183 101 l13 -3 M183 103 l13 1.5" stroke="#f4eef7" stroke-width=".8" stroke-linecap="round" opacity=".9"/>'+
+ '</g></g>'
 
 $walk = '<g class="walk">'+$sTail+
- (Hind 10 'far' $CF $CFL)+(Fore -7 'far' $CF $CFL)+(Hind 0 'near' $CB $CL)+
+ (Hind 10 'far' $CF $CFL $CFL $CD)+(Fore -7 'far' $CF $CFL $CFL $CD)+(Hind 0 'near' $CB $CB $CW $CP)+(Fore 0 'near' $CB $CB $CW $CP)+
  $sBody+$sHead+
- (Fore 0 'near' $CL $CL)+
  '</g>'
 
 $t=$t.Substring(0,$i)+$walk+$t.Substring($j)
