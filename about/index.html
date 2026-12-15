@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Альбом с твоими эмоциями: нарисуй, что чувствуешь</title>
+<meta name="description" content="Бесплатный альбом для рисования чувств: живые краски, ведро под музыку, художники и котик. Работает в браузере, без регистрации.">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ru_RU">
+<meta property="og:title" content="Альбом с твоими эмоциями">
+<meta property="og:description" content="Выбери, что чувствуешь, и нарисуй это. Котик посидит рядом.">
+<meta property="og:url" content="https://whiteegoldd.github.io/emotions-app/about/">
+<meta property="og:image" content="https://whiteegoldd.github.io/emotions-app/about/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://whiteegoldd.github.io/emotions-app/about/">
+<link rel="icon" href="../icon.png">
+<link rel="apple-touch-icon" href="../icon.png">
+<meta name="theme-color" content="#080a1a">
+<meta name="color-scheme" content="only dark">
+<meta name="darkreader-lock">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{--ink:#f4ebf1;--mute:#b9adc1;--acc:#e8a0c0;--acc-ink:#2b1423;--line:rgba(255,255,255,.16);--surf:rgba(32,26,48,.72);--paper:#f6efec;--c:#3FA796;--gh:clamp(150px,24vw,290px);color-scheme:dark}
+*{box-sizing:border-box}
+html{background:#080a1a;scroll-behavior:smooth}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 17px/1.6 Onest,system-ui,sans-serif;background:linear-gradient(180deg,#080a1a 0,#14122b 45%,#2a1832 82%,#4a2644 100%);overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
+#sky{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.wrap{max-width:1180px;margin:0 auto;padding:0 clamp(18px,4vw,40px);position:relative}
+h1,h2{margin:0;font-weight:800;letter-spacing:-.022em;text-wrap:balance}
+h1{font-size:clamp(2.35rem,5vw,4rem);line-height:1.06}
+h2{font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.14}
+p{margin:0;text-wrap:pretty}
+.txt{color:var(--mute);max-width:34em}
+h2+.txt{margin-top:14px}
+a{color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:4px;border-radius:8px}
+.go{display:inline-flex;align-items:center;min-height:54px;padding:0 28px;border-radius:16px;background:var(--acc);color:var(--acc-ink);font-weight:800;font-size:1.06rem;text-decoration:none;transition:background .2s,transform .2s}
+.go:hover{background:#f3b6d1;transform:translateY(-2px)}
+.go:active{transform:none}
+
+/* Первый экран */
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:center;padding-top:clamp(150px,21vh,210px);padding-bottom:clamp(60px,10vh,110px)}
+.hero .txt{margin:20px 0 30px;font-size:1.1rem}
+.free{display:block;margin-top:14px;color:var(--mute);font-size:.95rem}
+.show{position:relative}
+.show::before{content:"";position:absolute;inset:-12% -8%;background:radial-gradient(closest-side,var(--c),transparent);opacity:.3;transition:background .5s;pointer-events:none}
+.canvas{position:relative;aspect-ratio:2/1;border-radius:4px;overflow:hidden;background:var(--paper);box-shadow:0 1px 0 rgba(255,255,255,.35) inset,0 24px 50px -14px rgba(0,0,0,.75)}
+.canvas img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.canvas img.on{opacity:1}
+.emos{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.emos button{display:inline-flex;align-items:center;gap:9px;min-height:44px;padding:0 15px 0 12px;border-radius:13px;border:1px solid var(--line);background:var(--surf);color:var(--ink);font:600 .97rem Onest,system-ui,sans-serif;cursor:pointer;transition:background .2s,border-color .2s}
+.emos i{width:15px;height:15px;border-radius:50%;background:var(--e);box-shadow:0 0 0 2px rgba(255,255,255,.2)}
+.emos button:hover{border-color:var(--e)}
+.emos button[aria-pressed=true]{border-color:var(--e);background:color-mix(in srgb,var(--e) 38%,#1c172b)}
+
+/* Котик: тот же, что в альбоме */
+.kitten{position:absolute;z-index:2;right:7%;bottom:100%;width:clamp(132px,15vw,190px);margin-bottom:calc(clamp(132px,15vw,190px)*-.168)}
+.kitten button{display:block;width:100%;padding:0;border:0;background:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.kitten svg{display:block;width:100%;height:auto;overflow:visible}
+.seat,.note{display:none}
+.happy,.bubble{opacity:0;transition:opacity .25s}
+.purring .happy{opacity:1}.purring .eye{opacity:0}
+.say{position:absolute;right:88%;bottom:52%;width:max-content;max-width:min(270px,52vw);padding:10px 15px;border-radius:16px 16px 4px 16px;background:#fff6fb;color:#3a2438;font-weight:600;font-size:.97rem;line-height:1.35}
+
+/* Разделы */
+section{padding:clamp(56px,9vh,104px) 0;position:relative}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(28px,5vw,72px);align-items:center}
+.two.flip{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.two.flip .pic{order:2}
+.pic img{display:block;width:100%;height:auto;border-radius:4px;box-shadow:0 24px 50px -14px rgba(0,0,0,.75)}
+.txt+.txt{margin-top:12px}
+#pad{display:block;width:100%;aspect-ratio:2/1;border-radius:4px;background:var(--paper);cursor:crosshair;touch-action:pan-y;box-shadow:0 24px 50px -14px rgba(0,0,0,.75)}
+.tray{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}
+.tray button.p{width:44px;height:44px;padding:0;border:0;background:none;cursor:pointer;display:grid;place-items:center}
+.tray button.p::before{content:"";width:30px;height:30px;border-radius:50%;background:var(--e);box-shadow:0 0 0 2px rgba(255,255,255,.22);transition:box-shadow .15s}
+.tray button.p[aria-pressed=true]::before{box-shadow:0 0 0 3px #1b1730,0 0 0 6px var(--ink)}
+.tray .clr{margin-left:auto;min-height:44px;padding:0 12px;border:0;background:none;color:var(--acc);font:600 .97rem Onest,system-ui,sans-serif;cursor:pointer}
+
+.pile{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin-top:clamp(30px,5vh,48px)}
+.pile figure{margin:0 -3px;padding:8px 8px 10px;background:#fbf6f3;color:#3a2f3e;border-radius:4px;box-shadow:0 12px 24px -8px rgba(0,0,0,.65);rotate:var(--r);transition:translate .25s,rotate .25s}
+.pile figure:hover{translate:0 -12px;rotate:0deg;z-index:2}
+.pile img{display:block;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;object-position:var(--x,50%) 50%;border-radius:2px}
+.pile figcaption{margin-top:8px;font-weight:600;font-size:.9rem;line-height:1.2;text-align:center}
+
+.arts{margin:clamp(24px,4vh,40px) 0 0;border-top:1px solid var(--line)}
+.arts div{display:grid;grid-template-columns:220px 1fr;gap:4px 24px;align-items:baseline;padding:15px 0;border-bottom:1px solid var(--line)}
+.arts dt{display:flex;align-items:center;gap:12px;font-weight:800}
+.arts dt i{width:15px;height:15px;border-radius:50%;background:var(--e);box-shadow:0 0 0 2px rgba(255,255,255,.2);flex:none}
+.arts dd{margin:0;color:var(--mute)}
+
+.end{padding:clamp(50px,8vh,90px) 0 0;text-align:center}
+.end .txt{margin:14px auto 28px}
+.end .go{position:relative;z-index:4}
+.sky-foot{position:relative;height:var(--gh);margin-top:clamp(10px,4vh,40px);overflow:hidden}
+.ground{position:absolute;inset:0}
+.ground svg{display:block;width:100%;height:100%}
+footer{position:absolute;left:0;right:0;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:3;text-align:center;font-size:.95rem;font-weight:600;color:#54203f}
+footer a{color:#54203f;display:inline-block;padding:8px}
+
+@media (max-width:860px){
+ .hero,.two,.two.flip{grid-template-columns:minmax(0,1fr)}
+ .hero{padding-top:44px;gap:150px}
+ .show::before{inset:-12% 0}
+ .two.flip .pic{order:0}
+ .kitten{right:4%}
+ .emos button{padding:0 13px 0 10px}
+ .pile{display:flex;overflow-x:auto;margin-inline:calc(clamp(18px,4vw,40px)*-1);padding:14px 26px 26px;scroll-snap-type:x proximity}
+ .pile figure{flex:0 0 148px;margin:0 -6px;scroll-snap-align:center}
+ .arts div{grid-template-columns:1fr}
+ .arts dd{padding-left:27px}
+}
+@media (prefers-reduced-motion:no-preference){
+ .drift{animation:drift 38s ease-in-out infinite alternate}.drift2{animation:drift 52s ease-in-out infinite alternate-reverse}.drift3{animation:drift 64s ease-in-out infinite alternate}
+ .tail{transform-box:fill-box;transform-origin:0 100%;animation:wag 3.2s ease-in-out infinite}
+ .eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}
+ .purring .vib{animation:purr .09s linear infinite}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.go,.canvas img,.pile figure{transition:none}}
+@keyframes drift{from{transform:translateX(-16px)}to{transform:translateX(16px)}}
+@keyframes wag{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(9deg)}}
+@keyframes blink{0%,94%,100%{transform:scaleY(1)}97%{transform:scaleY(.1)}}
+@keyframes purr{50%{transform:translate(.7px,-.5px)}}
+</style>
+</head>
+<body>
+<canvas id="sky" aria-hidden="true"></canvas>
+<main>
+<div class="wrap hero">
+ <div>
+  <h1>Альбом с&nbsp;твоими эмоциями</h1>
+  <p class="txt">Иногда чувство проще нарисовать, чем объяснить. Выбери, что с&nbsp;тобой сейчас, возьми кисть и&nbsp;сохрани рисунок в&nbsp;альбом. Котик посидит рядом.</p>
+  <a class="go" href="../">Открыть альбом</a>
+  <span class="free">Бесплатно, в&nbsp;браузере, без регистрации</span>
+ </div>
+ <div class="show" id="show">
+  <div class="kitten" id="cat"><p class="say" id="say" aria-live="polite">Тихо и тепло. Мрр.</p><button type="button" aria-label="Погладить котика"><svg aria-hidden="true" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs></defs><g class="kc">
+<g class="seat" fill="#f7c0d6"><rect x="10" y="166" width="180" height="30" rx="15"/><circle cx="30" cy="172" r="22"/><circle cx="75" cy="162" r="30"/><circle cx="120" cy="158" r="32"/><circle cx="168" cy="170" r="24"/></g>
+<g class="pet"><g class="tail"><path d="M134 154 C166 156 184 136 176 106 C173 96 168 92 164 94" fill="none" stroke="#6f6383" stroke-width="18" stroke-linecap="round"/><path d="M134 154 C166 156 184 136 176 106 C173 96 168 92 164 94" fill="none" stroke="#d9d2de" stroke-width="14" stroke-linecap="round"/><path d="M134 154 C166 156 184 136 176 106 C173 96 168 92 164 94" fill="none" stroke="#9d90b0" stroke-width="14" stroke-dasharray="5 11" stroke-dashoffset="-14"/></g><g class="vib"><g class="body"><g stroke="#6f6383" stroke-width="2" stroke-linejoin="round"><path d="M74 100 C64 110 60 122 60 132 C47 136 43 153 52 162 L148 162 C157 153 153 136 140 132 C140 122 136 110 126 100 Z" fill="#d9d2de"/><path d="M84 120 C82 134 82 148 83 160 L97 160 C97 148 96 134 95 120 Z M116 120 C118 134 118 148 117 160 L103 160 C103 148 104 134 105 120 Z" fill="#e6e0ea"/></g><path d="M88 102 C86 116 90 128 100 136 C110 128 114 116 112 102 Z" fill="#f4f0f6"/><path d="M50 144 q6 -3 11 1 M50 152 q6 -2 10 2 M150 144 q-6 -3 -11 1 M150 152 q-6 -2 -10 2 M66 120 q5 1 7 5 M134 120 q-5 1 -7 5" stroke="#9d90b0" stroke-width="2.6" stroke-linecap="round" fill="none"/>
+<ellipse cx="89" cy="160" rx="9.5" ry="5.5" fill="#f4f0f6" stroke="#6f6383" stroke-width="1.8"/><ellipse cx="111" cy="160" rx="9.5" ry="5.5" fill="#f4f0f6" stroke="#6f6383" stroke-width="1.8"/><path d="M86 158 v3 M92 158 v3 M108 158 v3 M114 158 v3" stroke="#b9aec6" stroke-width="1.2" stroke-linecap="round"/></g><g class="hwrap"><g class="head">
+<ellipse cx="100" cy="104" rx="26" ry="5" fill="#b9aec6" opacity=".6"/>
+<g stroke="#6f6383" stroke-width="2" stroke-linejoin="round"><path d="M64 60 C61 42 63 26 70 17 C80 23 90 32 95 41 Z M136 60 C139 42 137 26 130 17 C120 23 110 32 105 41 Z" fill="#d9d2de"/>
+<path d="M61 70 C61 48 78 36 100 36 C122 36 139 48 139 70 C140 78 145 84 151 88 L141 90 L147 96 L135 97 C127 106 114 110 100 110 C86 110 73 106 65 97 L53 96 L59 90 L49 88 C55 84 60 78 61 70 Z" fill="#d9d2de"/></g>
+<path d="M70 51 C69 39 71 30 73 25 C79 30 84 36 87 42 Z M130 51 C131 39 129 30 127 25 C121 30 116 36 113 42 Z" fill="#f0a9c4"/>
+<path d="M72 30 l2 7 M76 28 l1 7 M128 30 l-2 7 M124 28 l-1 7" stroke="#f4f0f6" stroke-width="1.4" stroke-linecap="round"/>
+<path d="M100 40 v11 M90 42 l2.5 9 M110 42 l-2.5 9 M63 76 l9 2 M63 83 l8 0 M137 76 l-9 2 M137 83 l-8 0" stroke="#9d90b0" stroke-width="3" stroke-linecap="round" fill="none"/>
+<ellipse cx="92" cy="94" rx="10" ry="7.5" fill="#f4f0f6"/><ellipse cx="108" cy="94" rx="10" ry="7.5" fill="#f4f0f6"/>
+<ellipse cx="73" cy="92" rx="6" ry="3.5" fill="#f0a9c4" opacity=".6"/><ellipse cx="127" cy="92" rx="6" ry="3.5" fill="#f0a9c4" opacity=".6"/>
+<g class="eye"><path d="M72 76 C74 69 80 67 86 69 C90 71 92 75 91 78 C88 83 77 83 72 76 Z" fill="#3a3150" stroke="#2a2236" stroke-width="1.5"/><ellipse cx="83" cy="75.5" rx="2.6" ry="5.5" fill="#15111c"/><circle cx="86" cy="72.5" r="2.1" fill="#fff"/><circle cx="79" cy="78.5" r="1" fill="#fff" opacity=".8"/></g>
+<g class="eye"><path d="M128 76 C126 69 120 67 114 69 C110 71 108 75 109 78 C112 83 123 83 128 76 Z" fill="#3a3150" stroke="#2a2236" stroke-width="1.5"/><ellipse cx="117" cy="75.5" rx="2.6" ry="5.5" fill="#15111c"/><circle cx="120" cy="72.5" r="2.1" fill="#fff"/><circle cx="113" cy="78.5" r="1" fill="#fff" opacity=".8"/></g>
+<path d="M95.5 88 Q100 85.5 104.5 88 Q102.5 92 100 93 Q97.5 92 95.5 88 Z" fill="#e88aa8"/>
+<path d="M100 93 v3 M100 96 q-4 4.5 -8 1.5 M100 96 q4 4.5 8 1.5" stroke="#6a5a78" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+<path d="M70 92 L47 88 M70 96 L48 99 M130 92 L153 88 M130 96 L152 99" stroke="#f4eef7" stroke-width="1.3" stroke-linecap="round" opacity=".85"/>
+<path class="happy" d="M73 78 q8.5 -7 17 0 M110 78 q8.5 -7 17 0" stroke="#2a2236" stroke-width="3" fill="none" stroke-linecap="round"/>
+</g></g></g></g>
+<g class="seat" fill="#fbd3e3"><circle cx="80" cy="160" r="16"/><circle cx="104" cy="165" r="18"/><circle cx="128" cy="160" r="14"/></g>
+</g>
+
+
+</svg></button></div>
+  <div class="canvas" id="canvas"><img class="on" src="img/calm.webp" width="1200" height="600" alt="Картина маслом: луна над тихой водой и холмами" fetchpriority="high"></div>
+  <div class="emos" id="emos" role="group" aria-label="Выбери эмоцию, и картина сменится"></div>
+ </div>
+</div>
+
+<section><div class="wrap two">
+ <div class="pic"><canvas id="pad" width="1200" height="600" aria-label="Маленький холст: проведи мышью или пальцем, чтобы нарисовать"></canvas>
+  <div class="tray" id="tray" role="group" aria-label="Цвет краски"></div></div>
+ <div><h2>Проведи по холсту</h2>
+  <p class="txt">Здесь простая кисть, чтобы попробовать. В&nbsp;альбоме инструментов четырнадцать: масло ложится рельефом и&nbsp;смешивается прямо на&nbsp;холсте, акварель растекается, мел крошится.</p>
+  <p class="txt">Все картины на&nbsp;этой странице нарисованы в&nbsp;самом альбоме.</p></div>
+</div></section>
+
+<section><div class="wrap two flip">
+ <div class="pic"><img src="img/bucket.webp" width="1200" height="600" loading="lazy" alt="Абстрактная картина: петли розовой, синей и жёлтой краски, пролитой из качающегося ведра"></div>
+ <div><h2>Ведро, которое слышит музыку</h2>
+  <p class="txt">Включи свой трек, и&nbsp;ведро на&nbsp;верёвке начнёт качаться в&nbsp;такт, разливая краску. У&nbsp;каждой песни выходит своя картина.</p>
+  <p class="txt">На&nbsp;компьютере ведро слушает звук системы или вкладки, на&nbsp;телефоне микрофон или твой аудиофайл.</p></div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Всё, что ты&nbsp;чувствуешь, в&nbsp;одном альбоме</h2>
+ <p class="txt">Рисунки и&nbsp;заметки сами раскладываются по&nbsp;эмоциям, а&nbsp;ещё можно завести свои категории. Любую запись открой крупно, рассмотри мазки или скачай картинкой.</p>
+ <div class="pile" id="pile"></div>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Если не&nbsp;знаешь, с&nbsp;чего начать, спроси у&nbsp;художников</h2>
+ <p class="txt">Для каждой эмоции в&nbsp;альбоме есть трое. Можно прочитать, что они чувствовали, посмотреть главную картину и&nbsp;взять их&nbsp;палитру.</p>
+ <dl class="arts" id="arts"></dl>
+</div></section>
+
+<section><div class="wrap">
+ <h2>Твои рисунки видишь только&nbsp;ты</h2>
+ <p class="txt">Они хранятся в&nbsp;твоём браузере на&nbsp;этом устройстве и&nbsp;никуда не&nbsp;отправляются. Если очистить данные сайта, альбом тоже очистится, поэтому самое дорогое лучше скачать.</p>
+ <p class="txt">На&nbsp;телефоне альбом можно добавить на&nbsp;главный экран через меню браузера. Он&nbsp;откроется как приложение и&nbsp;после первого запуска будет работать без интернета.</p>
+</div></section>
+
+<div class="end"><div class="wrap">
+ <h2>Как ты сейчас?</h2>
+ <p class="txt">Ответить можно цветом.</p>
+ <a class="go" href="../">Открыть альбом</a>
+</div></div>
+</main>
+<div class="sky-foot"><div class="ground" aria-hidden="true"><svg viewBox="0 -30 1200 280" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg">
+<g class="drift"><g fill="#f9cfe0"><rect x="-100" y="205" width="1400" height="80"/><circle cx="-30" cy="205" r="48"/><circle cx="90" cy="198" r="56"/><circle cx="230" cy="208" r="50"/><circle cx="380" cy="200" r="54"/><circle cx="470" cy="210" r="46"/><circle cx="560" cy="202" r="54"/><circle cx="660" cy="208" r="50"/><circle cx="760" cy="204" r="52"/><circle cx="880" cy="196" r="58"/><circle cx="1010" cy="208" r="50"/><circle cx="1130" cy="200" r="54"/><circle cx="1250" cy="206" r="48"/><circle cx="-72.7" cy="193.6" r="12.5"/><circle cx="-63.8" cy="176.6" r="8.6"/><circle cx="-48.7" cy="165" r="10.6"/><circle cx="-30" cy="160.8" r="12.5"/><circle cx="-11.3" cy="165" r="8.6"/><circle cx="3.8" cy="176.6" r="16.3"/><circle cx="12.7" cy="193.6" r="12.5"/><circle cx="40.2" cy="184.7" r="14.6"/><circle cx="50.5" cy="164.9" r="16.8"/><circle cx="68.2" cy="151.3" r="19"/><circle cx="90" cy="146.5" r="14.6"/><circle cx="111.8" cy="151.3" r="16.8"/><circle cx="129.5" cy="164.9" r="19"/><circle cx="139.8" cy="184.7" r="14.6"/><circle cx="185.6" cy="196.1" r="17"/><circle cx="194.8" cy="178.4" r="13"/><circle cx="210.6" cy="166.3" r="15"/><circle cx="230" cy="162" r="17"/><circle cx="249.4" cy="166.3" r="13"/><circle cx="265.2" cy="178.4" r="15"/><circle cx="274.4" cy="196.1" r="17"/><circle cx="332" cy="187.1" r="18.4"/><circle cx="341.9" cy="168.1" r="14"/><circle cx="359" cy="155" r="16.2"/><circle cx="380" cy="150.3" r="18.4"/><circle cx="401" cy="155" r="14"/><circle cx="418.1" cy="168.1" r="16.2"/><circle cx="428" cy="187.1" r="18.4"/><circle cx="429.1" cy="199" r="15.6"/><circle cx="437.6" cy="182.8" r="12"/><circle cx="452.1" cy="171.6" r="13.8"/><circle cx="470" cy="167.7" r="15.6"/><circle cx="487.9" cy="171.6" r="12"/><circle cx="502.4" cy="182.8" r="13.8"/><circle cx="510.9" cy="199" r="15.6"/><circle cx="512" cy="189.1" r="18.4"/><circle cx="521.9" cy="170.1" r="14"/><circle cx="539" cy="157" r="16.2"/><circle cx="560" cy="152.3" r="18.4"/><circle cx="581" cy="157" r="14"/><circle cx="598.1" cy="170.1" r="16.2"/><circle cx="608" cy="189.1" r="18.4"/><circle cx="615.6" cy="196.1" r="13"/><circle cx="624.8" cy="178.4" r="15"/><circle cx="640.6" cy="166.3" r="17"/><circle cx="660" cy="162" r="13"/><circle cx="679.4" cy="166.3" r="15"/><circle cx="695.2" cy="178.4" r="17"/><circle cx="704.4" cy="196.1" r="13"/><circle cx="713.8" cy="191.6" r="15.6"/><circle cx="723.4" cy="173.2" r="17.7"/><circle cx="739.8" cy="160.6" r="13.5"/><circle cx="760" cy="156.2" r="15.6"/><circle cx="780.2" cy="160.6" r="17.7"/><circle cx="796.6" cy="173.2" r="13.5"/><circle cx="806.2" cy="191.6" r="15.6"/><circle cx="828.5" cy="182.2" r="17.4"/><circle cx="839.1" cy="161.7" r="19.7"/><circle cx="857.4" cy="147.6" r="15.1"/><circle cx="880" cy="142.6" r="17.4"/><circle cx="902.6" cy="147.6" r="19.7"/><circle cx="920.9" cy="161.7" r="15.1"/><circle cx="931.5" cy="182.2" r="17.4"/><circle cx="965.6" cy="196.1" r="17"/><circle cx="974.8" cy="178.4" r="13"/><circle cx="990.6" cy="166.3" r="15"/><circle cx="1010" cy="162" r="17"/><circle cx="1029.4" cy="166.3" r="13"/><circle cx="1045.2" cy="178.4" r="15"/><circle cx="1054.4" cy="196.1" r="17"/><circle cx="1082" cy="187.1" r="18.4"/><circle cx="1091.9" cy="168.1" r="14"/><circle cx="1109" cy="155" r="16.2"/><circle cx="1130" cy="150.3" r="18.4"/><circle cx="1151" cy="155" r="14"/><circle cx="1168.1" cy="168.1" r="16.2"/><circle cx="1178" cy="187.1" r="18.4"/><circle cx="1207.3" cy="194.6" r="16.3"/><circle cx="1216.2" cy="177.6" r="12.5"/><circle cx="1231.3" cy="166" r="14.4"/><circle cx="1250" cy="161.8" r="16.3"/><circle cx="1268.7" cy="166" r="12.5"/><circle cx="1283.8" cy="177.6" r="14.4"/><circle cx="1292.7" cy="194.6" r="16.3"/></g><g fill="#eab0c8" opacity=".35"><ellipse cx="-22.8" cy="231.4" rx="40.8" ry="16.8"/><ellipse cx="98.4" cy="228.8" rx="47.6" ry="19.6"/><ellipse cx="237.5" cy="235.5" rx="42.5" ry="17.5"/><ellipse cx="388.1" cy="229.7" rx="45.9" ry="18.9"/><ellipse cx="476.9" cy="235.3" rx="39.1" ry="16.1"/><ellipse cx="568.1" cy="231.7" rx="45.9" ry="18.9"/><ellipse cx="667.5" cy="235.5" rx="42.5" ry="17.5"/><ellipse cx="767.8" cy="232.6" rx="44.2" ry="18.2"/><ellipse cx="888.7" cy="227.9" rx="49.3" ry="20.3"/><ellipse cx="1017.5" cy="235.5" rx="42.5" ry="17.5"/><ellipse cx="1138.1" cy="229.7" rx="45.9" ry="18.9"/><ellipse cx="1257.2" cy="232.4" rx="40.8" ry="16.8"/></g><g fill="#fdeaf2" opacity=".55"><circle cx="-40.6" cy="186.8" r="24"/><circle cx="-56.4" cy="175.2" r="10.6"/><circle cx="77.7" cy="176.7" r="28"/><circle cx="59.2" cy="163.3" r="12.3"/><circle cx="219" cy="189" r="25"/><circle cx="202.5" cy="177" r="11"/><circle cx="368.1" cy="179.5" r="27"/><circle cx="350.3" cy="166.5" r="11.9"/><circle cx="459.9" cy="192.5" r="23"/><circle cx="444.7" cy="181.5" r="10.1"/><circle cx="548.1" cy="181.5" r="27"/><circle cx="530.3" cy="168.5" r="11.9"/><circle cx="649" cy="189" r="25"/><circle cx="632.5" cy="177" r="11"/><circle cx="748.6" cy="184.2" r="26"/><circle cx="731.4" cy="171.8" r="11.4"/><circle cx="867.2" cy="174" r="29"/><circle cx="848.1" cy="160" r="12.8"/><circle cx="999" cy="189" r="25"/><circle cx="982.5" cy="177" r="11"/><circle cx="1118.1" cy="179.5" r="27"/><circle cx="1100.3" cy="166.5" r="11.9"/><circle cx="1239.4" cy="187.8" r="24"/><circle cx="1223.6" cy="176.2" r="10.6"/></g></g>
+<g class="drift2"><g fill="#f2b3cd"><rect x="-100" y="230" width="1400" height="80"/><circle cx="0" cy="232" r="52"/><circle cx="140" cy="226" r="58"/><circle cx="300" cy="234" r="50"/><circle cx="430" cy="228" r="56"/><circle cx="550" cy="234" r="52"/><circle cx="680" cy="228" r="58"/><circle cx="800" cy="236" r="54"/><circle cx="930" cy="228" r="58"/><circle cx="1080" cy="234" r="52"/><circle cx="1200" cy="228" r="56"/><circle cx="-46.2" cy="219.6" r="13.5"/><circle cx="-36.6" cy="201.2" r="15.6"/><circle cx="-20.2" cy="188.6" r="17.7"/><circle cx="0" cy="184.2" r="13.5"/><circle cx="20.2" cy="188.6" r="15.6"/><circle cx="36.6" cy="201.2" r="17.7"/><circle cx="46.2" cy="219.6" r="13.5"/><circle cx="88.5" cy="212.2" r="19.7"/><circle cx="99.1" cy="191.7" r="15.1"/><circle cx="117.4" cy="177.6" r="17.4"/><circle cx="140" cy="172.6" r="19.7"/><circle cx="162.6" cy="177.6" r="15.1"/><circle cx="180.9" cy="191.7" r="17.4"/><circle cx="191.5" cy="212.2" r="19.7"/><circle cx="255.6" cy="222.1" r="13"/><circle cx="264.8" cy="204.4" r="15"/><circle cx="280.6" cy="192.3" r="17"/><circle cx="300" cy="188" r="13"/><circle cx="319.4" cy="192.3" r="15"/><circle cx="335.2" cy="204.4" r="17"/><circle cx="344.4" cy="222.1" r="13"/><circle cx="380.2" cy="214.7" r="16.8"/><circle cx="390.5" cy="194.9" r="19"/><circle cx="408.2" cy="181.3" r="14.6"/><circle cx="430" cy="176.5" r="16.8"/><circle cx="451.8" cy="181.3" r="19"/><circle cx="469.5" cy="194.9" r="14.6"/><circle cx="479.8" cy="214.7" r="16.8"/><circle cx="503.8" cy="221.6" r="15.6"/><circle cx="513.4" cy="203.2" r="17.7"/><circle cx="529.8" cy="190.6" r="13.5"/><circle cx="550" cy="186.2" r="15.6"/><circle cx="570.2" cy="190.6" r="17.7"/><circle cx="586.6" cy="203.2" r="13.5"/><circle cx="596.2" cy="221.6" r="15.6"/><circle cx="628.5" cy="214.2" r="19.7"/><circle cx="639.1" cy="193.7" r="15.1"/><circle cx="657.4" cy="179.6" r="17.4"/><circle cx="680" cy="174.6" r="19.7"/><circle cx="702.6" cy="179.6" r="15.1"/><circle cx="720.9" cy="193.7" r="17.4"/><circle cx="731.5" cy="214.2" r="19.7"/><circle cx="752" cy="223.1" r="18.4"/><circle cx="761.9" cy="204.1" r="14"/><circle cx="779" cy="191" r="16.2"/><circle cx="800" cy="186.3" r="18.4"/><circle cx="821" cy="191" r="14"/><circle cx="838.1" cy="204.1" r="16.2"/><circle cx="848" cy="223.1" r="18.4"/><circle cx="878.5" cy="214.2" r="15.1"/><circle cx="889.1" cy="193.7" r="17.4"/><circle cx="907.4" cy="179.6" r="19.7"/><circle cx="930" cy="174.6" r="15.1"/><circle cx="952.6" cy="179.6" r="17.4"/><circle cx="970.9" cy="193.7" r="19.7"/><circle cx="981.5" cy="214.2" r="15.1"/><circle cx="1033.8" cy="221.6" r="13.5"/><circle cx="1043.4" cy="203.2" r="15.6"/><circle cx="1059.8" cy="190.6" r="17.7"/><circle cx="1080" cy="186.2" r="13.5"/><circle cx="1100.2" cy="190.6" r="15.6"/><circle cx="1116.6" cy="203.2" r="17.7"/><circle cx="1126.2" cy="221.6" r="13.5"/><circle cx="1150.2" cy="214.7" r="14.6"/><circle cx="1160.5" cy="194.9" r="16.8"/><circle cx="1178.2" cy="181.3" r="19"/><circle cx="1200" cy="176.5" r="14.6"/><circle cx="1221.8" cy="181.3" r="16.8"/><circle cx="1239.5" cy="194.9" r="19"/><circle cx="1249.8" cy="214.7" r="14.6"/></g><g fill="#d991b2" opacity=".35"><ellipse cx="7.8" cy="260.6" rx="44.2" ry="18.2"/><ellipse cx="148.7" cy="257.9" rx="49.3" ry="20.3"/><ellipse cx="307.5" cy="261.5" rx="42.5" ry="17.5"/><ellipse cx="438.4" cy="258.8" rx="47.6" ry="19.6"/><ellipse cx="557.8" cy="262.6" rx="44.2" ry="18.2"/><ellipse cx="688.7" cy="259.9" rx="49.3" ry="20.3"/><ellipse cx="808.1" cy="265.7" rx="45.9" ry="18.9"/><ellipse cx="938.7" cy="259.9" rx="49.3" ry="20.3"/><ellipse cx="1087.8" cy="262.6" rx="44.2" ry="18.2"/><ellipse cx="1208.4" cy="258.8" rx="47.6" ry="19.6"/></g><g fill="#f9d3e3" opacity=".55"><circle cx="-11.4" cy="212.2" r="26"/><circle cx="-28.6" cy="199.8" r="11.4"/><circle cx="127.2" cy="204" r="29"/><circle cx="108.1" cy="190" r="12.8"/><circle cx="289" cy="215" r="25"/><circle cx="272.5" cy="203" r="11"/><circle cx="417.7" cy="206.7" r="28"/><circle cx="399.2" cy="193.3" r="12.3"/><circle cx="538.6" cy="214.2" r="26"/><circle cx="521.4" cy="201.8" r="11.4"/><circle cx="667.2" cy="206" r="29"/><circle cx="648.1" cy="192" r="12.8"/><circle cx="788.1" cy="215.5" r="27"/><circle cx="770.3" cy="202.5" r="11.9"/><circle cx="917.2" cy="206" r="29"/><circle cx="898.1" cy="192" r="12.8"/><circle cx="1068.6" cy="214.2" r="26"/><circle cx="1051.4" cy="201.8" r="11.4"/><circle cx="1187.7" cy="206.7" r="28"/><circle cx="1169.2" cy="193.3" r="12.3"/></g></g>
+</svg></div><div class="ground" aria-hidden="true"><svg viewBox="0 -30 1200 280" preserveAspectRatio="xMinYMax slice" xmlns="http://www.w3.org/2000/svg"><g class="drift3"><g fill="#eda0c0"><rect x="-100" y="246" width="1400" height="80"/><circle cx="-20" cy="234.7" r="32"/><circle cx="42" cy="238.7" r="35"/><circle cx="104" cy="242.7" r="32"/><circle cx="166" cy="246.7" r="35"/><circle cx="228" cy="238.7" r="32"/><circle cx="290" cy="242.7" r="35"/><circle cx="352" cy="246.7" r="32"/><circle cx="414" cy="238.7" r="35"/><circle cx="476" cy="242.7" r="32"/><circle cx="538" cy="246.7" r="35"/><circle cx="600" cy="238.7" r="32"/><circle cx="662" cy="242.7" r="35"/><circle cx="724" cy="246.7" r="32"/><circle cx="786" cy="238.7" r="35"/><circle cx="848" cy="242.7" r="32"/><circle cx="910" cy="246.7" r="35"/><circle cx="972" cy="238.7" r="32"/><circle cx="1034" cy="242.7" r="35"/><circle cx="1096" cy="246.7" r="32"/><circle cx="1158" cy="238.7" r="35"/><circle cx="1220" cy="242.7" r="32"/><circle cx="-48.5" cy="227.1" r="5.8"/><circle cx="-42.6" cy="215.8" r="7"/><circle cx="-32.5" cy="208" r="8.3"/><circle cx="-20" cy="205.2" r="9.6"/><circle cx="-7.5" cy="208" r="10.9"/><circle cx="2.6" cy="215.8" r="8.3"/><circle cx="8.5" cy="227.1" r="9.6"/><circle cx="10.9" cy="230.4" r="9.1"/><circle cx="17.3" cy="218" r="10.5"/><circle cx="28.4" cy="209.5" r="11.9"/><circle cx="42" cy="206.5" r="9.1"/><circle cx="55.6" cy="209.5" r="10.5"/><circle cx="66.7" cy="218" r="11.9"/><circle cx="73.1" cy="230.4" r="9.1"/><circle cx="75.5" cy="235.1" r="10.9"/><circle cx="81.4" cy="223.8" r="8.3"/><circle cx="91.5" cy="216" r="9.6"/><circle cx="104" cy="213.2" r="10.9"/><circle cx="116.5" cy="216" r="8.3"/><circle cx="126.6" cy="223.8" r="9.6"/><circle cx="132.5" cy="235.1" r="10.9"/><circle cx="134.9" cy="238.4" r="10.5"/><circle cx="141.3" cy="226" r="11.9"/><circle cx="152.4" cy="217.5" r="9.1"/><circle cx="166" cy="214.5" r="10.5"/><circle cx="179.6" cy="217.5" r="11.9"/><circle cx="190.7" cy="226" r="9.1"/><circle cx="197.1" cy="238.4" r="10.5"/><circle cx="199.5" cy="231.1" r="8.3"/><circle cx="205.4" cy="219.8" r="9.6"/><circle cx="215.5" cy="212" r="10.9"/><circle cx="228" cy="209.2" r="8.3"/><circle cx="240.5" cy="212" r="9.6"/><circle cx="250.6" cy="219.8" r="10.9"/><circle cx="256.5" cy="231.1" r="8.3"/><circle cx="258.9" cy="234.4" r="11.9"/><circle cx="265.3" cy="222" r="9.1"/><circle cx="276.4" cy="213.5" r="10.5"/><circle cx="290" cy="210.5" r="11.9"/><circle cx="303.6" cy="213.5" r="9.1"/><circle cx="314.7" cy="222" r="10.5"/><circle cx="321.1" cy="234.4" r="11.9"/><circle cx="323.5" cy="239.1" r="9.6"/><circle cx="329.4" cy="227.8" r="10.9"/><circle cx="339.5" cy="220" r="8.3"/><circle cx="352" cy="217.2" r="9.6"/><circle cx="364.5" cy="220" r="10.9"/><circle cx="374.6" cy="227.8" r="8.3"/><circle cx="380.5" cy="239.1" r="9.6"/><circle cx="382.9" cy="230.4" r="9.1"/><circle cx="389.3" cy="218" r="10.5"/><circle cx="400.4" cy="209.5" r="11.9"/><circle cx="414" cy="206.5" r="9.1"/><circle cx="427.6" cy="209.5" r="10.5"/><circle cx="438.7" cy="218" r="11.9"/><circle cx="445.1" cy="230.4" r="9.1"/><circle cx="447.5" cy="235.1" r="10.9"/><circle cx="453.4" cy="223.8" r="8.3"/><circle cx="463.5" cy="216" r="9.6"/><circle cx="476" cy="213.2" r="10.9"/><circle cx="488.5" cy="216" r="8.3"/><circle cx="498.6" cy="223.8" r="9.6"/><circle cx="504.5" cy="235.1" r="10.9"/><circle cx="506.9" cy="238.4" r="10.5"/><circle cx="513.3" cy="226" r="11.9"/><circle cx="524.4" cy="217.5" r="9.1"/><circle cx="538" cy="214.5" r="10.5"/><circle cx="551.6" cy="217.5" r="11.9"/><circle cx="562.7" cy="226" r="9.1"/><circle cx="569.1" cy="238.4" r="10.5"/><circle cx="571.5" cy="231.1" r="8.3"/><circle cx="577.4" cy="219.8" r="9.6"/><circle cx="587.5" cy="212" r="10.9"/><circle cx="600" cy="209.2" r="8.3"/><circle cx="612.5" cy="212" r="9.6"/><circle cx="622.6" cy="219.8" r="10.9"/><circle cx="628.5" cy="231.1" r="8.3"/><circle cx="630.9" cy="234.4" r="11.9"/><circle cx="637.3" cy="222" r="9.1"/><circle cx="648.4" cy="213.5" r="10.5"/><circle cx="662" cy="210.5" r="11.9"/><circle cx="675.6" cy="213.5" r="9.1"/><circle cx="686.7" cy="222" r="10.5"/><circle cx="693.1" cy="234.4" r="11.9"/><circle cx="695.5" cy="239.1" r="9.6"/><circle cx="701.4" cy="227.8" r="10.9"/><circle cx="711.5" cy="220" r="8.3"/><circle cx="724" cy="217.2" r="9.6"/><circle cx="736.5" cy="220" r="10.9"/><circle cx="746.6" cy="227.8" r="8.3"/><circle cx="752.5" cy="239.1" r="9.6"/><circle cx="754.9" cy="230.4" r="9.1"/><circle cx="761.3" cy="218" r="10.5"/><circle cx="772.4" cy="209.5" r="11.9"/><circle cx="786" cy="206.5" r="9.1"/><circle cx="799.6" cy="209.5" r="10.5"/><circle cx="810.7" cy="218" r="11.9"/><circle cx="817.1" cy="230.4" r="9.1"/><circle cx="819.5" cy="235.1" r="10.9"/><circle cx="825.4" cy="223.8" r="8.3"/><circle cx="835.5" cy="216" r="9.6"/><circle cx="848" cy="213.2" r="10.9"/><circle cx="860.5" cy="216" r="8.3"/><circle cx="870.6" cy="223.8" r="9.6"/><circle cx="876.5" cy="235.1" r="10.9"/><circle cx="878.9" cy="238.4" r="10.5"/><circle cx="885.3" cy="226" r="11.9"/><circle cx="896.4" cy="217.5" r="9.1"/><circle cx="910" cy="214.5" r="10.5"/><circle cx="923.6" cy="217.5" r="11.9"/><circle cx="934.7" cy="226" r="9.1"/><circle cx="941.1" cy="238.4" r="10.5"/><circle cx="943.5" cy="231.1" r="8.3"/><circle cx="949.4" cy="219.8" r="9.6"/><circle cx="959.5" cy="212" r="10.9"/><circle cx="972" cy="209.2" r="8.3"/><circle cx="984.5" cy="212" r="9.6"/><circle cx="994.6" cy="219.8" r="10.9"/><circle cx="1000.5" cy="231.1" r="8.3"/><circle cx="1002.9" cy="234.4" r="11.9"/><circle cx="1009.3" cy="222" r="9.1"/><circle cx="1020.4" cy="213.5" r="10.5"/><circle cx="1034" cy="210.5" r="11.9"/><circle cx="1047.6" cy="213.5" r="9.1"/><circle cx="1058.7" cy="222" r="10.5"/><circle cx="1065.1" cy="234.4" r="11.9"/><circle cx="1067.5" cy="239.1" r="9.6"/><circle cx="1073.4" cy="227.8" r="10.9"/><circle cx="1083.5" cy="220" r="8.3"/><circle cx="1096" cy="217.2" r="9.6"/><circle cx="1108.5" cy="220" r="10.9"/><circle cx="1118.6" cy="227.8" r="8.3"/><circle cx="1124.5" cy="239.1" r="9.6"/><circle cx="1126.9" cy="230.4" r="9.1"/><circle cx="1133.3" cy="218" r="10.5"/><circle cx="1144.4" cy="209.5" r="11.9"/><circle cx="1158" cy="206.5" r="9.1"/><circle cx="1171.6" cy="209.5" r="10.5"/><circle cx="1182.7" cy="218" r="11.9"/><circle cx="1189.1" cy="230.4" r="9.1"/><circle cx="1191.5" cy="235.1" r="10.9"/><circle cx="1197.4" cy="223.8" r="8.3"/><circle cx="1207.5" cy="216" r="9.6"/><circle cx="1220" cy="213.2" r="10.9"/><circle cx="1232.5" cy="216" r="8.3"/><circle cx="1242.6" cy="223.8" r="9.6"/><circle cx="1248.5" cy="235.1" r="10.9"/></g><g fill="#cf7fa4" opacity=".35"><ellipse cx="-15.2" cy="252.3" rx="27.2" ry="11.2"/><ellipse cx="47.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="108.8" cy="260.3" rx="27.2" ry="11.2"/><ellipse cx="171.3" cy="266" rx="29.8" ry="12.3"/><ellipse cx="232.8" cy="256.3" rx="27.2" ry="11.2"/><ellipse cx="295.3" cy="262" rx="29.8" ry="12.3"/><ellipse cx="356.8" cy="264.3" rx="27.2" ry="11.2"/><ellipse cx="419.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="480.8" cy="260.3" rx="27.2" ry="11.2"/><ellipse cx="543.3" cy="266" rx="29.8" ry="12.3"/><ellipse cx="604.8" cy="256.3" rx="27.2" ry="11.2"/><ellipse cx="667.3" cy="262" rx="29.8" ry="12.3"/><ellipse cx="728.8" cy="264.3" rx="27.2" ry="11.2"/><ellipse cx="791.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="852.8" cy="260.3" rx="27.2" ry="11.2"/><ellipse cx="915.3" cy="266" rx="29.8" ry="12.3"/><ellipse cx="976.8" cy="256.3" rx="27.2" ry="11.2"/><ellipse cx="1039.3" cy="262" rx="29.8" ry="12.3"/><ellipse cx="1100.8" cy="264.3" rx="27.2" ry="11.2"/><ellipse cx="1163.3" cy="258" rx="29.8" ry="12.3"/><ellipse cx="1224.8" cy="260.3" rx="27.2" ry="11.2"/></g><g fill="#f6c4d9" opacity=".55"><circle cx="-27" cy="222.5" r="16"/><circle cx="-37.6" cy="214.8" r="7"/><circle cx="34.3" cy="225.4" r="17.5"/><circle cx="22.7" cy="217" r="7.7"/><circle cx="97" cy="230.5" r="16"/><circle cx="86.4" cy="222.8" r="7"/><circle cx="158.3" cy="233.4" r="17.5"/><circle cx="146.7" cy="225" r="7.7"/><circle cx="221" cy="226.5" r="16"/><circle cx="210.4" cy="218.8" r="7"/><circle cx="282.3" cy="229.4" r="17.5"/><circle cx="270.7" cy="221" r="7.7"/><circle cx="345" cy="234.5" r="16"/><circle cx="334.4" cy="226.8" r="7"/><circle cx="406.3" cy="225.4" r="17.5"/><circle cx="394.7" cy="217" r="7.7"/><circle cx="469" cy="230.5" r="16"/><circle cx="458.4" cy="222.8" r="7"/><circle cx="530.3" cy="233.4" r="17.5"/><circle cx="518.7" cy="225" r="7.7"/><circle cx="593" cy="226.5" r="16"/><circle cx="582.4" cy="218.8" r="7"/><circle cx="654.3" cy="229.4" r="17.5"/><circle cx="642.7" cy="221" r="7.7"/><circle cx="717" cy="234.5" r="16"/><circle cx="706.4" cy="226.8" r="7"/><circle cx="778.3" cy="225.4" r="17.5"/><circle cx="766.7" cy="217" r="7.7"/><circle cx="841" cy="230.5" r="16"/><circle cx="830.4" cy="222.8" r="7"/><circle cx="902.3" cy="233.4" r="17.5"/><circle cx="890.7" cy="225" r="7.7"/><circle cx="965" cy="226.5" r="16"/><circle cx="954.4" cy="218.8" r="7"/><circle cx="1026.3" cy="229.4" r="17.5"/><circle cx="1014.7" cy="221" r="7.7"/><circle cx="1089" cy="234.5" r="16"/><circle cx="1078.4" cy="226.8" r="7"/><circle cx="1150.3" cy="225.4" r="17.5"/><circle cx="1138.7" cy="217" r="7.7"/><circle cx="1213" cy="230.5" r="16"/><circle cx="1202.4" cy="222.8" r="7"/></g></g></svg></div>
+<footer><a href="https://github.com/whiteegoldd/emotions-app">Проект на GitHub</a></footer></div>
+<script>
+// Картины в img/ нарисованы движком самого альбома. Слова котика и художники те же, что в ../index.html (EMO_SAY, ART.A)
+const E=[
+['calm','Спокойствие','#3FA796','Тихо и тепло. Мрр.','Клод Моне, Ян Вермеер, Агнес Мартин','луна над тихой водой и холмами',70],
+['joy','Радость','#F2B705','Ура! Пусть радости будет больше.','Анри Матисс, Пьер Огюст Ренуар, Жоан Миро','большое солнце с лучами и мелкие цветы',28],
+['sad','Грусть','#3B5BA5','Грустить нормально. Я посижу рядом.','Пабло Пикассо, Эдвард Хоппер, Исаак Левитан','лодка с фонарём под дождём в синем море',28],
+['anger','Злость','#D1342F','Выплесни её на холст. Холст выдержит.','Франсиско Гойя, Кете Кольвиц, Жан-Мишель Баския','красно-чёрные изломы и вспышка в центре',55],
+['fear','Тревога','#7A5C9E','Прямо сейчас ты в безопасности. Я рядом.','Эдвард Мунк, Джорджо де Кирико, Эгон Шиле','маленькая фигура на мосту перед фиолетовым вихрем',72],
+['love','Любовь','#E86A92','Любовь — это прекрасно. И к себе тоже.','Густав Климт, Марк Шагал, Мэри Кассат','две розы рядом на розовом фоне',50],
+['tired','Усталость','#8A8F99','Отдых — это не лень. Можно отдохнуть.','Жан-Франсуа Милле, Илья Репин, Эдгар Дега','домик со светом в окне под серым небом',85]];
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mk=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+const tint=(e,c)=>{e.style.setProperty('--e',c);return e};
+
+// Эмоция: картина, свечение, слова котика
+let now='calm';const pics={calm:$('canvas').firstElementChild};
+function pic([k,n,,,,alt]){if(!pics[k]){pics[k]=mk('img',{src:'img/'+k+'.webp',alt:'Картина маслом: '+alt,width:1200,height:600});$('canvas').append(pics[k])}return pics[k]}
+function pickEmo(e){now=e[0];const im=pic(e);$('show').style.setProperty('--c',e[2]);$('say').textContent=e[3];
+ [...$('emos').children].forEach((b,i)=>b.setAttribute('aria-pressed',E[i]===e));
+ im.decode().catch(()=>{}).then(()=>{if(now!==e[0])return;for(const k in pics){pics[k].classList.toggle('on',k===now);pics[k].setAttribute('aria-hidden',k!==now)}})}
+E.forEach(e=>{const b=tint(mk('button',{type:'button'},mk('i'),e[1]),e[2]);b.onclick=()=>pickEmo(e);$('emos').append(b)});
+pickEmo(E[0]);
+addEventListener('load',()=>setTimeout(()=>E.forEach(pic),1200));
+
+let pt;$('cat').querySelector('button').onclick=()=>{$('cat').classList.add('purring');$('say').textContent='Мрр-мрр…';clearTimeout(pt);pt=setTimeout(()=>{$('cat').classList.remove('purring');$('say').textContent=E.find(e=>e[0]===now)[3]},2600)};
+
+E.forEach((e,i)=>{const im=mk('img',{src:'img/s-'+e[0]+'.webp',alt:'',loading:'lazy',width:600,height:300}),f=mk('figure',{},im,mk('figcaption',{textContent:e[1]}));
+ f.style.setProperty('--r',[-4,2.5,-1.5,3.5,-3,1.5,4][i]+'deg');f.style.setProperty('--x',e[6]+'%');$('pile').append(f);
+ $('arts').append(mk('div',{},tint(mk('dt',{},mk('i'),e[1]),e[2]),mk('dd',{textContent:e[4]})))});
+
+// Пробный холст: кисть из отдельных волосков
+(()=>{const cv=$('pad'),x=cv.getContext('2d'),W=1200,H=600;let col='#E86A92',last=null,id=null,hair=[],dir=0;
+ const rgb=c=>[1,3,5].map(i=>parseInt(c.slice(i,i+2),16));
+ const load=()=>{const[r,g,b]=rgb(col);hair=Array.from({length:34},(_,i)=>{const l=(Math.random()-.5)*56;return{o:(i/33-.5)*46+(Math.random()-.5)*3,w:1.6+Math.random()*2.6,c:`rgba(${r+l|0},${g+l|0},${b+l|0},.85)`}})};
+ const weave=()=>{x.globalAlpha=1;x.fillStyle='#f6efec';x.fillRect(0,0,W,H);x.fillStyle='rgba(120,95,90,.07)';for(let i=0;i<W;i+=4)x.fillRect(i,0,1.5,H);for(let i=0;i<H;i+=4)x.fillRect(0,i,W,1.5)};
+ const seg=(a,b)=>{const d=Math.atan2(b[1]-a[1],b[0]-a[0]),px=-Math.sin(d),py=Math.cos(d),qx=-Math.sin(dir),qy=Math.cos(dir);x.lineCap='round';
+  for(const h of hair){x.strokeStyle=h.c;x.lineWidth=h.w;x.beginPath();x.moveTo(a[0]+qx*h.o,a[1]+qy*h.o);x.lineTo(b[0]+px*h.o,b[1]+py*h.o);x.stroke()}dir=d};
+ const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height]};
+ const move=e=>{if(id!==e.pointerId)return;for(const q of(e.getCoalescedEvents&&e.getCoalescedEvents().length?e.getCoalescedEvents():[e])){const p=pos(q);if(Math.hypot(p[0]-last[0],p[1]-last[1])<5)continue;if(dir===null)dir=Math.atan2(p[1]-last[1],p[0]-last[0]);seg(last,p);last=p}};
+ cv.addEventListener('pointerdown',e=>{if(id!==null)return;id=e.pointerId;try{cv.setPointerCapture(id)}catch(_){}last=pos(e);dir=null;load()});
+ cv.addEventListener('pointermove',move);
+ for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{if(e.pointerId===id)id=null});
+ const swatch=[...['бирюзовая','жёлтая','синяя','красная','фиолетовая','розовая','серая'].map((n,i)=>[n,E[i][2]]),['белая','#FFFFFF']];
+ swatch.forEach(([n,c])=>{const b=tint(mk('button',{type:'button',className:'p'}),c);b.setAttribute('aria-label','Краска: '+n);b.setAttribute('aria-pressed',c===col);
+  b.onclick=()=>{col=c;$('tray').querySelectorAll('.p').forEach(o=>o.setAttribute('aria-pressed',o===b))};$('tray').append(b)});
+ $('tray').append(mk('button',{type:'button',className:'clr',textContent:'Стереть',onclick:weave}));
+ weave();
+ // Первый мазок уже на холсте: видно, что здесь рисуют
+ const wave=(c,y,a,f)=>{col=c;load();dir=null;let p=[90,y+Math.sin(f)*a];for(let i=1;i<=70;i++){const q=[90+i*12,y+Math.sin(f+i*.09)*a];if(dir===null)dir=Math.atan2(q[1]-p[1],q[0]-p[0]);seg(p,q);p=q}};
+ wave('#F2B705',330,70,0);wave('#E86A92',385,70,.35)})();
+
+// Звёзды
+(()=>{const s=$('sky'),x=s.getContext('2d');let w=0,h=0;
+ const draw=()=>{const nw=document.documentElement.clientWidth,nh=Math.min(document.body.scrollHeight,9000);if(nw===w&&Math.abs(nh-h)<80)return;w=nw;h=nh;s.width=w;s.height=h;s.style.height=h+'px';let r=7;const R=()=>(r=r*16807%2147483647)/2147483647;
+  for(let i=0,n=w*h/9000;i<n;i++){const y=R()*h;x.globalAlpha=(.25+R()*.6)*(1-y/h*.75);x.fillStyle=R()>.8?'#f7d9e8':'#fff';x.beginPath();x.arc(R()*w,y,.4+R()*1.1,0,7);x.fill()}};
+ draw();addEventListener('load',draw);addEventListener('resize',draw)})();
+</script>
+</body>
+</html>

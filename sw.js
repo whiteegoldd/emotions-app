@@ -41,15 +41,18 @@ self.addEventListener('fetch', e => {
   if (url.pathname.endsWith('/version.json')) return;   // проверка обновлений идёт только в сеть
 
   const isPage = req.mode === 'navigate';
+  const root = new URL(self.registration.scope).pathname;
+  // Приложение лежит в кэше под index.html; другие страницы (сайт about/) под своим адресом, чтобы не подменять его
+  const key = !isPage ? req : (url.pathname === root || url.pathname === root + 'index.html') ? 'index.html' : url.pathname;
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     try {
       // no-cache: браузер переспрашивает сайт (дёшево, ответ 304), поэтому новая версия видна сразу
       const r = await net(isPage ? url.pathname : req, { cache: 'no-cache', credentials: 'same-origin' }, 5000);
-      if (r.ok) c.put(isPage ? 'index.html' : req, r.clone());
+      if (r.ok) c.put(key, r.clone());
       return r;
     } catch (err) {
-      const hit = isPage ? (await c.match('index.html')) || (await c.match('./'))
+      const hit = isPage ? (await c.match(key)) || (await c.match('index.html')) || (await c.match('./'))
                          : await c.match(req, { ignoreSearch: true });
       if (hit) return hit;
       throw err;
