@@ -2,14 +2,15 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<title>Эмоции — холст и заметки</title>
+<title>Альбом с твоими эмоциями</title>
+<meta name="description" content="Альбом с твоими эмоциями: выбери, что чувствуешь, нарисуй это и сохрани в альбом. С котиком, ведром краски под музыку и великими художниками.">
 <meta name="claude:search" content="Приложение для выражения эмоций: выбираешь эмоцию, рисуешь её цветом на холсте, пишешь заметку и сохраняешь запись в личную галерею. Похоже на визуальный дневник настроения.">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <link rel="manifest" href="manifest.json">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Эмоции">
+<meta name="apple-mobile-web-app-title" content="Альбом эмоций">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#11101e">
 <!-- Сайт уже тёмный: просим браузеры (ночной режим Brave, Dark Reader, авто-тёмная тема Chrome) не перекрашивать его -->
@@ -807,7 +808,7 @@ body.vw-open{overflow:hidden}
 <div class="ov" id="onb" hidden>
 <div class="dlg" role="dialog" aria-modal="true" aria-labelledby="onb-t" aria-describedby="onb-d">
 <svg class="onb-cat" viewBox="44 8 112 104" aria-hidden="true"><path d="M58 56 L62 14 L96 40 Z M142 56 L138 14 L104 40 Z" fill="#d9d2de"/><path d="M65 50 L67 26 L88 40 Z M135 50 L133 26 L112 40 Z" fill="#f0a9c4"/><circle cx="100" cy="72" r="46" fill="#d9d2de"/><circle cx="66" cy="88" r="9" fill="#f0a9c4" opacity=".7"/><circle cx="134" cy="88" r="9" fill="#f0a9c4" opacity=".7"/><ellipse cx="80" cy="74" rx="8" ry="10" fill="#2a2236"/><ellipse cx="120" cy="74" rx="8" ry="10" fill="#2a2236"/><circle cx="83" cy="70" r="3" fill="#fff"/><circle cx="123" cy="70" r="3" fill="#fff"/><path d="M94 88 h12 l-6 7z" fill="#e88aa8"/><path d="M100 95 q-6 9 -14 4 M100 95 q6 9 14 4" stroke="#7a5c6e" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>
-<h2 id="onb-t">Привет! Я котик этого дневника</h2>
+<h2 id="onb-t">Привет! Я котик этого альбома</h2>
 <p id="onb-d">Здесь можно выразить, что ты чувствуешь: цветом, рисунком и парой слов. Всё хранится только на этом устройстве.</p>
 <form id="onb-form" novalidate>
 <label for="onb-name">Как тебя зовут?</label>
@@ -1899,7 +1900,7 @@ addEventListener('offline',()=>{if(typeof KT!=='undefined'&&KT.say)KT.say('Ин�
 
 /* ---------- Автообновление: сверяем версию с сайтом при открытии и при возвращении в приложение ----------
    APP_VER и version.json меняет publish.ps1 при каждой публикации. */
-const APP_VER='20261214-022717';
+const APP_VER='20261215-172547';
 (()=>{
  if(location.protocol==='file:'||APP_VER==='dev')return; // локальная копия и ярлык на рабочем столе не обновляются
  const SS={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}}};

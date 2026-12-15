@@ -1,6 +1,6 @@
 {
-  "name": "Эмоции — холст и заметки",
-  "short_name": "Эмоции",
+  "name": "Альбом с твоими эмоциями",
+  "short_name": "Альбом эмоций",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
